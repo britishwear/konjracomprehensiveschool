@@ -42,8 +42,8 @@ button.orange{background:#e67e22;}
 </style>
 
 <body>
-    <div style="max-width:500; margin=:0; auto 10px; text-align:left">
-        <a href="index.html" style="color:#2a5d8a; font-weight:bold; text-decoration:none">Back to Home Page</a>
+    <div style="max-width:500px; margin:0 auto 10px; text-align:left">
+        <a href="index.html" style="color:#2a5d8a; font-weight:bold; text-decoration:none">Back Home</a>
     </div>
   <div class="header">
   <h1>📚 KONJRA EXAMS-LOGIN</h1>
@@ -65,15 +65,15 @@ button.orange{background:#e67e22;}
     <span onclick="togglePass('adminPass',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px">👁️</span>
   </div>
   <button onclick="doAdmin()">LOGIN AS ADMIN</button><p id="adminMsg" style="color:red"></p>
-  <p style="font-size:12px">Username: <b>admin@konjraschool</b> | Password: <b>admin123</b><br>Forgot? type <b>reset123</b> in password</p></div>
+    <! -- style="font-size:12px">Username: <b>admin@konjraschool</b> | Password: <b>admin123</b><br>Forgot? type <b>reset123</b> in password</p> --> </div>
    <!-- TEACHER -->
   <div id="tab-teacher" class="tabContent">
   <h3>👩‍🏫 TEACHER LOGIN</h3>
-  <input id="teacherUser" placeholder="Phone Number@konjraschool e.g 0712345678@konjraschol">
+  <input id="teacherUser" placeholder="Phone Number@konjraschool e.g 0712345678@konjraschool">
   <input id="teacherPass" type="password" placeholder="Teacher Password">
   <button onclick="doTeacher()">LOGIN AS TEACHER</button>
   <p id="teacherMsg" style="color:red"></p>
-</div>
+</div> 
   <!-- PARENT -->
   <div id="tab-parent" class="tabContent">
     <h3>👨‍👩‍👧 PARENT LOGIN</h3>
