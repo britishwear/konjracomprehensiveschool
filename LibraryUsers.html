@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Library Books</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyA2URPljnzn6nRZOz1aAcbbQp2vohBuED0",
+  authDomain: "examsystem-fb6c6.firebaseapp.com",
+  projectId: "examsystem-fb6c6",
+  storageBucket: "examsystem-fb6c6.firebasestorage.app",
+  messagingSenderId: "573152131480",
+  appId: "1:573152131480:web:cdf7e9351a16ffae5f53ed",
+  measurementId: "G-02X25ZTB0F"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+</script>
+</head>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial;padding:12px;max-width:950px;margin:auto;background:#eef2f5}
+.header{background:linear-gradient(135deg,#1a5276,#2a5d8a 60%,#3498db);color:#fff;text-align:center;padding:18px;border-radius:12px}
+.header h1{margin:0;font-size:21px;text-transform:uppercase}
+.header p{margin:5px 0 0;font-size:13px;opacity:.9}
+input,select{padding:11px;width:100%;border:1px solid #ccc;border-radius:8px;font-size:14px}
+button{padding:11px 15px;margin:3px;background:#2a5d8a;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer}
+button.green{background:#27ae60}button.orange{background:#e67e22}button.red{background:#c0392b}button.small{padding:6px 10px;font-size:12px}
+.card{background:#fff;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}td,th{border:1px solid #e5e5e5;padding:7px;text-align:center}td.left{text-align:left}th{background:#2a5d8a;color:#fff}
+.badge{padding:3px 8px;border-radius:10px;font-size:11px;font-weight:bold}.issued{background:#fde68a}.returned{background:#bbf7d0}.overdue{background:#fecaca;color:#991b1b}
+.radioRow{display:flex;gap:20px;padding:8px 0}.radioRow label{display:flex;gap:6px;align-items:center;font-weight:bold}.radioRow input{width:auto}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tab{padding:10px 14px;background:#fff;border:2px solid #e5e5e5;border-radius:10px;cursor:pointer;font-weight:bold}.tab.active{background:#2a5d8a;color:#fff;border-color:#2a5d8a}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat div{background:#fff;padding:14px;border-radius:12px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.08)}.stat b{font-size:22px;display:block;color:#1a5276}.stat span{font-size:12px;color:#666}
+.hint{font-size:12px;color:#666}
+.streamBadge{background:#eaf2f8;color:#1a5276;padding:3px 8px;border-radius:10px;font-size:11px;font-weight:bold}
+@media(max-width:600px){.stat{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:#fff}.noPrint{display:none!important}}
+</style>
+<body>
+
+<div class="header"><h1>📚 KONJRA LIBRARY</h1><p>My Library Books — Personal Use Only</p></div>
+
+<!-- LOGIN -->
+<div class="card noPrint" id="loginCard">
+<h2 style="margin:0;color:#1a5276">👋 Who Are You?</h2>
+<p class="hint">Teacher sees ONLY his personal books. Student sees ONLY his personal books. <span id="streamModeNote"></span></p>
+<div class="radioRow">
+<label><input type="radio" name="k" value="Student" checked onchange="onKind()"> 👨‍🎓 I am a Student</label>
+<label><input type="radio" name="k" value="Staff" onchange="onKind()"> 👩‍🏫 I am a Teacher / Staff</label>
+</div>
+<div id="loginStudent"><label style="font-size:13px;font-weight:bold">Adm No *</label><input id="keyAdm" placeholder="e.g. 001" onkeydown="if(event.key==='Enter')loadMine()"></div>
+<div id="loginStaff" style="display:none"><label style="font-size:13px;font-weight:bold">Staff Phone *</label><input id="keyPhone" placeholder="e.g. 0712345678" onkeydown="if(event.key==='Enter')loadMine()"><div class="hint">Same phone Admin used to enroll you.</div></div>
+<br>
+<button class="green" style="width:100%" onclick="loadMine()">👁️ View My Books</button>
+<button style="width:100%;background:#666" onclick="location.href='index.html'">🏠 Back to Library Home</button>
+<p id="loginMsg" style="font-weight:bold;color:red"></p>
+<p class="hint">Not enrolled? Ask Admin to enroll you in Library Admin → Tab 2 Enroll Users.</p>
+</div>
+
+<!-- MY AREA -->
+<div id="myArea" style="display:none">
+<div class="card noPrint"><h3 id="who" style="margin:0">—</h3><p id="whoSub" class="hint" style="margin:6px 0 0"></p><br><div class="stat"><div><b id="cOut">0</b><span>📖 In Possession</span></div><div><b id="cOver">0</b><span>🔴 Overdue</span></div><div><b id="cRet">0</b><span>✅ Returned</span></div><div><b id="cTotal">0</b><span>📚 Total Borrowed</span></div></div><br><button class="orange" onclick="logoutMine()">Logout / Clear</button><button onclick="location.href='index.html'">🏠 Home</button></div>
+
+<div class="tabs noPrint"><div class="tab active" onclick="showTab('poss',this)">1. Books In My Possession</div><div class="tab" onclick="showTab('hist',this)">2. My Borrowing History</div></div>
+
+<div id="tab-poss"><div class="card"><h3>📖 Books I Have Now</h3><div id="possList"></div><p class="hint">You cannot return here — take book to Admin / Librarian. He will click Return in Library Admin.</p></div></div>
+
+<div id="tab-hist" style="display:none"><div class="card"><div id="histPrint"><h3 style="text-align:center">📜 My Borrowing History — <span id="histName"></span></h3><p id="histWho" style="text-align:center;font-size:12px;color:#666"></p><div id="histList"></div></div><br><div class="noPrint"><button onclick="window.print()">🖨️ Preview / Print</button><button class="green" onclick="downloadPDF()">⬇️ Download My History PDF</button></div></div></div>
+</div>
+
+<script>
+let myUser=null, myIssues=[], libSettings={streamMode:"single"};
+function isSingle(){ return (libSettings.streamMode||"single")==="single"; }
+function showTab(id,el){document.querySelectorAll('[id^="tab-"]').forEach(d=>d.style.display="none");document.getElementById("tab-"+id).style.display="block";document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');}
+function onKind(){let k=document.querySelector('input[name="k"]:checked').value;document.getElementById("loginStudent").style.display=k==="Student"?"block":"none";document.getElementById("loginStaff").style.display=k==="Staff"?"block":"none";document.getElementById("loginMsg").textContent="";}
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function isOverdue(i){return i.status==="Issued"&&i.dueDate&&i.dueDate<todayStr();}
+function daysOverdue (i){
+  if (!isOverdue(i)){
+    return 0;
+  }
+  let diff=new Date(todayStr())-new Date(i.dueDate);
+  return Math.ceil(diff / 86400000);
+}
+/*function daysOverdue(i){return Math.ceil((new Date(todayStr())-new Date(i.dueDate))/;}*/
+function downloadPDF(){let el=document.getElementById("histPrint");if(!el.innerHTML.trim()){alert("View first");return;}html2pdf().set({margin:5,filename:"My-Library-History.pdf",image:{type:'jpeg',quality:.98},html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4'}}).from(el).save();}
+function logoutMine(){myUser=null;myIssues=[];document.getElementById("myArea").style.display="none";document.getElementById("loginCard").style.display="block";document.getElementById("keyAdm").value="";document.getElementById("keyPhone").value="";document.getElementById("loginMsg").textContent="Logged out";document.getElementById("loginMsg").style.color="green";}
+function formatUserLabel(u){
+  if(u.kind==="Student"){
+    // SINGLE: hide stream completely. MULTI: show stream.
+    if(isSingle()) return "Student | "+u.className+" | Adm: "+u.adm;
+    return "Student | "+u.className+" "+(u.stream||"")+" | Adm: "+u.adm;
+  }
+  return "Teacher / Staff | "+(u.role||"Staff")+" | Phone: "+u.phone;
+}
+async function loadStreamMode(){
+  try{
+    let s=await db.collection("libraryData").doc("main").get();
+    if(s.exists){let d=s.data();libSettings=d.libSettings||{streamMode:"single"};}
+  }catch(e){}
+  let note=document.getElementById("streamModeNote");
+  if(note) note.textContent = isSingle() ? "Stream Mode: Single — No Stream shown." : "Stream Mode: Multi — Stream will be shown.";
+}
+
+async function loadMine(){
+  let kind=document.querySelector('input[name="k"]:checked').value;
+  let key=kind==="Student"?document.getElementById("keyAdm").value.trim():document.getElementById("keyPhone").value.trim().replace(/[^0-9]/g,"");
+  let msg=document.getElementById("loginMsg");msg.textContent="";msg.style.color="red";
+  if(!key){msg.textContent="Enter "+(kind==="Student"?"Adm No":"Staff Phone");return;}
+  msg.textContent="Loading...";msg.style.color="orange";
+  try{
+    await loadStreamMode();
+    let s=await db.collection("libraryData").doc("main").get();
+    if(!s.exists){msg.textContent="No library data yet — Ask Admin to add books / enroll you";return;}
+    let d=s.data();let users=d.users||[];let issues=d.issues||[];
+    let u=kind==="Student"?users.find(x=>x.kind==="Student"&&String(x.adm)===String(key)):users.find(x=>x.kind==="Staff"&&String(x.phone)===String(key));
+    if(!u){msg.textContent="❌ Not enrolled in Library as "+kind+" — Ask Admin to enroll you in Library Admin → Tab 2";document.getElementById("myArea").style.display="none";return;}
+    myUser=u;
+    myIssues=issues.filter(i=>i.userKey===u.key).slice().sort((a,b)=>String(b.issueDate).localeCompare(String(a.issueDate)));
+    let out=myIssues.filter(i=>i.status==="Issued");
+    let over=out.filter(isOverdue);
+    document.getElementById("loginCard").style.display="none";
+    document.getElementById("myArea").style.display="block";
+    document.getElementById("who").textContent="👤 "+u.name;
+    document.getElementById("whoSub").innerHTML=formatUserLabel(u) + (isSingle()?"":"") + (u.kind==="Student"&&!isSingle()?" &nbsp; <span class='streamBadge'>Stream: "+(u.stream||"-")+"</span>":"");
+    document.getElementById("histName").textContent=u.name;
+    document.getElementById("histWho").textContent=formatUserLabel(u);
+    document.getElementById("cOut").textContent=out.length;
+    document.getElementById("cOver").textContent=over.length;
+    document.getElementById("cRet").textContent=myIssues.filter(i=>i.status==="Returned").length;
+    document.getElementById("cTotal").textContent=myIssues.length;
+
+    if(!out.length)document.getElementById("possList").innerHTML="<p>✅ You have no books in your possession now.</p>";
+    else{
+      let h='<table><thead><tr><th>Book ID</th><th>Book Number</th><th>Title</th><th>Issued</th><th>Due</th><th>Status</th></tr></thead><tbody>';
+      out.forEach(i=>{let od=isOverdue(i);h+='<tr><td>'+(i.bookID||"-")+'</td><td><b>'+(i.bookNumber||"-")+'</b></td><td class="left">'+i.bookTitle+'</td><td>'+i.issueDate+'</td><td>'+i.dueDate+'</td><td><span class="badge '+(od?"overdue":"issued")+'">'+(od?"🔴 OVERDUE "+daysOverdue(i)+" days — Return NOW":"📖 In Possession")+'</span></td></tr>';});
+      h+='</tbody></table>';document.getElementById("possList").innerHTML=h;
+    }
+
+    if(!myIssues.length)document.getElementById("histList").innerHTML="<p>No borrowing history yet.</p>";
+    else{
+      let h='<table><thead><tr><th>Book ID</th><th>Book Number</th><th>Title</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th></tr></thead><tbody>';
+      myIssues.forEach(i=>{let st=i.status==="Returned"?"✅ Returned":(isOverdue(i)?"🔴 OVERDUE "+daysOverdue(i)+"d":"📖 In Possession");h+='<tr><td>'+(i.bookID||"-")+'</td><td><b>'+(i.bookNumber||"-")+'</b></td><td class="left">'+i.bookTitle+'</td><td>'+i.issueDate+'</td><td>'+i.dueDate+'</td><td>'+(i.returnDate||"-")+'</td><td><span class="badge '+(i.status==="Returned"?"returned":isOverdue(i)?"overdue":"issued")+'">'+st+'</span></td></tr>';});
+      h+='</tbody></table>';document.getElementById("histList").innerHTML=h;
+    }
+  }catch(e){msg.textContent="❌ "+e.message;}
+}
+window.onload=loadStreamMode;
+</script>
+</body>
+</html>

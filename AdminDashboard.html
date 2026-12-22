@@ -92,102 +92,32 @@ label{font-size:13px;font-weight:bold;color:#333;display:block;margin-bottom:4px
 @media print{body{background:#fff;padding:0}.noPrint{display:none!important}.card{box-shadow:none;border:none;padding:0;margin:0}.reportPage{page-break-after:always}@page{margin:10mm}}
 </style>
 <body>
-  <div class="topHeader"><h1>🏫 KONJRA COMPREHENSIVE SCHOOL</h1><p>Admin Dashboard • Marks • Assignments • Announcements</p></div>
+<div class="topHeader"><h1>🏫 KONJRA COMPREHENSIVE SCHOOL</h1><p>Admin Dashboard • Marks • Assignments • Announcements</p></div>
 <div id="loginPage"><div class="loginBox"><h2>🔐 ADMIN LOGIN</h2><input id="adminPass" type="password" placeholder="Admin Password" onkeydown="if(event.key==='Enter')doAdminLogin()"><button style="width:100%" onclick="doAdminLogin()">LOGIN</button><p id="loginMsg" style="color:red"></p><p style="font-size:12px">Default: <b>admin123</b> | Forgot? type <b>reset123</b></p><p style="font-size:12px"><a href="index.html">← Back to Main Login</a></p></div></div>
-
 <div id="app" style="display:none">
 <div class="card noPrint topBar"><h2>👑 ADMIN - DASHBOARD</h2><p id="currentStatus" style="font-weight:bold;color:#2a5d8a"></p><button class="green" onclick="location.href='Admission.html'">👨‍🎓 Admission</button><button class="green" onclick="location.href='AddTeacher.html'">👩‍🏫 Add Teacher</button><button class="green" onclick="location.href='TeacherDashboard.html'">📚 Teacher</button><button class="green" onclick="location.href='ParentDashboard.html'">👨‍👩‍👧 Parent</button><button class="orange" onclick="manualSync()">🔄 Refresh</button><button class="red" onclick="doLogout()">Logout</button></div>
-
 <div class="tabs noPrint"><div class="tab active" onclick="showTab('merit',this)">1. Meritsheets</div><div class="tab" onclick="showTab('report',this)">2. Report Cards</div><div class="tab" onclick="showTab('publish',this)">3. Publish</div><div class="tab" onclick="showTab('settings',this)">4. Settings</div><div class="tab" onclick="showTab('checklist',this)">5. Checklist ✅</div><div class="tab" onclick="showTab('classlist',this)">6. Class List</div><div class="tab" onclick="showTab('marklist',this)">7. Marklist ✏️</div><div class="tab" onclick="showTab('promote',this)">8. Promotion 🎓</div><div class="tab" onclick="showTab('assignments',this)">9. Assignments 📝</div><div class="tab" onclick="showTab('bulk',this)">10. Bulk Enroll ⚡</div><div class="tab" onclick="showTab('announcements',this)">11. Announcements 📢</div></div>
-
 <div id="tab-merit"><div class="card noPrint"><h3>1. Meritsheet</h3><div class="formGrid"><div class="field"><label>Term</label><select id="meritTerm" onchange="renderMerit()"></select></div><div class="field"><label>Exam</label><select id="meritExam" onchange="renderMerit()"></select></div><div class="field"><label>Class</label><select id="meritClass" onchange="onMeritClassChange()"><option value="" selected>-- Select Class First --</option><option value="All">ALL</option><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select></div><div class="field"><label>Stream</label><select id="meritStream" onchange="renderMerit()"><option value="All">All Streams</option></select></div></div><button class="green" onclick="renderMerit()">View</button><button onclick="window.print()">🖨️ Print</button><button class="green" onclick="downloadPDF('meritArea','Meritsheet')">⬇️ Download Meritsheet PDF</button><p id="meritInfo"></p></div><div id="meritArea"></div></div>
-
 <div id="tab-report" style="display:none">
-<div class="card noPrint releaseBox">
-<h3>🔐 Report Card Release Control — To Class Teacher Only</h3>
-<p class="hint">By default teachers CANNOT see Report Cards. Only when Admin clicks <b>Release</b> can the <b>Class Teacher of that Class + Stream</b> see report cards for that Term + Class + Stream + Exam. Other teachers still cannot see.</p>
-<div class="releaseRow">
-<div class="field"><label>Term To Release</label><select id="relTerm"></select></div>
-<div class="field"><label>Class To Release</label><select id="relClass" onchange="onRelClassChange()"><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select></div>
-<div class="field"><label>Stream To Release</label><select id="relStream" onchange="updateReleaseTeacherInfo()"><option value="">All Streams (Whole Class)</option></select></div>
-<div class="field"><label>Exam To Release</label><select id="relExam"></select></div>
-<div class="field"><label>Class Teacher — Pick By Name</label><select id="relTeacher" onchange="updateReleaseTeacherInfo()"></select></div>
-</div>
-<br>
-<button class="green" onclick="releaseReportCard()">✅ Release To Class Teacher</button>
-<button class="red" onclick="hideReportCard()">🔒 Hide Again / Un-Release</button>
-<button onclick="releaseAllClassesReport()">✅ Release ALL Classes (This Term+Exam)</button>
-<span id="relMsg" class="msg"></span>
-<p id="relClassTeacherInfo" style="font-size:12px;color:#333"></p>
-<div id="releaseStatusArea"></div>
-</div>
-<div class="card noPrint"><h3>2. Report Cards</h3><div class="formGrid"><div class="field"><label>Term</label><select id="repTerm"></select></div><div class="field"><label>Class</label><select id="repClass" onchange="loadRepLearners()"><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option selected>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select></div><div class="field full"><label>Learner</label><select id="repLearner"></select></div></div><button class="green" onclick="renderOneReport()">View One</button><button class="purple" onclick="renderAllReports()">ALL in Class</button><button class="orange" onclick="renderAllClassesReports()">ALL Classes</button><button onclick="window.print()">🖨️ Print</button><button class="green" onclick="downloadPDF('reportArea','Report-Card')">⬇️ Download Report PDF</button></div><div id="reportArea"></div></div>
-
+<div class="card noPrint releaseBox"><h3>🔐 Report Card Release Control — To Class Teacher Only</h3><p class="hint">By default teachers CANNOT see Report Cards. Only when Admin clicks <b>Release</b> can the <b>Class Teacher of that Class + Stream</b> see report cards for that Term + Class + Stream + Exam.</p><div class="releaseRow"><div class="field"><label>Term To Release</label><select id="relTerm"></select></div><div class="field"><label>Class To Release</label><select id="relClass" onchange="onRelClassChange()"><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select></div><div class="field"><label>Stream To Release</label><select id="relStream" onchange="updateReleaseTeacherInfo()"><option value="">All Streams (Whole Class)</option></select></div><div class="field"><label>Exam To Release</label><select id="relExam"></select></div><div class="field"><label>Class Teacher — Pick By Name</label><select id="relTeacher" onchange="updateReleaseTeacherInfo()"></select></div></div><br><button class="green" onclick="releaseReportCard()">✅ Release To Class Teacher</button><button class="red" onclick="hideReportCard()">🔒 Hide Again / Un-Release</button><button onclick="releaseAllClassesReport()">✅ Release ALL Classes (This Term+Exam)</button><span id="relMsg" class="msg"></span><p id="relClassTeacherInfo" style="font-size:12px;color:#333"></p><div id="releaseStatusArea"></div></div>
+<div class="card noPrint"><h3>2. Report Cards</h3><div class="formGrid"><div class="field"><label>Term</label><select id="repTerm"></select></div><div class="field"><label>Class</label><select id="repClass" onchange="loadRepLearners()"><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select></div><div class="field full"><label>Learner</label><select id="repLearner"></select></div></div><button class="green" onclick="renderOneReport()">View One</button><button class="purple" onclick="renderAllReports()">ALL in Class</button><button class="orange" onclick="renderAllClassesReports()">ALL Classes</button><button onclick="window.print()">🖨️ Print</button><button class="green" onclick="downloadPDF('reportArea','Report-Card')">⬇️ Download Report PDF</button></div><div id="reportArea"></div></div>
 <div id="tab-publish" style="display:none"><div class="card"><h3>3. Publish Control</h3><div class="formGrid"><div class="field"><label>Year</label><select id="pubYear" onchange="renderPublish()"><option value="All">All</option></select></div><div class="field"><label>Term</label><select id="pubTerm" onchange="renderPublish()"><option value="All">All</option></select></div><div class="field"><label>Exam</label><select id="pubExam" onchange="renderPublish()"><option value="All">All</option></select></div><div class="field"><label>Class</label><select id="pubClass" onchange="renderPublish()"><option value="All">All</option><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select></div><div class="field"><label>Teacher</label><select id="pubTeacher" onchange="renderPublish()"><option value="All">All</option></select></div><div class="field"><label>Status</label><select id="pubStatus" onchange="renderPublish()"><option value="All">All</option><option value="Draft">Draft</option><option value="Published">Published</option></select></div><div class="field full"><label>Search Subject</label><input id="pubSearch" placeholder="Search subject" oninput="renderPublish()"></div></div><button class="green" onclick="lockFiltered()">🔒 Lock Filtered</button><button class="red" onclick="unlockFiltered()">🔓 Unlock Filtered</button><button onclick="resetPubFilters()">↺ Show All</button><button class="green" onclick="lockAll()">🔒 Lock ALL</button><button class="red" onclick="unlockAll()">🔓 Unlock ALL</button><p id="pubCount"></p><table><thead><tr><th>Year</th><th>Term</th><th>Exam</th><th>Class</th><th>Subject</th><th>Teacher</th><th>Entries</th><th>Status</th><th>Action</th></tr></thead><tbody id="pubTable"></tbody></table></div></div>
-
 <div id="tab-settings" style="display:none">
 <div class="manageBox"><h3>➕ MANAGE YEAR / TERM / EXAM</h3><div class="formGrid"><div class="field"><label>New Year</label><input id="newYear" placeholder="e.g. 2027"></div><div class="field"><label>&nbsp;</label><button class="orange" onclick="addYear()">+ Add Year</button></div><div class="field"><label>Term</label><input id="newTerm" placeholder="e.g. Term 2 2027"></div><div class="field"><label>Year</label><select id="newTermYear"></select></div><div class="field full"><button class="orange" onclick="addTerm()">+ Add Term</button></div><div class="field"><label>Exam</label><input id="newExam" placeholder="e.g. Midterm"></div><div class="field"><label>Term</label><select id="newExamTerm"></select></div><div class="field full"><button class="orange" onclick="addExam()">+ Add Exam</button> <button class="small" onclick="quickAddTermExams()">Create Opener + Midterm + Endterm</button> <span id="quickMsg" class="msg"></span></div></div><span id="yearList"></span><table><thead><tr><th>Term</th><th>Year</th><th>Exams</th><th>Action</th></tr></thead><tbody id="manageTable"></tbody></table></div>
-
 <div class="activeBox"><h3>📍 ACTIVE YEAR / TERM / EXAM</h3><div class="formGrid"><div class="field"><label>Year</label><select id="setYear"></select></div><div class="field"><label>Term</label><select id="setActiveTerm" onchange="fillActiveExams()"></select></div><div class="field"><label>Exam</label><select id="setActiveExam"></select></div><div class="field"><label>&nbsp;</label><button class="green" id="activeBtn" onclick="saveActive()">✅ Set Active</button></div></div><span id="activeSaved" class="msg"></span><p id="activePreview"></p></div>
-
 <div class="card"><h3>School / Headteacher</h3><div class="formGrid"><div class="field"><label>School</label><input id="setSchool"></div><div class="field"><label>Address</label><input id="setAddress"></div><div class="field"><label>Motto</label><input id="setMotto"></div><div class="field"><label>Headteacher</label><input id="setHeadTeacher"></div><div class="field"><label>Show Logo on Report Card?</label><select id="setShowLogoReport"><option value="yes">Yes - Show Logo</option><option value="no">No - Hide Logo</option></select></div><div class="field"><label>Show Points?</label><select id="setPoints"><option value="789">Only 7,8,9</option><option value="all">All Classes</option><option value="none">No Points</option></select></div><div class="field"><label>Stream Rank?</label><select id="setStreamRank"><option value="yes">Yes</option><option value="no">No</option></select></div><div class="field"><label>Class Rank?</label><select id="setClassRank"><option value="yes">Yes</option><option value="no">No</option></select></div><div class="field"><label>Closing Date</label><input type="date" id="setClosingDate"></div><div class="field"><label>Next Term Opening Date</label><input type="date" id="setOpeningDate"></div></div><div class="field"><label>Logo</label><input type="file" id="logoInput" accept="image/*" onchange="uploadLogo(event)"><img id="logoPreview" style="width:85px;height:85px;object-fit:contain;border:1px solid #ccc;display:none;margin-top:8px"><br><button class="red small" onclick="removeLogo()">Remove Logo</button></div><h4>Class Teacher Comments</h4><div class="formGrid"><div class="field"><label>EE</label><textarea id="ctEE"></textarea></div><div class="field"><label>ME</label><textarea id="ctME"></textarea></div><div class="field"><label>AE</label><textarea id="ctAE"></textarea></div><div class="field"><label>BE</label><textarea id="ctBE"></textarea></div></div><h4>Headteacher Comments</h4><div class="formGrid"><div class="field"><label>EE</label><textarea id="htEE"></textarea></div><div class="field"><label>ME</label><textarea id="htME"></textarea></div><div class="field"><label>AE</label><textarea id="htAE"></textarea></div><div class="field"><label>BE</label><textarea id="htBE"></textarea></div></div><button class="green" id="settingsBtn" onclick="saveSettings()">Save School / Comments</button><span id="setSaved" class="msg"></span><hr><h4>🔐 ADMIN PASSWORD</h4><div class="formGrid"><div class="field"><label>New Password</label><input id="newAdminPass" type="password" placeholder="New Password"></div><div class="field"><label>&nbsp;</label><button class="orange" onclick="changeAdminPass()">Change Password</button></div></div><span id="passSaved" class="msg"></span></div>
-
-<div class="card streamModeBox"><h3>🔀 Stream Mode — Single Stream OR Multi Stream</h3><p class="hint">Choose ONE for whole school. This controls what AddTeacher, Teacher, Admission and Release show.<br><b>Single:</b> Every class has 1 stream only. Name it below (e.g. GRADE). All dropdowns auto-pick it.<br><b>Multi:</b> Each class can have many streams. Type them per class below (e.g. Grade 9: Blue,Green).</p><div class="formGrid"><div class="field"><label>Stream Mode</label><select id="setStreamMode" onchange="onStreamModeChange()"><option value="single">Single Stream — 1 stream per class</option><option value="multi">Multi Stream — Many streams per class</option></select></div><div class="field"><label>Single Stream Name (only if Single)</label><input id="setSingleStreamName" placeholder="e.g. GRADE" value="GRADE"><div class="hint">Used when Mode = Single. Learners / Teachers in single-stream school should all use this name.</div></div><div class="field full"><button class="green" id="streamModeBtn" onclick="saveStreamMode()">✅ Save Stream Mode</button><span id="streamModeSaved" class="msg"></span></div></div><p id="streamModePreview" style="font-size:12px;color:#333"></p></div>
-
-<div class="card"><h3>🏫 Class Stream Setup — SET STREAMS HERE</h3><p class="hint" id="cfgHint">Type streams separated by comma. Example for Grade 8: <b>Green, Yellow</b> — Teacher Dashboard, Admission, AddTeacher will read ONLY these.</p><div class="cfgGrid" id="classConfigArea"><div class="field"><label>PP1</label><input id="cfg-PP1" value="GRADE"></div><div class="field"><label>PP2</label><input id="cfg-PP2" value="GRADE"></div><div class="field"><label>Grade 1</label><input id="cfg-Grade 1" value="GRADE"></div><div class="field"><label>Grade 2</label><input id="cfg-Grade 2" value="GRADE"></div><div class="field"><label>Grade 3</label><input id="cfg-Grade 3" value="GRADE"></div><div class="field"><label>Grade 4</label><input id="cfg-Grade 4" value="GRADE"></div><div class="field"><label>Grade 5</label><input id="cfg-Grade 5" value="GRADE"></div><div class="field"><label>Grade 6</label><input id="cfg-Grade 6" value="GRADE"></div><div class="field"><label>Grade 7</label><input id="cfg-Grade 7" value="GRADE"></div><div class="field"><label>Grade 8</label><input id="cfg-Grade 8" value="GRADE"></div><div class="field"><label>Grade 9</label><input id="cfg-Grade 9" value="GRADE"></div></div><br><button class="green" id="configBtn" onclick="saveClassConfig()">Save Stream Setup</button><span id="configSaved" class="msg"></span><p id="configPreview" style="font-size:12px;color:#555"></p></div>
+<div class="card streamModeBox"><h3>🔀 Stream Mode — Single Stream OR Multi Stream</h3><p class="hint">Choose ONE for whole school.<br><b>Single:</b> Every class has 1 stream only.<br><b>Multi:</b> Each class can have many streams.</p><div class="formGrid"><div class="field"><label>Stream Mode</label><select id="setStreamMode" onchange="onStreamModeChange()"><option value="single">Single Stream — 1 stream per class</option><option value="multi">Multi Stream — Many streams per class</option></select></div><div class="field"><label>Single Stream Name (only if Single)</label><input id="setSingleStreamName" placeholder="e.g. GRADE" value="GRADE"></div><div class="field full"><button class="green" id="streamModeBtn" onclick="saveStreamMode()">✅ Save Stream Mode</button><span id="streamModeSaved" class="msg"></span></div></div><p id="streamModePreview" style="font-size:12px;color:#333"></p></div>
+<div class="card"><h3>🏫 Class Stream Setup — SET STREAMS HERE</h3><p class="hint" id="cfgHint">Type streams separated by comma.</p><div class="cfgGrid" id="classConfigArea"><div class="field"><label>PP1</label><input id="cfg-PP1" value="GRADE"></div><div class="field"><label>PP2</label><input id="cfg-PP2" value="GRADE"></div><div class="field"><label>Grade 1</label><input id="cfg-Grade 1" value="GRADE"></div><div class="field"><label>Grade 2</label><input id="cfg-Grade 2" value="GRADE"></div><div class="field"><label>Grade 3</label><input id="cfg-Grade 3" value="GRADE"></div><div class="field"><label>Grade 4</label><input id="cfg-Grade 4" value="GRADE"></div><div class="field"><label>Grade 5</label><input id="cfg-Grade 5" value="GRADE"></div><div class="field"><label>Grade 6</label><input id="cfg-Grade 6" value="GRADE"></div><div class="field"><label>Grade 7</label><input id="cfg-Grade 7" value="GRADE"></div><div class="field"><label>Grade 8</label><input id="cfg-Grade 8" value="GRADE"></div><div class="field"><label>Grade 9</label><input id="cfg-Grade 9" value="GRADE"></div></div><br><button class="green" id="configBtn" onclick="saveClassConfig()">Save Stream Setup</button><span id="configSaved" class="msg"></span><p id="configPreview" style="font-size:12px;color:#555"></p></div>
 </div>
-
 <div id="tab-checklist" style="display:none"><div class="card noPrint"><h3>5. Checklist ✅</h3><div class="formGrid"><div class="field"><label>Term</label><select id="checkTerm" onchange="renderChecklist()"></select></div><div class="field"><label>Class</label><select id="checkClass" onchange="renderChecklist()"><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select></div></div><button class="green" onclick="renderChecklist()">View</button><button onclick="window.print()">🖨️ Print</button><button class="green" onclick="downloadPDF('checklistArea','Checklist')">⬇️ Download Checklist PDF</button></div><div id="checklistArea"></div></div>
 <div id="tab-classlist" style="display:none"><div class="card noPrint"><h3>6. Class List</h3><div class="formGrid"><div class="field"><label>Class</label><select id="classListClass" onchange="onClassListClassChange()"><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select></div><div class="field"><label>Stream</label><select id="classListStream" onchange="renderClassList()"><option value="All">All</option></select></div></div><button class="green" onclick="renderClassList()">View</button><button onclick="window.print()">🖨️ Print</button><button class="green" onclick="downloadPDF('classListArea','Class-List')">⬇️ Download Class List PDF</button></div><div id="classListArea"></div></div>
 <div id="tab-marklist" style="display:none"><div class="card noPrint"><h3>7. Marklist ✏️</h3><div class="formGrid"><div class="field"><label>Term</label><select id="mlTerm"></select></div><div class="field"><label>Exam</label><select id="mlExam"></select></div><div class="field"><label>Class</label><select id="mlClass" onchange="onMarklistClassChange()"><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select></div><div class="field"><label>Stream</label><select id="mlStream" onchange="renderMarklist()"><option value="All">All</option></select></div><div class="field full"><label>Subject</label><select id="mlSubject"></select></div></div><button class="green" onclick="renderMarklist()">View</button><button onclick="window.print()">🖨️ Print Blank</button><button class="green" onclick="downloadPDF('marklistArea','Marklist')">⬇️ Download Marklist PDF</button></div><div id="marklistArea"></div></div>
 <div id="tab-promote" style="display:none"><div class="card"><h3>8. Promotion 🎓</h3><div class="formGrid"><div class="field"><label>From</label><select id="promoteFrom"><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option></select></div><div class="field"><label>To</label><select id="promoteTo"><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Graduated</option></select></div></div><button class="orange" onclick="previewPromote()">Preview</button><button class="green" onclick="doPromote()">✅ Promote ALL</button><p id="promotePreview"></p><p id="promoteMsg" class="msg"></p></div></div>
 <div id="tab-assignments" style="display:none"><div class="card"><h3>9. All Assignments — From Teacher Dashboard 📝</h3><p class="hint">These are posted by teachers in Teacher Dashboard. Admin cannot post here — only view, filter, download, delete.</p><div class="formGrid"><div class="field"><label>Filter Class</label><select id="asFilterClass" onchange="renderAdminAssignments()"><option value="All">All Classes</option><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select></div><div class="field"><label>Filter Term</label><select id="asFilterTerm" onchange="renderAdminAssignments()"><option value="All">All Terms</option></select></div><div class="field"><label>Filter Teacher</label><select id="asFilterTeacher" onchange="renderAdminAssignments()"><option value="All">All Teachers</option></select></div><div class="field"><label>Search</label><input id="asFilterSearch" placeholder="Search title / subject" oninput="renderAdminAssignments()"></div></div><button onclick="renderAdminAssignments()">Refresh</button><button onclick="resetAssignmentFilters()">↺ Show All</button><p id="asAdminCount"></p><div id="adminAssignments"></div></div></div>
-
-<div id="tab-bulk" style="display:none">
-  <div class="card">
-    <h3>10. ⚡ BULK ENROLL - Paste Whole Class At Once</h3>
-    <p class="hint">Paste from Excel or type. One learner per line.<br><b>Format: Adm, Name, Class, Stream, Gender, Parent Phone</b><br>Example: <b>001, John Kamau, Grade 7, GRADE, M, 0712345678</b> (Single) or <b>001, John Kamau, Grade 7, East, M, 0712345678</b> (Multi)<br>If Parent Phone is blank, Username becomes <b>Adm@konjraschool</b> — never blank. If Stream is blank and Mode = Single, it auto-fills GRADE.</p>
-    <div class="field"><label>Paste Learners Here</label><textarea id="bulkLearners" rows="10" placeholder="001, John Kamau, Grade 7, GRADE, M, 0712345678
-002, Mary Wanjiru, Grade 7, GRADE, F, 0722345678"></textarea></div>
-    <button class="green" onclick="bulkAddLearners()">➕ ADD ALL - BULK</button>
-    <button class="orange" onclick="bulkPreviewLearners()">👁️ Preview First</button>
-    <button onclick="bulkUseSample()">Fill Sample</button>
-    <p id="bulkMsg" class="msg"></p>
-    <div id="bulkPreviewArea"></div>
-  </div>
-  <div class="card">
-    <h3>📞 FILL MISSING PHONES LATER</h3>
-    <p class="hint">For learners enrolled without phone. Paste one per line: <b>Adm, Phone</b><br>Example:<br>001, 0712345678<br>002, 0722345678<br>This updates Parent Phone + Username to Phone@konjraschool.</p>
-    <div class="field"><label>Paste Adm + Phone Here</label><textarea id="bulkPhones" rows="6" placeholder="001, 0712345678
-002, 0722345678"></textarea></div>
-    <button class="green" onclick="bulkFillPhones()">📞 Update Phones</button>
-    <p id="bulkPhoneMsg" class="msg"></p>
-  </div>
-  <div class="card">
-    <h3>👀 Learners Without Phone</h3>
-    <button onclick="renderMissingPhones()">Show Missing Phones</button>
-    <div id="missingPhonesArea"></div>
-  </div>
-</div>
-
-<div id="tab-announcements" style="display:none">
-  <div class="card">
-    <h3>11. 📢 Announcements / Marks Entry Deadline — To Teachers & Parents</h3>
-    <p class="hint">Post once here. Teachers see it as RED banner when they log in. Parents see it if you choose Parents / All. Use for: Marks Entry Deadline, Meeting, School Closing, Exam Dates.</p>
-    <div class="formGrid">
-      <div class="field"><label>Title *</label><input id="anTitle" placeholder="e.g. Marks Entry Deadline"></div>
-      <div class="field"><label>Deadline Date</label><input id="anDate" type="date"></div>
-      <div class="field"><label>Show To</label><select id="anTo"><option>Teachers</option><option>Parents</option><option>All</option></select></div>
-      <div class="field"><label>Type</label><select id="anType"><option>Deadline</option><option>General</option><option>Urgent</option></select></div>
-      <div class="field full"><label>Message *</label><textarea id="anMsg" rows="3" placeholder="e.g. All Grade 8 marks must be entered by Fri 19 Dec, 5pm. After that system locks."></textarea></div>
-    </div>
-    <button class="green" onclick="postAnnouncement()">📢 Post Announcement</button>
-    <span id="anMsgStatus" class="msg"></span>
-    <h4>Posted Announcements</h4>
-    <div id="adminAnList"></div>
-  </div>
-</div>
-
+<div id="tab-bulk" style="display:none"><div class="card"><h3>10. ⚡ BULK ENROLL - Paste Whole Class At Once</h3><p class="hint">Paste from Excel or type. One learner per line.<br><b>Format: Adm, Name, Class, Stream, Gender, Parent Phone</b><br>Example: <b>001, John Kamau, Grade 7, GRADE, M, 0712345678</b> (Single) or <b>001, John Kamau, Grade 7, East, M, 0712345678</b> (Multi)</p><div class="field"><label>Paste Learners Here</label><textarea id="bulkLearners" rows="10" placeholder="001, John Kamau, Grade 7, GRADE, M, 0712345678
+002, Mary Wanjiru, Grade 7, GRADE, F, 0722345678"></textarea></div><button class="green" onclick="bulkAddLearners()">➕ ADD ALL - BULK</button><button class="orange" onclick="bulkPreviewLearners()">👁️ Preview First</button><button onclick="bulkUseSample()">Fill Sample</button><p id="bulkMsg" class="msg"></p><div id="bulkPreviewArea"></div></div><div class="card"><h3>📞 FILL MISSING PHONES LATER</h3><p class="hint">For learners enrolled without phone. Paste one per line: <b>Adm, Phone</b></p><div class="field"><label>Paste Adm + Phone Here</label><textarea id="bulkPhones" rows="6" placeholder="001, 0712345678
+002, 0722345678"></textarea></div><button class="green" onclick="bulkFillPhones()">📞 Update Phones</button><p id="bulkPhoneMsg" class="msg"></p></div><div class="card"><h3>👀 Learners Without Phone</h3><button onclick="renderMissingPhones()">Show Missing Phones</button><div id="missingPhonesArea"></div></div></div>
+<div id="tab-announcements" style="display:none"><div class="card"><h3>11. 📢 Announcements / Marks Entry Deadline — To Teachers & Parents</h3><p class="hint">Post once here. Teachers see it as RED banner when they log in. Parents see it if you choose Parents / All.</p><div class="formGrid"><div class="field"><label>Title *</label><input id="anTitle" placeholder="e.g. Marks Entry Deadline"></div><div class="field"><label>Deadline Date</label><input id="anDate" type="date"></div><div class="field"><label>Show To</label><select id="anTo"><option>Teachers</option><option>Parents</option><option>All</option></select></div><div class="field"><label>Type</label><select id="anType"><option>Deadline</option><option>General</option><option>Urgent</option></select></div><div class="field full"><label>Message *</label><textarea id="anMsg" rows="3" placeholder="e.g. All Grade 8 marks must be entered by Fri 19 Dec, 5pm."></textarea></div></div><button class="green" onclick="postAnnouncement()">📢 Post Announcement</button><span id="anMsgStatus" class="msg"></span><h4>Posted Announcements</h4><div id="adminAnList"></div></div></div>
 </div>
 <script>
 let learners=[],allMarks=[],terms=[],exams=[],years=[],teachers=[],published=[],settings={},active={year:"",term:"",exam:""},classConfig={},assignments=[],announcements=[],reportReleases=[];
@@ -199,75 +129,16 @@ function subjectsForClass(cls){if(cls==="PP1"||cls==="PP2")return ["Mathematics 
 function shortSubj(s){let m={"Mathematics":"Math","Mathematics Activities":"Math","English":"Eng","English Activities":"Eng","Kiswahili":"Kis","Kiswahili Activities":"Kis","Integrated Science":"IntS","Science & Technology":"Sci","Pre-Technical Studies":"PreT","Social Studies":"Soc","CRE":"CRE","Agriculture":"Agric","Creative Arts & Sports":"CAS","Creative Arts":"CreA","Environmental Activities":"Env","Reading Activities":"Read","Creative Activities":"Crea","Psychomotor":"Psy"};return m[s]||s.substring(0,4);}
 function formatDateNice(d){if(!d)return "";try{let dt=new Date(d+"T00:00:00");if(isNaN(dt))return d;return dt.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});}catch(e){return d;}}
 function setSync(t){ console.log(t); }
-/* ===== STREAM MODE - NEW ===== */
 function getStreamMode(){ return settings.streamMode||"single"; }
 function getSingleStreamName(){ return (settings.singleStreamName||"GRADE").trim()||"GRADE"; }
 function isSingleStream(){ return getStreamMode()==="single"; }
-function getAdminStreams(cls){
-  if(cls==="All") return [];
-  if(isSingleStream()) return [getSingleStreamName()];
-  let c=classConfig[cls];
-  if(c&&c.streams&&c.streams.length) return c.streams;
-  if(typeof c==="string") return c.split(",").map(s=>s.trim()).filter(Boolean);
-  return [getSingleStreamName()];
-}
-function onStreamModeChange(){
-  let mode=document.getElementById("setStreamMode").value;
-  let nameEl=document.getElementById("setSingleStreamName");
-  if(nameEl) nameEl.disabled=(mode!=="single");
-  updateStreamModePreview();
-}
-function updateStreamModePreview(){
-  let mode=document.getElementById("setStreamMode")?.value||getStreamMode();
-  let name=document.getElementById("setSingleStreamName")?.value||getSingleStreamName();
-  let p=document.getElementById("streamModePreview");
-  if(p) p.textContent = mode==="single" ? "Current: SINGLE — Every class = ["+name+"]. AddTeacher / Teacher / Admission will auto-use "+name+"." : "Current: MULTI — Each class uses its own list in Class Stream Setup below. Example Grade 9: Blue,Green.";
-  let hint=document.getElementById("cfgHint");
-  if(hint) hint.textContent = mode==="single" ? "Single Stream Mode: All boxes below are locked to "+name+". Switch to Multi above to type different streams per class." : "Multi Stream Mode: Type streams separated by comma. Example for Grade 8: Green, Yellow — Teacher, Admission, AddTeacher will read ONLY these.";
-}
-async function saveStreamMode(){
-  let btn=document.getElementById("streamModeBtn"); let msg=document.getElementById("streamModeSaved");
-  btn.textContent="Saving..."; btn.disabled=true; msg.textContent="Saving..."; msg.style.color="orange";
-  try{
-    settings.streamMode=document.getElementById("setStreamMode").value;
-    settings.singleStreamName=(document.getElementById("setSingleStreamName").value||"GRADE").trim()||"GRADE";
-    if(settings.streamMode==="single"){
-      // Force every class to single stream name
-      ["PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9"].forEach(c=>{ classConfig[c]={streams:[settings.singleStreamName]}; });
-    }
-    await saveAll();
-    msg.textContent=" ✅ Stream Mode Saved: "+settings.streamMode.toUpperCase()+" — "+(settings.streamMode==="single"?"All classes = "+settings.singleStreamName:"Per-class streams active"); msg.style.color="green";
-    renderClassConfig(); fillStreams(); fillReleaseSelects(); updateStreamModePreview();
-  }catch(e){ msg.textContent="❌ "+e.message; msg.style.color="red"; }
-  finally{ btn.disabled=false; btn.textContent="✅ Save Stream Mode"; }
-}
-/* ===== END STREAM MODE ===== */
-async function loadAll(){
-  try{
-    let snap = await db.collection("schoolData").doc("main").get();
-    if(snap.exists){
-      let d = snap.data();
-      learners=d.learners||[]; allMarks=d.allMarks||[]; terms=d.terms||[]; exams=d.exams||[]; years=d.years||[]; teachers=d.teachers||[]; published=d.published||[]; settings=d.settings||{}; active=d.active||{}; classConfig=d.classConfig||{}; assignments=d.assignments||[]; announcements=d.announcements||[]; reportReleases=d.reportReleases||[];
-    } else {
-      let old = localStorage.getItem("learners");
-      if(old){
-        learners=JSON.parse(old||"[]"); allMarks=JSON.parse(localStorage.getItem("allMarks")||"[]"); terms=JSON.parse(localStorage.getItem("terms")||"[]"); exams=JSON.parse(localStorage.getItem("exams")||"[]"); years=JSON.parse(localStorage.getItem("years")||"[]"); teachers=JSON.parse(localStorage.getItem("teachers")||"[]"); published=JSON.parse(localStorage.getItem("publishedMarks")||"[]"); settings=JSON.parse(localStorage.getItem("schoolSettings")||"{}"); active=JSON.parse(localStorage.getItem("activeTerm")||"{}"); classConfig=JSON.parse(localStorage.getItem("classConfig")||"{}"); assignments=JSON.parse(localStorage.getItem("assignments")||"[]"); announcements=JSON.parse(localStorage.getItem("announcements")||"[]");
-        let logo = localStorage.getItem("schoolLogo"); if(logo && !settings.schoolLogo) settings.schoolLogo = logo;
-        await saveAll(); console.log("Migrated old data to Firestore");
-      }
-    }
-  }catch(e){ console.log("Firestore Load Failed (hidden):", e.message); }
-  if(!years.length)years=["2026"]; if(!terms.length)terms=["Term 1 2026"]; if(!exams.length)exams=[{term:terms[0],name:"Opener Exam"},{term:terms[0],name:"Midterm Exam"},{term:terms[0],name:"Endterm Exam"}]; if(!active.term)active={year:years[0],term:terms[0],exam:"Endterm Exam"};
-  if(!settings.schoolName)settings={schoolName:"Konjra Primary and Junior School",address:"",motto:"",headTeacher:"",points:"789",streamRank:"yes",classRank:"yes",showLogoReport:"yes",closingDate:"",openingDate:"",ctEE:"Excellent work. Keep it up!",ctME:"Good work. You can do better.",ctAE:"Fair effort. Work harder.",ctBE:"Needs more effort and support.",htEE:"Excellent. Keep shining!",htME:"Good. Aim higher.",htAE:"Fair. Put more effort.",htBE:"Needs serious improvement."};
-  if(settings.showLogoReport===undefined)settings.showLogoReport="yes"; if(settings.closingDate===undefined)settings.closingDate=""; if(settings.openingDate===undefined)settings.openingDate="";
-  if(!settings.streamMode)settings.streamMode="single";
-  if(!settings.singleStreamName)settings.singleStreamName="GRADE";
-}
-async function saveAll(){
-  try{ await db.collection("schoolData").doc("main").set({learners,allMarks,terms,exams,years,teachers,published,settings,active,classConfig,assignments,announcements,reportReleases}); console.log("Saved to Firestore"); }
-  catch(e){ console.log("Save Failed (hidden):", e.message); throw e; }
-}
-async function manualSync(){ await loadAll(); initSelects(); updateStatus(); renderAdminAnList(); renderReleaseStatus(); console.log("Synced from Firestore"); }
+function getAdminStreams(cls){ if(cls==="All") return []; if(isSingleStream()) return [getSingleStreamName()]; let c=classConfig[cls]; if(c&&c.streams&&c.streams.length) return c.streams; if(typeof c==="string") return c.split(",").map(s=>s.trim()).filter(Boolean); return [getSingleStreamName()]; }
+function onStreamModeChange(){ let mode=document.getElementById("setStreamMode").value; let nameEl=document.getElementById("setSingleStreamName"); if(nameEl) nameEl.disabled=(mode!=="single"); updateStreamModePreview(); }
+function updateStreamModePreview(){ let mode=document.getElementById("setStreamMode")?.value||getStreamMode(); let name=document.getElementById("setSingleStreamName")?.value||getSingleStreamName(); let p=document.getElementById("streamModePreview"); if(p) p.textContent = mode==="single" ? "Current: SINGLE — Every class = ["+name+"]." : "Current: MULTI — Each class uses its own list."; let hint=document.getElementById("cfgHint"); if(hint) hint.textContent = mode==="single" ? "Single Stream Mode: All boxes below are locked to "+name+"." : "Multi Stream Mode: Type streams separated by comma."; }
+async function saveStreamMode(){ let btn=document.getElementById("streamModeBtn"); let msg=document.getElementById("streamModeSaved"); btn.textContent="Saving..."; btn.disabled=true; msg.textContent="Saving..."; msg.style.color="orange"; try{ settings.streamMode=document.getElementById("setStreamMode").value; settings.singleStreamName=(document.getElementById("setSingleStreamName").value||"GRADE").trim()||"GRADE"; if(settings.streamMode==="single"){ ["PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9"].forEach(c=>{ classConfig[c]={streams:[settings.singleStreamName]}; }); } await saveAll(); msg.textContent=" ✅ Stream Mode Saved"; msg.style.color="green"; renderClassConfig(); fillStreams(); fillReleaseSelects(); updateStreamModePreview(); }catch(e){ msg.textContent="❌ "+e.message; msg.style.color="red"; } finally{ btn.disabled=false; btn.textContent="✅ Save Stream Mode"; } }
+async function loadAll(){ try{ let snap = await db.collection("schoolData").doc("main").get(); if(snap.exists){ let d = snap.data(); learners=d.learners||[]; allMarks=d.allMarks||[]; terms=d.terms||[]; exams=d.exams||[]; years=d.years||[]; teachers=d.teachers||[]; published=d.published||[]; settings=d.settings||{}; active=d.active||{}; classConfig=d.classConfig||{}; assignments=d.assignments||[]; announcements=d.announcements||[]; reportReleases=d.reportReleases||[]; } else { let old = localStorage.getItem("learners"); if(old){ learners=JSON.parse(old||"[]"); allMarks=JSON.parse(localStorage.getItem("allMarks")||"[]"); terms=JSON.parse(localStorage.getItem("terms")||"[]"); exams=JSON.parse(localStorage.getItem("exams")||"[]"); years=JSON.parse(localStorage.getItem("years")||"[]"); teachers=JSON.parse(localStorage.getItem("teachers")||"[]"); published=JSON.parse(localStorage.getItem("publishedMarks")||"[]"); settings=JSON.parse(localStorage.getItem("schoolSettings")||"{}"); active=JSON.parse(localStorage.getItem("activeTerm")||"{}"); classConfig=JSON.parse(localStorage.getItem("classConfig")||"{}"); assignments=JSON.parse(localStorage.getItem("assignments")||"[]"); announcements=JSON.parse(localStorage.getItem("announcements")||"[]"); let logo = localStorage.getItem("schoolLogo"); if(logo && !settings.schoolLogo) settings.schoolLogo = logo; await saveAll(); } } }catch(e){ console.log("Firestore Load Failed:", e.message); } if(!years.length)years=["2026"]; if(!terms.length)terms=["Term 1 2026"]; if(!exams.length)exams=[{term:terms[0],name:"Opener Exam"},{term:terms[0],name:"Midterm Exam"},{term:terms[0],name:"Endterm Exam"}]; if(!active.term)active={year:years[0],term:terms[0],exam:"Endterm Exam"}; if(!settings.schoolName)settings={schoolName:"Konjra Primary and Junior School",address:"",motto:"",headTeacher:"",points:"789",streamRank:"yes",classRank:"yes",showLogoReport:"yes",closingDate:"",openingDate:"",ctEE:"Excellent work. Keep it up!",ctME:"Good work. You can do better.",ctAE:"Fair effort. Work harder.",ctBE:"Needs more effort and support.",htEE:"Excellent. Keep shining!",htME:"Good. Aim higher.",htAE:"Fair. Put more effort.",htBE:"Needs serious improvement."}; if(settings.showLogoReport===undefined)settings.showLogoReport="yes"; if(settings.closingDate===undefined)settings.closingDate=""; if(settings.openingDate===undefined)settings.openingDate=""; if(!settings.streamMode)settings.streamMode="single"; if(!settings.singleStreamName)settings.singleStreamName="GRADE"; }
+async function saveAll(){ try{ await db.collection("schoolData").doc("main").set({learners,allMarks,terms,exams,years,teachers,published,settings,active,classConfig,assignments,announcements,reportReleases}); } catch(e){ console.log("Save Failed:", e.message); throw e; } }
+async function manualSync(){ await loadAll(); initSelects(); updateStatus(); renderAdminAnList(); renderReleaseStatus(); }
 function downloadPDF(id,fn){let el=document.getElementById(id);if(!el||!el.innerHTML.trim()){alert("View document first, then Download");return;}html2pdf().set({margin:5,filename:fn+".pdf",image:{type:'jpeg',quality:.98},html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(el).save();}
 function showTab(id,el){document.querySelectorAll('[id^="tab-"]').forEach(d=>d.style.display="none");document.getElementById("tab-"+id).style.display="block";document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');if(id==='publish')renderPublish();if(id==='checklist')renderChecklist();if(id==='classlist')renderClassList();if(id==='marklist')renderMarklist();if(id==='assignments')renderAdminAssignments();if(id==='bulk')renderMissingPhones();if(id==='announcements')renderAdminAnList();if(id==='report')renderReleaseStatus();}
 function doAdminLogin(){let p=document.getElementById("adminPass").value;let saved=localStorage.getItem("adminPass")||"admin123";if(p==="reset123"){localStorage.setItem("adminPass","admin123");document.getElementById("loginMsg").textContent="Reset to admin123. Login now.";return;}if(p!==saved){document.getElementById("loginMsg").textContent="Wrong password";return;}localStorage.setItem("loggedIn","admin");localStorage.setItem("loggedInAt",Date.now());openApp();}
@@ -285,38 +156,106 @@ function fillSettings(){document.getElementById("setSchool").value=settings.scho
 function getLogoHtml(cls){let logo=settings.schoolLogo||localStorage.getItem("schoolLogo");if(logo)return '<img src="'+logo+'" class="'+cls+'">';return '<div class="'+cls.replace("Logo","LogoEmoji")+'">🏫</div>';}
 function getReportLogoHtml(){if(settings.showLogoReport==="no")return '<div class="rcLogoEmoji">🏫</div>';return getLogoHtml("rcLogo");}
 function getSubjectTeacherName(subj,cls){let t=teachers.find(x=>(x.subjects||[]).includes(subj)&&(!x.className||x.className===cls));return t?(t.name||t.username):"";}
-function getTeacherClass(t){
-  if(!t) return "";
-  return t.className||t.mainClass||t.classTeacherOf||t.classTeacherClass||t.homeroom||"";
-}
-function getTeacherStream(t){
-  if(!t) return "";
-  return t.stream||t.mainStream||"";
-}
-function getClassTeacher(cls,stream){
-  let norm=v=>String(v||"").trim().toLowerCase();
-  if(!cls) return "";
-  // 1. Exact class + stream using ANY field name
-  let t=teachers.find(x=>norm(getTeacherClass(x))===norm(cls) && (!stream || norm(getTeacherStream(x))===norm(stream) || !getTeacherStream(x)));
-  if(t) return t.name||t.username||"";
-  // 2. className stored as "Grade 9 Blue"
-  t=teachers.find(x=>norm(getTeacherClass(x))===norm(cls+" "+(stream||"")).trim());
-  if(t) return t.name||t.username||"";
-  // 3. Allocations
-  for(let x of teachers){
-    let allocs=x.allocations||[];
-    if(allocs.some(a=>norm(a.className||a.class)===norm(cls) && (!stream || norm(a.stream)===norm(stream)))) return x.name||x.username||"";
+function getTeacherClass(t){ if(!t) return ""; return t.className||t.mainClass||t.classTeacherOf||t.classTeacherClass||t.homeroom||""; }
+function getTeacherStream(t){ if(!t) return ""; return t.stream||t.mainStream||""; }
+function getClassTeacher(cls,stream){ let norm=v=>String(v||"").trim().toLowerCase(); if(!cls) return ""; let t=teachers.find(x=>norm(getTeacherClass(x))===norm(cls) && (!stream || norm(getTeacherStream(x))===norm(stream) || !getTeacherStream(x))); if(t) return t.name||t.username||""; t=teachers.find(x=>norm(getTeacherClass(x))===norm(cls+" "+(stream||"")).trim()); if(t) return t.name||t.username||""; for(let x of teachers){ let allocs=x.allocations||[]; if(allocs.some(a=>norm(a.className||a.class)===norm(cls) && (!stream || norm(a.stream)===norm(stream)))) return x.name||x.username||""; } t=teachers.find(x=>norm(getTeacherClass(x)).startsWith(norm(cls)) || (x.allocations||[]).some(a=>norm(a.className||a.class)===norm(cls))); return t?(t.name||t.username||""):""; }
+function getOfferedSubjects(cls,term,examName){
+  let allSubs=subjectsForClass(cls);
+  let termExams=exams.filter(e=>e.term===term).map(e=>e.name);
+  if(!termExams.length) termExams=[active.exam];
+  let offeredList=[];
+  for(let sub of allSubs){
+    let found=false;
+    for(let mk of allMarks){
+      if(mk.subject!==sub) continue;
+      if(mk.term!==term) continue;
+      if(examName && mk.exam!==examName) continue;
+      if(!examName && !termExams.includes(mk.exam)) continue;
+      let owner=null;
+      for(let ln of learners){ if(ln.className===cls && String(ln.admNo)===String(mk.admNo)){ owner=ln; break; } }
+      if(owner){ found=true; break; }
+    }
+    if(found) offeredList.push(sub);
   }
-  // 4. Fallback: any teacher in that class, ignore stream
-  t=teachers.find(x=>norm(getTeacherClass(x)).startsWith(norm(cls)) || (x.allocations||[]).some(a=>norm(a.className||a.class)===norm(cls)));
-  return t?(t.name||t.username||""):"";
+  if(!offeredList.length) offeredList=allSubs;
+  return offeredList;
 }
-function getLearnerTermTotal(admNo,term,cls){let termExams=exams.filter(e=>e.term===term).map(e=>e.name);if(!termExams.length)termExams=[active.exam];let subjects=subjectsForClass(cls);let total=0;subjects.forEach(s=>{let sum=0,cnt=0;termExams.forEach(ex=>{let m=allMarks.find(x=>x.admNo===admNo&&x.subject===s&&x.term===term&&x.exam===ex);if(m){sum+=Number(m.marks);cnt++;}});total+=(cnt?sum/cnt:0);});return total;}
+function getLearnerTermTotal(admNo,term,cls){
+  let termExams=exams.filter(e=>e.term===term).map(e=>e.name);
+  if(!termExams.length) termExams=[active.exam];
+  let offeredList=getOfferedSubjects(cls,term,null);
+  let total=0;
+  for(let sub of offeredList){
+    let sum=0, cnt=0;
+    for(let ex of termExams){
+      let m=allMarks.find(x=>x.admNo===admNo && x.subject===sub && x.term===term && x.exam===ex);
+      if(m){ sum+=Number(m.marks); cnt++; }
+    }
+    total += (cnt ? sum/cnt : 0);
+  }
+  return total;
+}
 function getReportPositions(admNo,term,cls,stream){let classLearners=learners.filter(l=>l.className===cls);let classTotals=classLearners.map(l=>({admNo:l.admNo,total:getLearnerTermTotal(l.admNo,term,cls)})).sort((a,b)=>b.total-a.total);let classPos=classTotals.findIndex(x=>String(x.admNo)===String(admNo))+1;let streamLearners=classLearners.filter(l=>(l.stream||"")===stream);let streamTotals=streamLearners.map(l=>({admNo:l.admNo,total:getLearnerTermTotal(l.admNo,term,cls)})).sort((a,b)=>b.total-a.total);let streamPos=streamTotals.findIndex(x=>String(x.admNo)===String(admNo))+1;return {classPos:classPos||0,classTotal:classLearners.length,streamPos:streamPos||0,streamTotal:streamLearners.length};}
-function buildSubjectAnalysis(subs,term,exam,cls,stream){let admSet=new Set(learners.filter(l=>(cls==="All"||l.className===cls)&&(stream==="All"||(l.stream||"")===stream)).map(l=>String(l.admNo)));let grades=["EE1","EE2","ME1","ME2","AE1","AE2","BE1","BE2"];let data=subs.map(s=>{let marks=allMarks.filter(m=>m.subject===s&&m.term===term&&m.exam===exam&&admSet.has(String(m.admNo))).map(m=>Number(m.marks));let counts={};grades.forEach(g=>counts[g]=0);marks.forEach(v=>{let g=getGrade(v);counts[g]++;});if(!marks.length)return {subject:s,count:0,avg:0,total:0,high:0,low:0,pass:0,grade:"-",counts:counts};let total=marks.reduce((a,b)=>a+b,0);let avg=total/marks.length;return {subject:s,count:marks.length,avg:avg,total:total,high:Math.max(...marks),low:Math.min(...marks),pass:marks.filter(v=>v>=41).length,grade:getGrade(avg),counts:counts};});data.sort((a,b)=>b.avg-a.avg);let best=data.length&&data[0].count?data[0].subject:"-";let worst=data.length&&data[data.length-1].count?data[data.length-1].subject:"-";let totals={};grades.forEach(g=>totals[g]=0);data.forEach(d=>grades.forEach(g=>totals[g]+=d.counts[g]));let h='<div class="analysisBox"><h3>📊 Subject Analysis — '+term+' | '+exam+' | Class: '+cls+' | Stream: '+stream+'</h3><p style="text-align:center;font-size:12px;margin:0 0 8px;">Subjects arranged by performance — Highest Average at top | Pass = 41 and above</p><table class="rcTable" style="width:100%"><thead><tr><th>Pos</th><th style="text-align:left">Subject</th><th>Entries</th><th>Average</th><th>Grade</th><th>EE1</th><th>EE2</th><th>ME1</th><th>ME2</th><th>AE1</th><th>AE2</th><th>BE1</th><th>BE2</th><th>Highest</th><th>Lowest</th><th>Pass</th></tr></thead><tbody>';data.forEach((d,i)=>{h+='<tr><td><b>'+(i+1)+'</b></td><td style="text-align:left"><b>'+d.subject+'</b></td><td>'+d.count+'</td><td><b>'+(d.count?d.avg.toFixed(1):"-")+'</b></td><td><b>'+d.grade+'</b></td><td>'+d.counts["EE1"]+'</td><td>'+d.counts["EE2"]+'</td><td>'+d.counts["ME1"]+'</td><td>'+d.counts["ME2"]+'</td><td>'+d.counts["AE1"]+'</td><td>'+d.counts["AE2"]+'</td><td>'+d.counts["BE1"]+'</td><td>'+d.counts["BE2"]+'</td><td>'+(d.count?d.high:"-")+'</td><td>'+(d.count?d.low:"-")+'</td><td>'+d.pass+' / '+d.count+'</td></tr>';});h+='<tr style="background:#eaf2f8;font-weight:bold"><td></td><td style="text-align:left">TOTAL</td><td>'+data.reduce((a,d)=>a+d.count,0)+'</td><td></td><td></td><td>'+totals["EE1"]+'</td><td>'+totals["EE2"]+'</td><td>'+totals["ME1"]+'</td><td>'+totals["ME2"]+'</td><td>'+totals["AE1"]+'</td><td>'+totals["AE2"]+'</td><td>'+totals["BE1"]+'</td><td>'+totals["BE2"]+'</td><td></td><td></td><td></td></tr>';h+='</tbody></table><p style="text-align:center;font-size:12px;margin:8px 0 0;"><b>Best Subject: '+best+' &nbsp;|&nbsp; Weakest Subject: '+worst+'</b></p></div>';return h;}
-function renderMerit(){let cls=document.getElementById("meritClass").value;if(!cls){document.getElementById("meritArea").innerHTML="<div class='card'><p style='text-align:center'>👆 Please select a Class first, then click View.</p></div>";document.getElementById("meritInfo").textContent="No class selected yet.";return;}let term=document.getElementById("meritTerm").value;let exam=document.getElementById("meritExam").value;let stream=document.getElementById("meritStream").value;let list=learners.filter(l=>(cls==="All"||l.className===cls)&&(stream==="All"||(l.stream||"")===stream));let subs;if(cls==="All"){subs=[...new Set(allMarks.filter(m=>m.term===term&&m.exam===exam).map(m=>m.subject))].sort();if(!subs.length)subs=subjectsForClass("Grade 7");}else{subs=subjectsForClass(cls);}let rows=list.map(l=>{let tot=0,pt=0,html="";subs.forEach(s=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===s&&x.term===term&&x.exam===exam);if(m){let val=Number(m.marks);tot+=val;if(showPointsFor(l.className))pt+=getPoints(getGrade(val));html+="<td>"+val+" "+getGrade(val)+"</td>";}else{html+="<td>-</td>";}});let avg=subs.length?tot/subs.length:0;return {l,html,tot,avg,pt,streamPos:0,overallPos:0};});let sortedOverall=[...rows].sort((a,b)=>b.tot-a.tot);sortedOverall.forEach((r,i)=>{r.overallPos=i+1;});let byStream={};rows.forEach(r=>{let key=r.l.className+"|"+(r.l.stream||"-");if(!byStream[key])byStream[key]=[];byStream[key].push(r);});Object.values(byStream).forEach(arr=>{arr.sort((a,b)=>b.tot-a.tot).forEach((r,i)=>{r.streamPos=i+1;});});rows.sort((a,b)=>b.tot-a.tot);let h='<div style="text-align:center;border-bottom:3px double #000;padding-bottom:8px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div>'+getLogoHtml("docLogo")+'</div><div style="flex:1;text-align:center;"><h2 style="margin:0;font-size:20px;text-transform:uppercase;">'+settings.schoolName+'</h2><p style="margin:2px;">'+(settings.address||"")+' | '+(settings.motto||"")+'</p><h3 style="margin:4px;font-size:18px;text-transform:uppercase;">MERITSHEET</h3><p style="margin:2px;font-weight:bold;">'+term+' | '+exam+' | Class: '+cls+' | Stream: '+stream+'</p></div><div>'+getLogoHtml("docLogo")+'</div></div></div>';h+='<table class="merit-table" style="width:100%;border-collapse:collapse;font-size:12px;table-layout:auto;"><thead><tr><th style="width:42px;">ADM</th><th style="min-width:180px;text-align:left;">NAME</th><th style="width:58px;">CLASS</th><th style="width:32px;">STR</th>';subs.forEach(s=>{h+='<th style="width:48px;">'+shortSubj(s)+'</th>';});h+='<th style="width:48px;">TOTAL</th><th style="width:44px;">AVG</th><th style="width:48px;">GRADE</th>';if(showPointsFor("Grade 7"))h+='<th style="width:38px;">PTS</th>';h+='<th style="width:38px;">S.POS</th><th style="width:42px;">C.POS</th></tr></thead><tbody>';rows.forEach((r)=>{h+='<tr><td>'+r.l.admNo+'</td><td style="text-align:left;white-space:normal;min-width:180px;">'+r.l.name+'</td><td>'+r.l.className+'</td><td>'+(r.l.stream||"-")+'</td>'+r.html+'<td><b>'+r.tot+'</b></td><td><b>'+r.avg.toFixed(1)+'</b></td><td><b>'+getGrade(r.avg)+'</b></td>'+(showPointsFor("Grade 7")?'<td>'+r.pt+'</td>':"")+'<td><b>'+r.streamPos+'</b></td><td><b>'+r.overallPos+'</b></td></tr>';});h+='</tbody></table>';h+='<div style="display:flex;justify-content:space-between;gap:10px;font-size:11px;border-top:1px solid #000;margin-top:8px;padding-top:5px;"><span>Learners: '+rows.length+' | Subjects: '+subs.length+' | Term: '+term+' | Exam: '+exam+'</span><span>Ranked by TOTAL | Points: EE1=8, EE2=7, ME1=6, ME2=5, AE1=4, AE2=3, BE1=2, BE2=1</span></div>';h+=buildSubjectAnalysis(subs,term,exam,cls,stream);document.getElementById("meritArea").innerHTML=h;document.getElementById("meritInfo").textContent=list.length+" learners | Subjects: "+subs.length+" | Term: "+term+" | Exam: "+exam;}
+function buildSubjectAnalysis(subs,term,exam,cls,stream){let admSet=new Set(learners.filter(l=>(cls==="All"||l.className===cls)&&(stream==="All"||(l.stream||"")===stream)).map(l=>String(l.admNo)));let grades=["EE1","EE2","ME1","ME2","AE1","AE2","BE1","BE2"];let data=subs.map(s=>{let marks=allMarks.filter(m=>m.subject===s&&m.term===term&&m.exam===exam&&admSet.has(String(m.admNo))).map(m=>Number(m.marks));let counts={};grades.forEach(g=>counts[g]=0);marks.forEach(v=>{let g=getGrade(v);counts[g]++;});if(!marks.length)return {subject:s,count:0,avg:0,total:0,high:0,low:0,pass:0,grade:"-",counts:counts};let total=marks.reduce((a,b)=>a+b,0);let avg=total/marks.length;return {subject:s,count:marks.length,avg:avg,total:total,high:Math.max(...marks),low:Math.min(...marks),pass:marks.filter(v=>v>=41).length,grade:getGrade(avg),counts:counts};});data.sort((a,b)=>b.avg-a.avg);let best=data.length&&data[0].count?data[0].subject:"-";let worst=data.length&&data[data.length-1].count?data[data.length-1].subject:"-";let totals={};grades.forEach(g=>totals[g]=0);data.forEach(d=>grades.forEach(g=>totals[g]+=d.counts[g]));let h='<div class="analysisBox"><h3>📊 Subject Analysis — '+term+' | '+exam+' | Class: '+cls+(isSingleStream()?'':' | Stream: '+stream)+'</h3><p style="text-align:center;font-size:12px;margin:0 0 8px;">Subjects arranged by performance — Highest Average at top | Pass = 41 and above</p><table class="rcTable" style="width:100%"><thead><tr><th>Pos</th><th style="text-align:left">Subject</th><th>Entries</th><th>Average</th><th>Grade</th><th>EE1</th><th>EE2</th><th>ME1</th><th>ME2</th><th>AE1</th><th>AE2</th><th>BE1</th><th>BE2</th><th>Highest</th><th>Lowest</th><th>Pass</th></tr></thead><tbody>';data.forEach((d,i)=>{h+='<tr><td><b>'+(i+1)+'</b></td><td style="text-align:left"><b>'+d.subject+'</b></td><td>'+d.count+'</td><td><b>'+(d.count?d.avg.toFixed(1):"-")+'</b></td><td><b>'+d.grade+'</b></td><td>'+d.counts["EE1"]+'</td><td>'+d.counts["EE2"]+'</td><td>'+d.counts["ME1"]+'</td><td>'+d.counts["ME2"]+'</td><td>'+d.counts["AE1"]+'</td><td>'+d.counts["AE2"]+'</td><td>'+d.counts["BE1"]+'</td><td>'+d.counts["BE2"]+'</td><td>'+(d.count?d.high:"-")+'</td><td>'+(d.count?d.low:"-")+'</td><td>'+d.pass+' / '+d.count+'</td></tr>';});h+='<tr style="background:#eaf2f8;font-weight:bold"><td></td><td style="text-align:left">TOTAL</td><td>'+data.reduce((a,d)=>a+d.count,0)+'</td><td></td><td></td><td>'+totals["EE1"]+'</td><td>'+totals["EE2"]+'</td><td>'+totals["ME1"]+'</td><td>'+totals["ME2"]+'</td><td>'+totals["AE1"]+'</td><td>'+totals["AE2"]+'</td><td>'+totals["BE1"]+'</td><td>'+totals["BE2"]+'</td><td></td><td></td><td></td></tr>';h+='</tbody></table><p style="text-align:center;font-size:12px;margin:8px 0 0;"><b>Best Subject: '+best+' &nbsp;|&nbsp; Weakest Subject: '+worst+'</b></p></div>';return h;}
+function renderMerit(){
+  let cls=document.getElementById("meritClass").value;
+  if(!cls){document.getElementById("meritArea").innerHTML="<div class='card'><p style='text-align:center'>👆 Please select a Class first, then click View.</p></div>";document.getElementById("meritInfo").textContent="No class selected yet.";return;}
+  let term=document.getElementById("meritTerm").value;let exam=document.getElementById("meritExam").value;let stream=document.getElementById("meritStream").value;
+  let list=learners.filter(l=>(cls==="All"||l.className===cls)&&(stream==="All"||(l.stream||"")===stream));
+  let subs;
+  if(cls==="All"){subs=[...new Set(allMarks.filter(m=>m.term===term&&m.exam===exam).map(m=>m.subject))].sort();if(!subs.length)subs=subjectsForClass("Grade 7");}
+  else{subs=subjectsForClass(cls);}
+  let offeredList=getOfferedSubjects(cls==="All"?"Grade 7":cls,term,exam);
+  if(cls==="All") offeredList=subs;
+  let outOfAll=offeredList.length*100;
+  let rows=list.map(l=>{
+    let tot=0,pt=0,html="";
+    for(let s of subs){
+      let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===s&&x.term===term&&x.exam===exam);
+      if(m){let val=Number(m.marks);tot+=val;if(showPointsFor(l.className))pt+=getPoints(getGrade(val));html+="<td>"+val+" "+getGrade(val)+"</td>";}
+      else{html+="<td>-</td>";}
+    }
+    let avg=offeredList.length?tot/offeredList.length:0;
+    return {l,html,tot,avg,pt,outOf:outOfAll,streamPos:0,overallPos:0};
+  });
+  let sortedOverall=[...rows].sort((a,b)=>b.tot-a.tot);sortedOverall.forEach((r,i)=>{r.overallPos=i+1;});
+  let byStream={};rows.forEach(r=>{let key=r.l.className+"|"+(r.l.stream||"-");if(!byStream[key])byStream[key]=[];byStream[key].push(r);});
+  Object.values(byStream).forEach(arr=>{arr.sort((a,b)=>b.tot-a.tot).forEach((r,i)=>{r.streamPos=i+1;});});
+  rows.sort((a,b)=>b.tot-a.tot);
+  let h='<div style="text-align:center;border-bottom:3px double #000;padding-bottom:8px;margin-bottom:10px;"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div>'+getLogoHtml("docLogo")+'</div><div style="flex:1;text-align:center;"><h2 style="margin:0;font-size:20px;text-transform:uppercase;">'+settings.schoolName+'</h2><p style="margin:2px;">'+(settings.address||"")+' | '+(settings.motto||"")+'</p><h3 style="margin:4px;font-size:18px;text-transform:uppercase;">MERITSHEET</h3><p style="margin:2px;font-weight:bold;">'+term+' | '+exam+' | Class: '+cls+(isSingleStream()?'':' | Stream: '+stream)+'</p></div><div>'+getLogoHtml("docLogo")+'</div></div></div>';
+  h+='<table class="merit-table" style="width:100%;border-collapse:collapse;font-size:12px;table-layout:auto;"><thead><tr><th style="width:42px;">ADM</th><th style="min-width:180px;text-align:left;">NAME</th><th style="width:58px;">CLASS</th>'+(isSingleStream()?'':'<th style="width:32px;">STR</th>');
+  subs.forEach(s=>{h+='<th style="width:48px;">'+shortSubj(s)+'</th>';});
+  h+='<th style="width:48px;">TOTAL</th><th style="width:44px;">AVG</th><th style="width:48px;">GRADE</th>';
+  if(showPointsFor("Grade 7"))h+='<th style="width:38px;">PTS</th>';
+  h+=(isSingleStream()?'':'<th style="width:38px;">S.POS</th>')+'<th style="width:42px;">C.POS</th></tr></thead><tbody>';
+  rows.forEach((r)=>{h+='<tr><td>'+r.l.admNo+'</td><td style="text-align:left;white-space:normal;min-width:180px;">'+r.l.name+'</td><td>'+r.l.className+'</td>'+(isSingleStream()?'':'<td>'+(r.l.stream||"-")+'</td>')+r.html+'<td><b>'+r.tot+' / '+r.outOf+'</b></td><td><b>'+r.avg.toFixed(1)+'</b></td><td><b>'+getGrade(r.avg)+'</b></td>'+(showPointsFor("Grade 7")?'<td>'+r.pt+'</td>':"")+(isSingleStream()?'':'<td><b>'+r.streamPos+'</b></td>')+'<td><b>'+r.overallPos+'</b></td></tr>';});
+  h+='</tbody></table>';h+='<div style="display:flex;justify-content:space-between;gap:10px;font-size:11px;border-top:1px solid #000;margin-top:8px;padding-top:5px;"><span>Learners: '+rows.length+' | Subjects Offered: '+offeredList.length+' (Out of '+outOfAll+') | Term: '+term+' | Exam: '+exam+'</span><span>Ranked by TOTAL | Absent = 0</span></div>';h+=buildSubjectAnalysis(subs,term,exam,cls,stream);document.getElementById("meritArea").innerHTML=h;document.getElementById("meritInfo").textContent=list.length+" learners | Subjects Offered: "+offeredList.length+" | Term: "+term+" | Exam: "+exam;
+}
 function loadRepLearners(){let cls=document.getElementById("repClass").value;let s=document.getElementById("repLearner");s.innerHTML="";learners.filter(l=>l.className===cls).forEach(l=>{let o=document.createElement("option");o.value=l.admNo;o.textContent=l.name+" ("+l.admNo+")";s.appendChild(o);});}
-function buildOneReport(admNo,term){let l=learners.find(x=>String(x.admNo)===String(admNo));if(!l)return "";let cls=l.className;let termExams=exams.filter(e=>e.term===term).map(e=>e.name);if(!termExams.length)termExams=[active.exam];let subjects=subjectsForClass(cls);let totalSubjects=subjects.length;let totalForGroup=0,totalPoints=0,rowsHtml="";subjects.forEach(s=>{let cells=[],sum=0,cnt=0;termExams.forEach(ex=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===s&&x.term===term&&x.exam===ex);if(m){let g=getGrade(m.marks);cells.push(m.marks+" "+g);sum+=Number(m.marks);cnt++;}else cells.push("-");});let hiddenAvg=cnt?sum/cnt:0;let grade=cnt?getGrade(hiddenAvg):"-";totalForGroup+=hiddenAvg;if(cnt&&showPointsFor(cls))totalPoints+=getPoints(grade);rowsHtml+="<tr><td class='left'>"+s+"</td>"+cells.map(c=>"<td>"+c+"</td>").join("")+"<td><b>"+grade+"</b></td><td class='left'>"+getSubjectTeacherName(s,cls)+"</td></tr>";});let termAvg=totalSubjects?totalForGroup/totalSubjects:0;let group=getGroup(termAvg);let overallGrade=getGrade(termAvg);let ct="",ht="";if(termAvg>=90){ct=settings.ctEE;ht=settings.htEE;}else if(termAvg>=58){ct=settings.ctME;ht=settings.htME;}else if(termAvg>=21){ct=settings.ctAE;ht=settings.htAE;}else{ct=settings.ctBE;ht=settings.htBE;}let photo=l.photo?'<img src="'+l.photo+'" class="rcPhoto">':'<div class="rcPhotoEmpty">'+(l.name||"?").charAt(0)+'</div>';let pos=getReportPositions(l.admNo,term,cls,l.stream||"");let showClassPos=(settings.classRank!=="no");let showStreamPos=(settings.streamRank!=="no");return '<div class="card reportPage"><div class="rcTop"><div>'+getReportLogoHtml()+'</div><div class="rcSchool"><h1>'+settings.schoolName+'</h1><p>'+(settings.address||"")+' | '+(settings.motto||"")+'</p></div>'+photo+'</div><div class="rcTitle">Report Card - '+term+'</div><table class="rcInfo"><tr><td><b>Name:</b> '+l.name+'</td><td><b>Adm No:</b> '+l.admNo+'</td></tr><tr><td><b>Class:</b> '+cls+' '+(l.stream||"")+'</td><td><b>Gender:</b> '+(l.gender||"-")+'</td></tr></table><table class="rcTable"><thead><tr><th>Subject</th>'+termExams.map(e=>"<th>"+e+"</th>").join("")+'<th>Grade</th><th>Teacher</th></tr></thead><tbody>'+rowsHtml+'</tbody></table><p><b>Subjects: '+totalSubjects+' &nbsp; Total: '+Math.round(totalForGroup)+' / '+(totalSubjects*100)+' &nbsp; Average: '+termAvg.toFixed(1)+'% &nbsp; Overall Grade: '+overallGrade+' &nbsp; Group: '+group+'</b> '+(showPointsFor(cls)?'<b>Total Points: '+totalPoints+'</b>':"")+'</p><p><b>Class Position: '+(showClassPos?pos.classPos+" / "+pos.classTotal:"-")+' &nbsp; | &nbsp; Stream Position: '+(showStreamPos?pos.streamPos+" / "+pos.streamTotal:"-")+'</b></p><p><b>Class Teacher Comment:</b> '+ct+'</p><p><b>Headteacher Comment:</b> '+ht+'</p><p style="border:1px solid #000;padding:8px;background:#f9f9f9;"><b>Closing Date: '+(settings.closingDate?formatDateNice(settings.closingDate):"-")+' &nbsp; | &nbsp; Next Term Opening Date: '+(settings.openingDate?formatDateNice(settings.openingDate):"-")+'</b></p><div class="sig"><div>Class Teacher: '+getClassTeacher(cls,l.stream||"")+'</div><div>Headteacher: '+(settings.headTeacher||"")+'</div><div>Parent Signature</div></div></div>';}
+function buildOneReport(admNo,term){
+  let l=learners.find(x=>String(x.admNo)===String(admNo));if(!l)return "";
+  let cls=l.className;let termExams=exams.filter(e=>e.term===term).map(e=>e.name);if(!termExams.length)termExams=[active.exam];
+  let subjects=subjectsForClass(cls);
+  let offeredList=getOfferedSubjects(cls,term,null);
+  let totalForGroup=0,totalPoints=0,rowsHtml="";
+  for(let s of subjects){
+    let cells=[],sum=0,cnt=0;
+    for(let ex of termExams){
+      let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===s&&x.term===term&&x.exam===ex);
+      if(m){let g=getGrade(m.marks);cells.push(m.marks+" "+g);sum+=Number(m.marks);cnt++;}
+      else cells.push("-");
+    }
+    let hiddenAvg=cnt?sum/cnt:0;let grade=cnt?getGrade(hiddenAvg):"-";
+    if(offeredList.includes(s) && cnt && showPointsFor(cls)) totalPoints+=getPoints(grade);
+    if(offeredList.includes(s)) totalForGroup+=hiddenAvg;
+    rowsHtml+="<tr><td class='left'>"+s+"</td>"+cells.map(c=>"<td>"+c+"</td>").join("")+"<td><b>"+grade+"</b></td><td class='left'>"+getSubjectTeacherName(s,cls)+"</td></tr>";
+  }
+  let termAvg=offeredList.length?totalForGroup/offeredList.length:0;let group=getGroup(termAvg);let overallGrade=getGrade(termAvg);
+  let ct="",ht="";if(termAvg>=90){ct=settings.ctEE;ht=settings.htEE;}else if(termAvg>=58){ct=settings.ctME;ht=settings.htME;}else if(termAvg>=21){ct=settings.ctAE;ht=settings.htAE;}else{ct=settings.ctBE;ht=settings.htBE;}
+  let photo=l.photo?'<img src="'+l.photo+'" class="rcPhoto">':'<div class="rcPhotoEmpty">'+(l.name||"?").charAt(0)+'</div>';
+  let pos=getReportPositions(l.admNo,term,cls,l.stream||"");let showClassPos=(settings.classRank!=="no");let showStreamPos=(settings.streamRank!=="no");
+  return '<div class="card reportPage"><div class="rcTop"><div>'+getReportLogoHtml()+'</div><div class="rcSchool"><h1>'+settings.schoolName+'</h1><p>'+(settings.address||"")+' | '+(settings.motto||"")+'</p></div>'+photo+'</div><div class="rcTitle">Report Card - '+term+'</div><table class="rcInfo"><tr><td><b>Name:</b> '+l.name+'</td><td><b>Adm No:</b> '+l.admNo+'</td></tr><tr><td><b>Class:</b> '+cls+(isSingleStream()?'':' '+(l.stream||""))+'</td><td><b>Gender:</b> '+(l.gender||"-")+'</td></tr></table><table class="rcTable"><thead><tr><th>Subject</th>'+termExams.map(e=>"<th>"+e+"</th>").join("")+'<th>Grade</th><th>Teacher</th></tr></thead><tbody>'+rowsHtml+'</tbody></table><p><b>Subjects: '+offeredList.length+' &nbsp; Total: '+Math.round(totalForGroup)+' / '+(offeredList.length*100)+' &nbsp; Average: '+termAvg.toFixed(1)+'% &nbsp; Overall Grade: '+overallGrade+' &nbsp; Group: '+group+'</b> '+(showPointsFor(cls)?'<b>Total Points: '+totalPoints+'</b>':"")+'</p><p><b>Class Position: '+(showClassPos?pos.classPos+" / "+pos.classTotal:"-")+(isSingleStream()?'':' &nbsp; | &nbsp; Stream Position: '+(showStreamPos?pos.streamPos+" / "+pos.streamTotal:"-"))+'</b></p><p><b>Class Teacher Comment:</b> '+ct+'</p><p><b>Headteacher Comment:</b> '+ht+'</p><p style="border:1px solid #000;padding:8px;background:#f9f9f9;"><b>Closing Date: '+(settings.closingDate?formatDateNice(settings.closingDate):"-")+' &nbsp; | &nbsp; Next Term Opening Date: '+(settings.openingDate?formatDateNice(settings.openingDate):"-")+'</b></p><div class="sig"><div>Class Teacher: '+getClassTeacher(cls,l.stream||"")+'</div><div>Headteacher: '+(settings.headTeacher||"")+'</div><div>Parent Signature</div></div></div>';
+}
 function renderOneReport(){let term=document.getElementById("repTerm").value,adm=document.getElementById("repLearner").value;document.getElementById("reportArea").innerHTML=buildOneReport(adm,term);}
 function renderAllReports(){let term=document.getElementById("repTerm").value,cls=document.getElementById("repClass").value;document.getElementById("reportArea").innerHTML=learners.filter(l=>l.className===cls).map(l=>buildOneReport(l.admNo,term)).join("");}
 function renderAllClassesReports(){let term=document.getElementById("repTerm").value;document.getElementById("reportArea").innerHTML=learners.map(l=>buildOneReport(l.admNo,term)).join("");}
@@ -333,293 +272,57 @@ async function addExam(){let v=document.getElementById("newExam").value.trim(),t
 async function quickAddTermExams(){let t=active.term;["Opener Exam","Midterm Exam","Endterm Exam"].forEach(n=>{if(!exams.find(e=>e.term===t&&e.name===n))exams.push({term:t,name:n});});await saveAll();initSelects();document.getElementById("quickMsg").textContent=" ✅ Exams created for "+t;document.getElementById("quickMsg").style.color="green";}
 function renderManage(){document.getElementById("yearList").textContent="Years: "+years.join(", ");document.getElementById("manageTable").innerHTML=terms.map(t=>"<tr><td>"+t+"</td><td>"+active.year+"</td><td>"+exams.filter(e=>e.term===t).map(e=>e.name).join(", ")+"</td><td><button class='red small' onclick=\"deleteTerm('"+t+"')\">Delete</button></td></tr>").join("");}
 async function deleteTerm(t){if(!confirm("Delete "+t+"?"))return;terms=terms.filter(x=>x!==t);exams=exams.filter(e=>e.term!==t);await saveAll();initSelects();}
-async function saveActive(){
-  let btn=document.getElementById("activeBtn");let msg=document.getElementById("activeSaved");
-  btn.textContent="Saving...";btn.disabled=true;msg.textContent="Saving...";msg.style.color="orange";
-  try{ active={year:document.getElementById("setYear").value,term:document.getElementById("setActiveTerm").value,exam:document.getElementById("setActiveExam").value};await saveAll();msg.textContent=" ✅ Saved to Firestore";msg.style.color="green";updateStatus();initSelects(); }
-  catch(e){ msg.textContent="❌ "+e.message; msg.style.color="red"; }
-  finally{ btn.disabled=false; btn.textContent="✅ Set Active"; }
-}
-async function saveSettings(){
-  let btn=document.getElementById("settingsBtn");let msg=document.getElementById("setSaved");
-  btn.textContent="Saving...";btn.disabled=true;msg.textContent="Saving...";msg.style.color="orange";
-  try{ settings.schoolName=document.getElementById("setSchool").value;settings.address=document.getElementById("setAddress").value;settings.motto=document.getElementById("setMotto").value;settings.headTeacher=document.getElementById("setHeadTeacher").value;settings.points=document.getElementById("setPoints").value;settings.streamRank=document.getElementById("setStreamRank").value;settings.classRank=document.getElementById("setClassRank").value;settings.showLogoReport=document.getElementById("setShowLogoReport").value;settings.closingDate=document.getElementById("setClosingDate").value;settings.openingDate=document.getElementById("setOpeningDate").value;["ctEE","ctME","ctAE","ctBE","htEE","htME","htAE","htBE"].forEach(k=>settings[k]=document.getElementById(k).value);await saveAll();msg.textContent=" ✅ Saved to Firestore";msg.style.color="green"; }
-  catch(e){ msg.textContent="❌ "+e.message; msg.style.color="red"; }
-  finally{ btn.disabled=false; btn.textContent="Save School / Comments"; }
-}
+async function saveActive(){ let btn=document.getElementById("activeBtn");let msg=document.getElementById("activeSaved"); btn.textContent="Saving...";btn.disabled=true;msg.textContent="Saving...";msg.style.color="orange"; try{ active={year:document.getElementById("setYear").value,term:document.getElementById("setActiveTerm").value,exam:document.getElementById("setActiveExam").value};await saveAll();msg.textContent=" ✅ Saved to Firestore";msg.style.color="green";updateStatus();initSelects(); } catch(e){ msg.textContent="❌ "+e.message; msg.style.color="red"; } finally{ btn.disabled=false; btn.textContent="✅ Set Active"; } }
+async function saveSettings(){ let btn=document.getElementById("settingsBtn");let msg=document.getElementById("setSaved"); btn.textContent="Saving...";btn.disabled=true;msg.textContent="Saving...";msg.style.color="orange"; try{ settings.schoolName=document.getElementById("setSchool").value;settings.address=document.getElementById("setAddress").value;settings.motto=document.getElementById("setMotto").value;settings.headTeacher=document.getElementById("setHeadTeacher").value;settings.points=document.getElementById("setPoints").value;settings.streamRank=document.getElementById("setStreamRank").value;settings.classRank=document.getElementById("setClassRank").value;settings.showLogoReport=document.getElementById("setShowLogoReport").value;settings.closingDate=document.getElementById("setClosingDate").value;settings.openingDate=document.getElementById("setOpeningDate").value;["ctEE","ctME","ctAE","ctBE","htEE","htME","htAE","htBE"].forEach(k=>settings[k]=document.getElementById(k).value);await saveAll();msg.textContent=" ✅ Saved to Firestore";msg.style.color="green"; } catch(e){ msg.textContent="❌ "+e.message; msg.style.color="red"; } finally{ btn.disabled=false; btn.textContent="Save School / Comments"; } }
 function changeAdminPass(){let v=document.getElementById("newAdminPass").value;if(!v)return;localStorage.setItem("adminPass",v);document.getElementById("passSaved").textContent=" ✅ Changed";}
 async function uploadLogo(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=async e=>{try{settings.schoolLogo=e.target.result;localStorage.setItem("schoolLogo",e.target.result);document.getElementById("logoPreview").src=e.target.result;document.getElementById("logoPreview").style.display="block";await saveAll();}catch(err){alert("Logo too big. Use small image under 100KB.");}};r.readAsDataURL(f);}
 async function removeLogo(){settings.schoolLogo="";localStorage.removeItem("schoolLogo");document.getElementById("logoPreview").style.display="none";await saveAll();}
-async function saveClassConfig(){
-  let btn=document.getElementById("configBtn");let msg=document.getElementById("configSaved");
-  btn.textContent="Saving...";btn.disabled=true;msg.textContent="Saving...";msg.style.color="orange";
-  try{
-    if(isSingleStream()){
-      ["PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9"].forEach(c=>{classConfig[c]={streams:[getSingleStreamName()]};});
-    } else {
-      ["PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9"].forEach(c=>{let el=document.getElementById("cfg-"+c);let v=el?el.value:getSingleStreamName();classConfig[c]={streams:v.split(",").map(s=>s.trim()).filter(Boolean)};});
-    }
-    await saveAll();
-    msg.textContent=" ✅ Saved — Teacher / Admission will now read these streams";msg.style.color="green";btn.textContent="Saved ✅";
-    updateConfigPreview();fillStreams();fillReleaseSelects();
-    setTimeout(()=>{msg.textContent="";},4000);
-  }catch(e){ msg.textContent="❌ "+e.message; msg.style.color="red"; }
-  finally{ btn.disabled=false; btn.textContent="Save Stream Setup"; }
-}
-function renderClassConfig(){
-  let classes=["PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9"];
-  classes.forEach(c=>{
-    let el=document.getElementById("cfg-"+c); if(!el) return;
-    if(isSingleStream()){ el.value=getSingleStreamName(); el.disabled=true; el.style.background="#eef2f5"; }
-    else { el.disabled=false; el.style.background="#fff"; if(classConfig[c]&&classConfig[c].streams) el.value=classConfig[c].streams.join(","); }
-  });
-  updateConfigPreview();
-}
+async function saveClassConfig(){ let btn=document.getElementById("configBtn");let msg=document.getElementById("configSaved"); btn.textContent="Saving...";btn.disabled=true;msg.textContent="Saving...";msg.style.color="orange"; try{ if(isSingleStream()){ ["PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9"].forEach(c=>{classConfig[c]={streams:[getSingleStreamName()]};}); } else { ["PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9"].forEach(c=>{let el=document.getElementById("cfg-"+c);let v=el?el.value:getSingleStreamName();classConfig[c]={streams:v.split(",").map(s=>s.trim()).filter(Boolean)};}); } await saveAll(); msg.textContent=" ✅ Saved";msg.style.color="green";btn.textContent="Saved ✅"; updateConfigPreview();fillStreams();fillReleaseSelects(); setTimeout(()=>{msg.textContent="";},4000); }catch(e){ msg.textContent="❌ "+e.message; msg.style.color="red"; } finally{ btn.disabled=false; btn.textContent="Save Stream Setup"; } }
+function renderClassConfig(){ let classes=["PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9"]; classes.forEach(c=>{ let el=document.getElementById("cfg-"+c); if(!el) return; if(isSingleStream()){ el.value=getSingleStreamName(); el.disabled=true; el.style.background="#eef2f5"; } else { el.disabled=false; el.style.background="#fff"; if(classConfig[c]&&classConfig[c].streams) el.value=classConfig[c].streams.join(","); } }); updateConfigPreview(); }
 function updateConfigPreview(){let classes=["PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9"];let p=document.getElementById("configPreview");if(p)p.innerHTML="Current saved ("+getStreamMode().toUpperCase()+"): "+classes.map(c=>c+" → "+((isSingleStream()?[getSingleStreamName()]:((classConfig[c]&&classConfig[c].streams)||[getSingleStreamName()])).join(", "))).join(" | ");}
-function renderChecklist(){let term=document.getElementById("checkTerm").value,cls=document.getElementById("checkClass").value;let list=learners.filter(l=>l.className===cls);let subs=subjectsForClass(cls);let h='<div class="docHeader"><div class="docHeaderCenter"><h2>'+settings.schoolName+'</h2><h3>CHECKLIST - '+term+' - '+cls+'</h3></div></div><table class="rcTable"><thead><tr><th>Adm</th><th>Name</th>'+subs.map(s=>"<th>"+s+"</th>").join("")+'</tr></thead><tbody>'+list.map(l=>"<tr><td>"+l.admNo+"</td><td class='left'>"+l.name+"</td>"+subs.map(s=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===s&&x.term===term);return "<td>"+(m?"✅ "+m.marks:"❌ -")+"</td>";}).join("")+"</tr>").join("")+'</tbody></table>';document.getElementById("checklistArea").innerHTML=h;}
-function renderClassList(){let cls=document.getElementById("classListClass").value,st=document.getElementById("classListStream").value;let list=learners.filter(l=>l.className===cls&&(st==="All"||(l.stream||"")===st));let h='<div class="docHeader"><div class="docHeaderCenter"><h2>'+settings.schoolName+'</h2><h3>CLASS LIST - '+cls+' - Stream: '+st+'</h3></div></div><table class="rcTable"><thead><tr><th>#</th><th>Adm</th><th>Name</th><th>Gender</th><th>Stream</th><th>Parent Phone</th></tr></thead><tbody>'+list.map((l,i)=>"<tr><td>"+(i+1)+"</td><td>"+l.admNo+"</td><td class='left'>"+l.name+"</td><td>"+(l.gender||"-")+"</td><td>"+(l.stream||"-")+"</td><td>"+(l.parentPhone||l.phone||"-")+"</td></tr>").join("")+'</tbody></table><p>Total: '+list.length+' learners</p>';document.getElementById("classListArea").innerHTML=h;}
-function renderMarklist(){let term=document.getElementById("mlTerm").value,exam=document.getElementById("mlExam").value,cls=document.getElementById("mlClass").value,st=document.getElementById("mlStream").value,subj=document.getElementById("mlSubject").value;let list=learners.filter(l=>l.className===cls&&(st==="All"||(l.stream||"")===st));let h='<div class="docHeader"><div class="docHeaderCenter"><h2>'+settings.schoolName+'</h2><h3>MARKLIST - '+term+' - '+exam+'</h3><p>'+cls+' | Stream: '+st+' | Subject: '+subj+'</p></div></div><table class="rcTable"><thead><tr><th>#</th><th>Adm</th><th>Name</th><th>Mark /100</th><th>Grade</th></tr></thead><tbody>'+list.map((l,i)=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===subj&&x.term===term&&x.exam===exam);return "<tr><td>"+(i+1)+"</td><td>"+l.admNo+"</td><td class='left'>"+l.name+"</td><td>"+(m?m.marks:"______")+"</td><td>"+(m?getGrade(m.marks):"")+"</td></tr>";}).join("")+'</tbody></table>';document.getElementById("marklistArea").innerHTML=h;}
+function renderChecklist(){
+  let term=document.getElementById("checkTerm").value,cls=document.getElementById("checkClass").value;
+  let list=learners.filter(l=>l.className===cls);
+  let subs=subjectsForClass(cls);
+  let h='<div class="docHeader"><div class="docHeaderCenter"><h2>'+settings.schoolName+'</h2><h3>CHECKLIST - '+term+' - '+cls+'</h3></div></div><table class="rcTable"><thead><tr><th>Adm</th><th>Name</th>'+subs.map(s=>"<th>"+s+"</th>").join("")+'</tr></thead><tbody>'+list.map(l=>"<tr><td>"+l.admNo+"</td><td class='left'>"+l.name+"</td>"+subs.map(s=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===s&&x.term===term);return "<td>"+(m?"✅ "+m.marks:"❌ -")+"</td>";}).join("")+"</tr>").join("")+'</tbody></table>';
+  document.getElementById("checklistArea").innerHTML=h;
+}
+function renderClassList(){
+  let cls=document.getElementById("classListClass").value,st=document.getElementById("classListStream").value;
+  let list=learners.filter(l=>l.className===cls&&(st==="All"||(l.stream||"")===st));
+  let single=isSingleStream();
+  let h='<div class="docHeader"><div class="docHeaderCenter"><h2>'+settings.schoolName+'</h2><h3>CLASS LIST - '+cls+(single?'':' - Stream: '+st)+'</h3></div></div><table class="rcTable"><thead><tr><th>#</th><th>Adm</th><th>Name</th><th>Gender</th>'+(single?'':'<th>Stream</th>')+'<th>Parent Phone</th></tr></thead><tbody>'+list.map((l,i)=>"<tr><td>"+(i+1)+"</td><td>"+l.admNo+"</td><td class='left'>"+l.name+"</td><td>"+(l.gender||"-")+"</td>"+(single?'':"<td>"+(l.stream||"-")+"</td>")+"<td>"+(l.parentPhone||l.phone||"-")+"</td></tr>").join("")+'</tbody></table><p>Total: '+list.length+' learners</p>';
+  document.getElementById("classListArea").innerHTML=h;
+}
+function renderMarklist(){let term=document.getElementById("mlTerm").value,exam=document.getElementById("mlExam").value,cls=document.getElementById("mlClass").value,st=document.getElementById("mlStream").value,subj=document.getElementById("mlSubject").value;let list=learners.filter(l=>l.className===cls&&(st==="All"||(l.stream||"")===st));let h='<div class="docHeader"><div class="docHeaderCenter"><h2>'+settings.schoolName+'</h2><h3>MARKLIST - '+term+' - '+exam+'</h3><p>'+cls+(isSingleStream()?'':' | Stream: '+st)+' | Subject: '+subj+'</p></div></div><table class="rcTable"><thead><tr><th>#</th><th>Adm</th><th>Name</th><th>Mark /100</th><th>Grade</th></tr></thead><tbody>'+list.map((l,i)=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===subj&&x.term===term&&x.exam===exam);return "<tr><td>"+(i+1)+"</td><td>"+l.admNo+"</td><td class='left'>"+l.name+"</td><td>"+(m?m.marks:"______")+"</td><td>"+(m?getGrade(m.marks):"")+"</td></tr>";}).join("")+'</tbody></table>';document.getElementById("marklistArea").innerHTML=h;}
 function previewPromote(){let f=document.getElementById("promoteFrom").value,t=document.getElementById("promoteTo").value;let n=learners.filter(l=>l.className===f).length;document.getElementById("promotePreview").textContent=n+" learners will move from "+f+" to "+t;}
 async function doPromote(){let f=document.getElementById("promoteFrom").value,t=document.getElementById("promoteTo").value;if(!confirm("Promote ALL from "+f+" to "+t+"?"))return;learners.forEach(l=>{if(l.className===f)l.className=t;});await saveAll();document.getElementById("promoteMsg").textContent=" ✅ Promoted & Saved to Firestore!";document.getElementById("promoteMsg").style.color="green";initSelects();}
-async function renderAdminAssignments(){
-  try{ let snap=await db.collection("schoolData").doc("main").get(); if(snap.exists) assignments=snap.data().assignments||assignments; }catch(e){}
-  let fc=document.getElementById("asFilterClass").value;let src=(document.getElementById("asFilterSearch").value||"").toLowerCase();let tSel=document.getElementById("asFilterTerm");let prevTerm=tSel.value;let allTerms=[...new Set([...terms,...assignments.map(a=>a.term).filter(Boolean)])];tSel.innerHTML='<option value="All">All Terms</option>';allTerms.forEach(n=>{let o=document.createElement("option");o.value=n;o.textContent=n;tSel.appendChild(o);});if(prevTerm)tSel.value=prevTerm;let fTerm=tSel.value;let teacherSel=document.getElementById("asFilterTeacher");let prevT=teacherSel.value;let teacherNames=[...new Set(assignments.map(a=>a.teacherName))];teacherSel.innerHTML='<option value="All">All Teachers</option>';teacherNames.forEach(n=>{let o=document.createElement("option");o.value=n;o.textContent=n;teacherSel.appendChild(o);});if(prevT)teacherSel.value=prevT;let ft=teacherSel.value;let list=assignments.filter(a=>(fc==="All"||a.className===fc)&&(fTerm==="All"||!a.term||a.term===fTerm)&&(ft==="All"||a.teacherName===ft)&&(!src||(a.title||"").toLowerCase().includes(src)||(a.subject||"").toLowerCase().includes(src)));document.getElementById("asAdminCount").textContent=list.length+" assignment(s) found — Class: "+fc+" | Term: "+fTerm;let h='<table><thead><tr><th>Date</th><th>Teacher</th><th>Class</th><th>Term</th><th>Subject</th><th>Title</th><th>Assignment</th><th>Action</th></tr></thead><tbody>';list.forEach(a=>{h+='<tr><td>'+(a.date||"-")+'</td><td>'+a.teacherName+'</td><td>'+a.className+'</td><td>'+(a.term||"-")+'</td><td>'+a.subject+'</td><td class="left"><b>'+a.title+'</b></td><td class="left">'+(a.text?a.text.substring(0,120):"")+(a.fileData?'<br><a href="'+a.fileData+'" download="'+a.fileName+'">📄 Download '+a.fileName+'</a>':"")+'</td><td><button class="red small" onclick="adminDeleteAssignment('+a.id+')">Delete</button></td></tr>';});h+='</tbody></table>';document.getElementById("adminAssignments").innerHTML=list.length?h:"<p>No assignments yet. Assignments posted in Teacher Dashboard will appear here.</p>";}
+async function renderAdminAssignments(){ try{ let snap=await db.collection("schoolData").doc("main").get(); if(snap.exists) assignments=snap.data().assignments||assignments; }catch(e){} let fc=document.getElementById("asFilterClass").value;let src=(document.getElementById("asFilterSearch").value||"").toLowerCase();let tSel=document.getElementById("asFilterTerm");let prevTerm=tSel.value;let allTerms=[...new Set([...terms,...assignments.map(a=>a.term).filter(Boolean)])];tSel.innerHTML='<option value="All">All Terms</option>';allTerms.forEach(n=>{let o=document.createElement("option");o.value=n;o.textContent=n;tSel.appendChild(o);});if(prevTerm)tSel.value=prevTerm;let fTerm=tSel.value;let teacherSel=document.getElementById("asFilterTeacher");let prevT=teacherSel.value;let teacherNames=[...new Set(assignments.map(a=>a.teacherName))];teacherSel.innerHTML='<option value="All">All Teachers</option>';teacherNames.forEach(n=>{let o=document.createElement("option");o.value=n;o.textContent=n;teacherSel.appendChild(o);});if(prevT)teacherSel.value=prevT;let ft=teacherSel.value;let list=assignments.filter(a=>(fc==="All"||a.className===fc)&&(fTerm==="All"||!a.term||a.term===fTerm)&&(ft==="All"||a.teacherName===ft)&&(!src||(a.title||"").toLowerCase().includes(src)||(a.subject||"").toLowerCase().includes(src)));document.getElementById("asAdminCount").textContent=list.length+" assignment(s) found — Class: "+fc+" | Term: "+fTerm;let h='<table><thead><tr><th>Date</th><th>Teacher</th><th>Class</th><th>Term</th><th>Subject</th><th>Title</th><th>Assignment</th><th>Action</th></tr></thead><tbody>';list.forEach(a=>{h+='<tr><td>'+(a.date||"-")+'</td><td>'+a.teacherName+'</td><td>'+a.className+'</td><td>'+(a.term||"-")+'</td><td>'+a.subject+'</td><td class="left"><b>'+a.title+'</b></td><td class="left">'+(a.text?a.text.substring(0,120):"")+(a.fileData?'<br><a href="'+a.fileData+'" download="'+a.fileName+'">📄 Download '+a.fileName+'</a>':"")+'</td><td><button class="red small" onclick="adminDeleteAssignment('+a.id+')">Delete</button></td></tr>';});h+='</tbody></table>';document.getElementById("adminAssignments").innerHTML=list.length?h:"<p>No assignments yet.</p>";}
 function resetAssignmentFilters(){document.getElementById("asFilterClass").value="All";document.getElementById("asFilterTerm").value="All";document.getElementById("asFilterTeacher").value="All";document.getElementById("asFilterSearch").value="";renderAdminAssignments();}
 async function adminDeleteAssignment(id){if(!confirm("Delete this assignment?"))return;assignments=assignments.filter(a=>a.id!==id);await saveAll();renderAdminAssignments();}
-async function postAnnouncement(){
-  let title=document.getElementById("anTitle").value.trim();
-  let msg=document.getElementById("anMsg").value.trim();
-  let date=document.getElementById("anDate").value;
-  let to=document.getElementById("anTo").value;
-  let type=document.getElementById("anType").value;
-  let status=document.getElementById("anMsgStatus");
-  if(!title||!msg){ status.textContent="⚠️ Enter Title + Message"; status.style.color="red"; return; }
-  announcements.unshift({id:Date.now(),title:title,msg:msg,date:date,to:to,type:type,by:"Admin",created:new Date().toLocaleDateString()});
-  try{
-    await saveAll();
-    document.getElementById("anTitle").value=""; document.getElementById("anMsg").value=""; document.getElementById("anDate").value="";
-    status.textContent=" ✅ Posted — Teachers / Parents will see it on login"; status.style.color="green";
-    renderAdminAnList();
-  }catch(e){ status.textContent="❌ "+e.message; status.style.color="red"; }
-}
-function renderAdminAnList(){
-  let el=document.getElementById("adminAnList"); if(!el) return;
-  if(!announcements.length){ el.innerHTML="<p>No announcements yet.</p>"; return; }
-  let h="";
-  announcements.forEach(a=>{
-    let left="";
-    if(a.date){ let diff=Math.ceil((new Date(a.date)-new Date())/(1000*60*60*24)); left = diff<0 ? " ⛔ EXPIRED" : diff===0 ? " 🔴 TODAY!" : " ⏰ "+diff+" days left"; }
-    h+='<div class="anItem"><b>📢 '+a.title+left+'</b> — To: '+a.to+' — Type: '+(a.type||"General")+' — Deadline: '+(a.date||"-")+' — Posted: '+(a.created||"")+'<br>'+a.msg+'<br><button class="red small" onclick="deleteAnnouncement('+a.id+')">Delete</button></div>';
-  });
-  el.innerHTML=h;
-}
-async function deleteAnnouncement(id){
-  if(!confirm("Delete this announcement? Teachers will no longer see it.")) return;
-  announcements=announcements.filter(a=>a.id!==id);
-  await saveAll(); renderAdminAnList();
-}
-function bulkCleanPhone(raw){
-  let p=String(raw||"").replace(/[^0-9]/g,"");
-  if(!p) return "";
-  if(p.length===12 && p.startsWith("254")) p="0"+p.slice(3);
-  if(p.length===9 && p.startsWith("7")) p="0"+p;
-  if(p.length===10 && p.startsWith("07")) return p;
-  return p;
-}
-function bulkNormClass(raw){
-  let c=String(raw||"").trim();
-  if(!c) return "";
-  if(/^\d+$/.test(c)) return "Grade "+c;
-  if(c.toLowerCase().startsWith("grade")) return "Grade "+c.replace(/[^0-9]/g,"");
-  if(c.toLowerCase()==="pp1") return "PP1";
-  if(c.toLowerCase()==="pp2") return "PP2";
-  return c;
-}
-function bulkParseLearners(text){
-  let lines=String(text||"").split("\n");
-  let out=[], errors=[];
-  for(let i=0;i<lines.length;i++){
-    let line=lines[i].trim();
-    if(!line) continue;
-    if(line.toLowerCase().startsWith("adm")) continue;
-    let parts=line.split(/[\t,;]+/).map(p=>p.trim());
-    if(parts.length<2){ errors.push("Line "+(i+1)+": need Adm, Name"); continue; }
-    let adm=parts[0], name=parts[1];
-    let className=bulkNormClass(parts[2]||"");
-    let stream=parts[3]||"";
-    if(!stream && isSingleStream()) stream=getSingleStreamName();
-    let gender=(parts[4]||"").toUpperCase();
-    let phone=bulkCleanPhone(parts[5]||"");
-    if(!adm||!name){ errors.push("Line "+(i+1)+": missing Adm/Name"); continue; }
-    let username = phone ? phone+"@konjraschool" : adm+"@konjraschool";
-    out.push({admNo:String(adm), name:name.toUpperCase(), className:className, stream:stream, gender:gender, parentPhone:phone, phone:phone, username:username, password:"1234"});
-  }
-  return {list:out, errors:errors};
-}
-function bulkUseSample(){
-  let s=isSingleStream()?getSingleStreamName():"East";
-  document.getElementById("bulkLearners").value="001, John Kamau, Grade 7, "+s+", M, 0712345678\n002, Mary Wanjiru, Grade 7, "+s+", F, 0722345678\n003, Peter Otieno, Grade 7, "+s+", M, ";
-  bulkPreviewLearners();
-}
-function bulkPreviewLearners(){
-  let text=document.getElementById("bulkLearners").value;
-  let parsed=bulkParseLearners(text);
-  let msg=document.getElementById("bulkMsg");
-  if(!parsed.list.length){ msg.textContent="⚠️ No valid learners to preview"; return; }
-  let dup=0;
-  parsed.list.forEach(r=>{ if(learners.find(s=>String(s.admNo)===String(r.admNo))) dup++; });
-  msg.textContent="Preview: "+parsed.list.length+" learners | Duplicates (will skip): "+dup+" | Errors: "+parsed.errors.length;
-  let h="<table><thead><tr><th>Adm</th><th>Name</th><th>Class</th><th>Stream</th><th>Gender</th><th>Phone</th><th>Username</th><th>Pass</th></tr></thead><tbody>";
-  parsed.list.forEach(r=>{ h+="<tr><td>"+r.admNo+"</td><td class='left'>"+r.name+"</td><td>"+r.className+"</td><td>"+r.stream+"</td><td>"+r.gender+"</td><td>"+(r.phone||"— NO PHONE")+"</td><td>"+r.username+"</td><td>1234</td></tr>"; });
-  h+="</tbody></table>";
-  if(parsed.errors.length) h+="<p style='color:red'>"+parsed.errors.join("<br>")+"</p>";
-  document.getElementById("bulkPreviewArea").innerHTML=h;
-}
-async function bulkAddLearners(){
-  let text=document.getElementById("bulkLearners").value.trim();
-  let msg=document.getElementById("bulkMsg");
-  if(!text){ msg.textContent="⚠️ Paste learners first"; return; }
-  let parsed=bulkParseLearners(text);
-  if(!parsed.list.length){ msg.textContent="⚠️ No valid learners"; return; }
-  let added=0, skipped=0;
-  parsed.list.forEach(r=>{
-    if(learners.find(s=>String(s.admNo)===String(r.admNo))){ skipped++; return; }
-    learners.push(r); added++;
-  });
-  try{
-    await saveAll(); updateStatus(); initSelects(); renderMissingPhones();
-    msg.innerHTML="✅ Added: <b>"+added+"</b> | Skipped duplicate Adm: <b>"+skipped+"</b> | Errors: "+parsed.errors.length+"<br>"+parsed.errors.join("<br>");
-    document.getElementById("bulkLearners").value="";
-    document.getElementById("bulkPreviewArea").innerHTML="";
-    alert("Bulk Done ✅ Added "+added+" learners. Skipped "+skipped+" duplicates.");
-  }catch(e){ msg.textContent="❌ Save failed: "+e.message; }
-}
-async function bulkFillPhones(){
-  let text=document.getElementById("bulkPhones").value.trim();
-  let msg=document.getElementById("bulkPhoneMsg");
-  if(!text){ msg.textContent="⚠️ Paste Adm, Phone first"; return; }
-  let lines=text.split("\n"); let updated=0, notFound=[];
-  lines.forEach(line=>{
-    let parts=String(line||"").split(/[\t,;]+/).map(p=>p.trim());
-    if(parts.length<2) return;
-    let adm=parts[0]; let phone=bulkCleanPhone(parts[1]);
-    if(!adm||!phone) return;
-    let s=learners.find(x=>String(x.admNo)===String(adm));
-    if(!s){ notFound.push(adm); return; }
-    s.parentPhone=phone; s.phone=phone; s.username=phone+"@konjraschool";
-    if(!s.password) s.password="1234";
-    updated++;
-  });
-  try{
-    await saveAll(); initSelects(); renderMissingPhones();
-    msg.innerHTML="✅ Phones updated: <b>"+updated+"</b> | Not found Adm: "+(notFound.join(", ")||"none");
-    document.getElementById("bulkPhones").value="";
-    alert("Phones Updated ✅ "+updated);
-  }catch(e){ msg.textContent="❌ Save failed: "+e.message; }
-}
-function renderMissingPhones(){
-  let area=document.getElementById("missingPhonesArea"); if(!area) return;
-  let missing=learners.filter(l=>!(l.parentPhone||l.phone));
-  if(!missing.length){ area.innerHTML="<p>✅ All learners have a phone.</p>"; return; }
-  let h="<p><b>"+missing.length+" learners without phone:</b> Their Username is Adm@konjraschool for now.</p><table><thead><tr><th>Adm</th><th>Name</th><th>Class</th><th>Stream</th><th>Current Username</th></tr></thead><tbody>";
-  missing.forEach(l=>{ h+="<tr><td>"+l.admNo+"</td><td class='left'>"+l.name+"</td><td>"+(l.className||"")+"</td><td>"+(l.stream||"")+"</td><td>"+(l.username||l.admNo+"@konjraschool")+"</td></tr>"; });
-  h+="</tbody></table><p class='hint'>Copy Adm list, get phones, then paste in FILL MISSING PHONES box above.</p>";
-  area.innerHTML=h;
-}
-/* ===== REPORT CARD RELEASE - STREAM MODE AWARE + PICK BY NAME ===== */
-function fillRelTeachers(){
-  let s=document.getElementById("relTeacher"); if(!s) return;
-  let prev=s.value; s.innerHTML="";
-  teachers.forEach(t=>{
-    let o=document.createElement("option"); o.value=t.name||t.username; o.textContent=(t.name||t.username)+" — "+(getTeacherClass(t)||"")+" "+(getTeacherStream(t)||"");
-    s.appendChild(o);
-  });
-  if(prev) s.value=prev;
-}
-function fillReleaseSelects(){
-  let t=document.getElementById("relTerm"); if(t){ t.innerHTML=""; terms.forEach(v=>{let o=document.createElement("option"); o.value=v; o.textContent=v; if(v===active.term) o.selected=true; t.appendChild(o);}); }
-  let e=document.getElementById("relExam"); if(e){ e.innerHTML=""; [...new Set(exams.map(x=>x.name))].forEach(v=>{let o=document.createElement("option"); o.value=v; o.textContent=v; if(v===active.exam) o.selected=true; e.appendChild(o);}); }
-  fillRelTeachers();
-  onRelClassChange();
-}
-function onRelClassChange(){
-  let cls=document.getElementById("relClass").value;
-  let s=document.getElementById("relStream"); if(!s) return;
-  let prev=s.value; s.innerHTML='<option value="">All Streams (Whole Class)</option>';
-  getAdminStreams(cls).forEach(v=>{let o=document.createElement("option"); o.value=v; o.textContent=v; s.appendChild(o);});
-  if(isSingleStream()) s.value=getSingleStreamName();
-  else if(prev) s.value=prev;
-  // Auto-pick teacher for this class+stream if found
-  let ct=getClassTeacher(cls, s.value||"");
-  if(ct){ let rt=document.getElementById("relTeacher"); if(rt) rt.value=ct; }
-  updateReleaseTeacherInfo();
-}
-function updateReleaseTeacherInfo(){
-  let cls=document.getElementById("relClass")?.value||"";
-  let stream=document.getElementById("relStream")?.value||"";
-  let picked=document.getElementById("relTeacher")?.value||"";
-  let ct=picked||getClassTeacher(cls,stream);
-  let el=document.getElementById("relClassTeacherInfo");
-  if(el) el.innerHTML = ct ? "Class Teacher for <b>"+cls+" "+(stream||"")+"</b> is: <b>"+ct+"</b> — Only this teacher will see report cards when you Release. <br><span style='color:#666'>If this is wrong, pick correct teacher in dropdown above.</span>" : "⚠️ No Class Teacher found for <b>"+cls+" "+(stream||"")+"</b>. Pick teacher by name above, or go to AddTeacher and set Class = "+cls+", Stream = "+(stream||"any")+" for that teacher, then Refresh.";
-}
+async function postAnnouncement(){ let title=document.getElementById("anTitle").value.trim(); let msg=document.getElementById("anMsg").value.trim(); let date=document.getElementById("anDate").value; let to=document.getElementById("anTo").value; let type=document.getElementById("anType").value; let status=document.getElementById("anMsgStatus"); if(!title||!msg){ status.textContent="⚠️ Enter Title + Message"; status.style.color="red"; return; } announcements.unshift({id:Date.now(),title:title,msg:msg,date:date,to:to,type:type,by:"Admin",created:new Date().toLocaleDateString()}); try{ await saveAll(); document.getElementById("anTitle").value=""; document.getElementById("anMsg").value=""; document.getElementById("anDate").value=""; status.textContent=" ✅ Posted"; status.style.color="green"; renderAdminAnList(); }catch(e){ status.textContent="❌ "+e.message; status.style.color="red"; } }
+function renderAdminAnList(){ let el=document.getElementById("adminAnList"); if(!el) return; if(!announcements.length){ el.innerHTML="<p>No announcements yet.</p>"; return; } let h=""; announcements.forEach(a=>{ let left=""; if(a.date){ let diff=Math.ceil((new Date(a.date)-new Date())/(1000*60*60*24)); left = diff<0 ? " ⛔ EXPIRED" : diff===0 ? " 🔴 TODAY!" : " ⏰ "+diff+" days left"; } h+='<div class="anItem"><b>📢 '+a.title+left+'</b> — To: '+a.to+' — Type: '+(a.type||"General")+' — Deadline: '+(a.date||"-")+' — Posted: '+(a.created||"")+'<br>'+a.msg+'<br><button class="red small" onclick="deleteAnnouncement('+a.id+')">Delete</button></div>'; }); el.innerHTML=h; }
+async function deleteAnnouncement(id){ if(!confirm("Delete this announcement?")) return; announcements=announcements.filter(a=>a.id!==id); await saveAll(); renderAdminAnList(); }
+function bulkCleanPhone(raw){ let p=String(raw||"").replace(/[^0-9]/g,""); if(!p) return ""; if(p.length===12 && p.startsWith("254")) p="0"+p.slice(3); if(p.length===9 && p.startsWith("7")) p="0"+p; if(p.length===10 && p.startsWith("07")) return p; return p; }
+function bulkNormClass(raw){ let c=String(raw||"").trim(); if(!c) return ""; if(/^\d+$/.test(c)) return "Grade "+c; if(c.toLowerCase().startsWith("grade")) return "Grade "+c.replace(/[^0-9]/g,""); if(c.toLowerCase()==="pp1") return "PP1"; if(c.toLowerCase()==="pp2") return "PP2"; return c; }
+function bulkParseLearners(text){ let lines=String(text||"").split("\n"); let out=[], errors=[]; for(let i=0;i<lines.length;i++){ let line=lines[i].trim(); if(!line) continue; if(line.toLowerCase().startsWith("adm")) continue; let parts=line.split(/[\t,;]+/).map(p=>p.trim()); if(parts.length<2){ errors.push("Line "+(i+1)+": need Adm, Name"); continue; } let adm=parts[0], name=parts[1]; let className=bulkNormClass(parts[2]||""); let stream=parts[3]||""; if(!stream && isSingleStream()) stream=getSingleStreamName(); let gender=(parts[4]||"").toUpperCase(); let phone=bulkCleanPhone(parts[5]||""); if(!adm||!name){ errors.push("Line "+(i+1)+": missing Adm/Name"); continue; } let username = phone ? phone+"@konjraschool" : adm+"@konjraschool"; out.push({admNo:String(adm), name:name.toUpperCase(), className:className, stream:stream, gender:gender, parentPhone:phone, phone:phone, username:username, password:"1234"}); } return {list:out, errors:errors}; }
+function bulkUseSample(){ let s=isSingleStream()?getSingleStreamName():"East"; document.getElementById("bulkLearners").value="001, John Kamau, Grade 7, "+s+", M, 0712345678\n002, Mary Wanjiru, Grade 7, "+s+", F, 0722345678\n003, Peter Otieno, Grade 7, "+s+", M, "; bulkPreviewLearners(); }
+function bulkPreviewLearners(){ let text=document.getElementById("bulkLearners").value; let parsed=bulkParseLearners(text); let msg=document.getElementById("bulkMsg"); if(!parsed.list.length){ msg.textContent="⚠️ No valid learners to preview"; return; } let dup=0; parsed.list.forEach(r=>{ if(learners.find(s=>String(s.admNo)===String(r.admNo))) dup++; }); msg.textContent="Preview: "+parsed.list.length+" learners | Duplicates: "+dup+" | Errors: "+parsed.errors.length; let h="<table><thead><tr><th>Adm</th><th>Name</th><th>Class</th><th>Stream</th><th>Gender</th><th>Phone</th><th>Username</th><th>Pass</th></tr></thead><tbody>"; parsed.list.forEach(r=>{ h+="<tr><td>"+r.admNo+"</td><td class='left'>"+r.name+"</td><td>"+r.className+"</td><td>"+r.stream+"</td><td>"+r.gender+"</td><td>"+(r.phone||"— NO PHONE")+"</td><td>"+r.username+"</td><td>1234</td></tr>"; }); h+="</tbody></table>"; if(parsed.errors.length) h+="<p style='color:red'>"+parsed.errors.join("<br>")+"</p>"; document.getElementById("bulkPreviewArea").innerHTML=h; }
+async function bulkAddLearners(){ let text=document.getElementById("bulkLearners").value.trim(); let msg=document.getElementById("bulkMsg"); if(!text){ msg.textContent="⚠️ Paste learners first"; return; } let parsed=bulkParseLearners(text); if(!parsed.list.length){ msg.textContent="⚠️ No valid learners"; return; } let added=0, skipped=0; parsed.list.forEach(r=>{ if(learners.find(s=>String(s.admNo)===String(r.admNo))){ skipped++; return; } learners.push(r); added++; }); try{ await saveAll(); updateStatus(); initSelects(); renderMissingPhones(); msg.innerHTML="✅ Added: <b>"+added+"</b> | Skipped: <b>"+skipped+"</b>"; document.getElementById("bulkLearners").value=""; document.getElementById("bulkPreviewArea").innerHTML=""; alert("Bulk Done ✅ Added "+added+" learners."); }catch(e){ msg.textContent="❌ Save failed: "+e.message; } }
+async function bulkFillPhones(){ let text=document.getElementById("bulkPhones").value.trim(); let msg=document.getElementById("bulkPhoneMsg"); if(!text){ msg.textContent="⚠️ Paste Adm, Phone first"; return; } let lines=text.split("\n"); let updated=0, notFound=[]; lines.forEach(line=>{ let parts=String(line||"").split(/[\t,;]+/).map(p=>p.trim()); if(parts.length<2) return; let adm=parts[0]; let phone=bulkCleanPhone(parts[1]); if(!adm||!phone) return; let s=learners.find(x=>String(x.admNo)===String(adm)); if(!s){ notFound.push(adm); return; } s.parentPhone=phone; s.phone=phone; s.username=phone+"@konjraschool"; if(!s.password) s.password="1234"; updated++; }); try{ await saveAll(); initSelects(); renderMissingPhones(); msg.innerHTML="✅ Phones updated: <b>"+updated+"</b> | Not found: "+(notFound.join(", ")||"none"); document.getElementById("bulkPhones").value=""; alert("Phones Updated ✅ "+updated); }catch(e){ msg.textContent="❌ Save failed: "+e.message; } }
+function renderMissingPhones(){ let area=document.getElementById("missingPhonesArea"); if(!area) return; let missing=learners.filter(l=>!(l.parentPhone||l.phone)); if(!missing.length){ area.innerHTML="<p>✅ All learners have a phone.</p>"; return; } let h="<p><b>"+missing.length+" learners without phone:</b></p><table><thead><tr><th>Adm</th><th>Name</th><th>Class</th><th>Stream</th><th>Current Username</th></tr></thead><tbody>"; missing.forEach(l=>{ h+="<tr><td>"+l.admNo+"</td><td class='left'>"+l.name+"</td><td>"+(l.className||"")+"</td><td>"+(l.stream||"")+"</td><td>"+(l.username||l.admNo+"@konjraschool")+"</td></tr>"; }); h+="</tbody></table>"; area.innerHTML=h; }
+function fillRelTeachers(){ let s=document.getElementById("relTeacher"); if(!s) return; let prev=s.value; s.innerHTML=""; teachers.forEach(t=>{ let o=document.createElement("option"); o.value=t.name||t.username; o.textContent=(t.name||t.username)+" — "+(getTeacherClass(t)||"")+" "+(getTeacherStream(t)||""); s.appendChild(o); }); if(prev) s.value=prev; }
+function fillReleaseSelects(){ let t=document.getElementById("relTerm"); if(t){ t.innerHTML=""; terms.forEach(v=>{let o=document.createElement("option"); o.value=v; o.textContent=v; if(v===active.term) o.selected=true; t.appendChild(o);}); } let e=document.getElementById("relExam"); if(e){ e.innerHTML=""; [...new Set(exams.map(x=>x.name))].forEach(v=>{let o=document.createElement("option"); o.value=v; o.textContent=v; if(v===active.exam) o.selected=true; e.appendChild(o);}); } fillRelTeachers(); onRelClassChange(); }
+function onRelClassChange(){ let cls=document.getElementById("relClass").value; let s=document.getElementById("relStream"); if(!s) return; let prev=s.value; s.innerHTML='<option value="">All Streams (Whole Class)</option>'; getAdminStreams(cls).forEach(v=>{let o=document.createElement("option"); o.value=v; o.textContent=v; s.appendChild(o);}); if(isSingleStream()) s.value=getSingleStreamName(); else if(prev) s.value=prev; let ct=getClassTeacher(cls, s.value||""); if(ct){ let rt=document.getElementById("relTeacher"); if(rt) rt.value=ct; } updateReleaseTeacherInfo(); }
+function updateReleaseTeacherInfo(){ let cls=document.getElementById("relClass")?.value||""; let stream=document.getElementById("relStream")?.value||""; let picked=document.getElementById("relTeacher")?.value||""; let ct=picked||getClassTeacher(cls,stream); let el=document.getElementById("relClassTeacherInfo"); if(el) el.innerHTML = ct ? "Class Teacher for <b>"+cls+" "+(stream||"")+"</b> is: <b>"+ct+"</b>" : "⚠️ No Class Teacher found for <b>"+cls+" "+(stream||"")+"</b>."; }
 function releaseKey(term,cls,stream,exam){ return term+"|"+cls+"|"+(stream||"")+"|"+exam; }
 function isReportReleased(term,cls,stream,exam){ return (reportReleases||[]).some(r=>r.key===releaseKey(term,cls,stream,exam) || (!r.stream && !stream && r.term===term && r.className===cls && r.exam===exam)); }
-async function releaseReportCard(){
-  let term=document.getElementById("relTerm").value;
-  let cls=document.getElementById("relClass").value;
-  let stream=document.getElementById("relStream").value||"";
-  let exam=document.getElementById("relExam").value;
-  let msg=document.getElementById("relMsg");
-  let ct=document.getElementById("relTeacher")?.value||getClassTeacher(cls,stream);
-  if(!ct){ msg.textContent="⚠️ No Class Teacher for "+cls+" "+stream+". Pick teacher by name first."; msg.style.color="red"; return; }
-  let key=releaseKey(term,cls,stream,exam);
-  if(isReportReleased(term,cls,stream,exam)){ msg.textContent="Already RELEASED ✅"; msg.style.color="green"; renderReleaseStatus(); return; }
-  if(!confirm("Release Report Cards for "+cls+" "+stream+" — "+term+" — "+exam+" to Class Teacher "+ct+" only? Other teachers will NOT see.")) return;
-  reportReleases.push({key:key,term:term,className:cls,stream:stream,exam:exam,classTeacher:ct,teacherName:ct,releasedAt:new Date().toLocaleString()});
-  await saveAll(); renderReleaseStatus();
-  msg.textContent="✅ RELEASED — Only "+ct+" (Class Teacher of "+cls+" "+stream+") can now see report cards for "+term+" / "+exam; msg.style.color="green";
-}
-async function hideReportCard(){
-  let term=document.getElementById("relTerm").value;
-  let cls=document.getElementById("relClass").value;
-  let stream=document.getElementById("relStream").value||"";
-  let exam=document.getElementById("relExam").value;
-  let msg=document.getElementById("relMsg");
-  let before=reportReleases.length;
-  reportReleases=reportReleases.filter(r=>r.key!==releaseKey(term,cls,stream,exam));
-  if(before===reportReleases.length){ msg.textContent="Was already hidden 🔒"; msg.style.color="orange"; renderReleaseStatus(); return; }
-  await saveAll(); renderReleaseStatus();
-  msg.textContent="🔒 HIDDEN — No teacher can see "+cls+" "+stream+" report cards for "+term+" / "+exam+" now."; msg.style.color="red";
-}
-async function releaseAllClassesReport(){
-  let term=document.getElementById("relTerm").value;
-  let exam=document.getElementById("relExam").value;
-  if(!confirm("Release ALL classes for "+term+" / "+exam+" to their own Class Teachers?")) return;
-  let classes=["PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9"];
-  classes.forEach(cls=>{
-    let stream=isSingleStream()?getSingleStreamName():"";
-    let ct=getClassTeacher(cls,stream);
-    if(ct && !isReportReleased(term,cls,stream,exam)) reportReleases.push({key:releaseKey(term,cls,stream,exam),term:term,className:cls,stream:stream,exam:exam,classTeacher:ct,teacherName:ct,releasedAt:new Date().toLocaleString()});
-  });
-  await saveAll(); renderReleaseStatus();
-  document.getElementById("relMsg").textContent="✅ Released ALL Classes — Each Class Teacher sees ONLY his/her class."; document.getElementById("relMsg").style.color="green";
-}
-function renderReleaseStatus(){
-  let el=document.getElementById("releaseStatusArea"); if(!el) return;
-  if(!reportReleases.length){ el.innerHTML="<p>🔒 <b>No report card released yet.</b> All teachers see: <i>Not Released By Admin</i>. Click Release above to allow Class Teacher to see.</p>"; return; }
-  let h="<h4>Released Report Cards — Status</h4><table><thead><tr><th>Term</th><th>Class</th><th>Stream</th><th>Exam</th><th>Class Teacher Who Can See</th><th>Released At</th><th>Action</th></tr></thead><tbody>";
-  reportReleases.slice().reverse().forEach(r=>{
-    h+="<tr><td>"+r.term+"</td><td>"+r.className+"</td><td>"+(r.stream||"All")+"</td><td>"+r.exam+"</td><td><b>"+(r.classTeacher||r.teacherName||getClassTeacher(r.className,r.stream||"")||"-")+"</b></td><td>"+(r.releasedAt||"-")+"</td><td><button class='red small' onclick=\"hideOneRelease('"+r.key+"')\">🔒 Hide This</button></td></tr>";
-  });
-  h+="</tbody></table><p class='hint'>Teacher rule: IF teacher class == Class AND (stream empty OR stream matches) AND Term+Exam match AND teacher name == Released Teacher → Show. ELSE → 🔒 Not Released.</p>";
-  el.innerHTML=h;
-}
-async function hideOneRelease(key){
-  reportReleases=reportReleases.filter(r=>r.key!==key);
-  await saveAll(); renderReleaseStatus();
-}
+async function releaseReportCard(){ let term=document.getElementById("relTerm").value; let cls=document.getElementById("relClass").value; let stream=document.getElementById("relStream").value||""; let exam=document.getElementById("relExam").value; let msg=document.getElementById("relMsg"); let ct=document.getElementById("relTeacher")?.value||getClassTeacher(cls,stream); if(!ct){ msg.textContent="⚠️ No Class Teacher for "+cls+" "+stream+". Pick teacher by name first."; msg.style.color="red"; return; } let key=releaseKey(term,cls,stream,exam); if(isReportReleased(term,cls,stream,exam)){ msg.textContent="Already RELEASED ✅"; msg.style.color="green"; renderReleaseStatus(); return; } if(!confirm("Release Report Cards for "+cls+" "+stream+" — "+term+" — "+exam+" to Class Teacher "+ct+" only?")) return; reportReleases.push({key:key,term:term,className:cls,stream:stream,exam:exam,classTeacher:ct,teacherName:ct,releasedAt:new Date().toLocaleString()}); await saveAll(); renderReleaseStatus(); msg.textContent="✅ RELEASED — Only "+ct+" can now see report cards"; msg.style.color="green"; }
+async function hideReportCard(){ let term=document.getElementById("relTerm").value; let cls=document.getElementById("relClass").value; let stream=document.getElementById("relStream").value||""; let exam=document.getElementById("relExam").value; let msg=document.getElementById("relMsg"); let before=reportReleases.length; reportReleases=reportReleases.filter(r=>r.key!==releaseKey(term,cls,stream,exam)); if(before===reportReleases.length){ msg.textContent="Was already hidden 🔒"; msg.style.color="orange"; renderReleaseStatus(); return; } await saveAll(); renderReleaseStatus(); msg.textContent="🔒 HIDDEN"; msg.style.color="red"; }
+async function releaseAllClassesReport(){ let term=document.getElementById("relTerm").value; let exam=document.getElementById("relExam").value; if(!confirm("Release ALL classes for "+term+" / "+exam+"?")) return; let classes=["PP1","PP2","Grade 1","Grade 2","Grade 3","Grade 4","Grade 5","Grade 6","Grade 7","Grade 8","Grade 9"]; classes.forEach(cls=>{ let stream=isSingleStream()?getSingleStreamName():""; let ct=getClassTeacher(cls,stream); if(ct && !isReportReleased(term,cls,stream,exam)) reportReleases.push({key:releaseKey(term,cls,stream,exam),term:term,className:cls,stream:stream,exam:exam,classTeacher:ct,teacherName:ct,releasedAt:new Date().toLocaleString()}); }); await saveAll(); renderReleaseStatus(); document.getElementById("relMsg").textContent="✅ Released ALL Classes"; document.getElementById("relMsg").style.color="green"; }
+function renderReleaseStatus(){ let el=document.getElementById("releaseStatusArea"); if(!el) return; if(!reportReleases.length){ el.innerHTML="<p>🔒 <b>No report card released yet.</b></p>"; return; } let h="<h4>Released Report Cards — Status</h4><table><thead><tr><th>Term</th><th>Class</th><th>Stream</th><th>Exam</th><th>Class Teacher Who Can See</th><th>Released At</th><th>Action</th></tr></thead><tbody>"; reportReleases.slice().reverse().forEach(r=>{ h+="<tr><td>"+r.term+"</td><td>"+r.className+"</td><td>"+(r.stream||"All")+"</td><td>"+r.exam+"</td><td><b>"+(r.classTeacher||r.teacherName||"-")+"</b></td><td>"+(r.releasedAt||"-")+"</td><td><button class='red small' onclick=\"hideOneRelease('"+r.key+"')\">🔒 Hide This</button></td></tr>"; }); h+="</tbody></table>"; el.innerHTML=h; }
+async function hideOneRelease(key){ reportReleases=reportReleases.filter(r=>r.key!==key); await saveAll(); renderReleaseStatus(); }
 window.onload=async function(){if(localStorage.getItem("loggedIn")==="admin"){await openApp();}else{await loadAll();}};
 </script>
 </body>
 </html>
-

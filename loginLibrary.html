@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konjra Library - Login</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial;margin:0;background:#eef2f5;padding:12px}
+.header{background:linear-gradient(135deg,#e74c3c,#c0392b);color:#fff;text-align:center;padding:22px 16px;border-radius:12px;box-shadow:0 3px 12px rgba(0,0,0,.2)}
+.header h1{margin:0;font-size:26px;letter-spacing:1px}
+.header p{margin:6px 0 0;font-size:14px;opacity:.95}
+.wrap{max-width:650px;margin:16px auto}
+.card{background:#fff;padding:24px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.school{font-size:18px;font-weight:bold;color:#555;text-align:center;margin:0 0 16px}
+.roleTabs{display:flex;gap:8px;margin-bottom:22px}
+.roleTab{flex:1;padding:12px;border:none;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;background:#dbe7f3;color:#555}
+.roleTab.active{background:#4a4a4a;color:#fff}
+.loginTitle{text-align:center;font-size:20px;font-weight:bold;color:#555;margin:0 0 16px;letter-spacing:.5px}
+input{width:100%;padding:13px;border:1px solid #ccc;border-radius:6px;font-size:14px;margin-bottom:12px}
+.passWrap{position:relative}
+.passWrap input{padding-right:42px}
+.eye{position:absolute;right:10px;top:12px;cursor:pointer;font-size:18px;background:none;border:none}
+.loginBtn{width:100%;padding:14px;background:#6a8db5;color:#fff;border:none;border-radius:6px;font-size:15px;font-weight:bold;letter-spacing:.5px;cursor:pointer}
+.loginBtn:hover{background:#5a7aa3}
+.hint{font-size:12px;color:#666;text-align:center;margin-top:14px;line-height:1.6}
+.hint b{color:#333}
+.msg{font-weight:bold;font-size:13px;text-align:center;color:red;min-height:18px}
+.links{text-align:center;margin-top:14px;font-size:12px}
+.links a{color:#2a5d8a;text-decoration:none;margin:0 6px}
+@media(max-width:550px){.header h1{font-size:20px}.roleTabs{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="header"><h1>📚 KONJRA LIBRARY</h1><p>Choose who you are, then login</p></div>
+
+<div class="card">
+<p class="school">Konjra Primary and Junior School</p>
+
+<div class="roleTabs">
+<button class="roleTab active" id="tabAdmin" onclick="showRole('Admin')">👑 Admin</button>
+<button class="roleTab" id="tabTeacher" onclick="showRole('Teacher')">👩‍🏫 Teacher</button>
+<button class="roleTab" id="tabStudent" onclick="showRole('Student')">👨‍🎓 Student</button>
+</div>
+
+<div id="role-Admin">
+<p class="loginTitle">🔐 ADMIN LOGIN</p>
+<input id="adminUser" placeholder="Admin Username e.g. admin@konjraschool" value="admin@konjraschool">
+<div class="passWrap"><input id="adminPass" type="password" placeholder="Password" value="admin123" onkeydown="if(event.key==='Enter')loginAdmin()"><button class="eye" onclick="togglePass('adminPass',this)">👁️</button></div>
+<button class="loginBtn" onclick="loginAdmin()">LOGIN AS ADMIN</button>
+<p class="hint">Username: <b>admin@konjraschool</b> | Password: <b>admin123</b><br>Forgot? type <b>reset123</b> in password</p>
+</div>
+
+<div id="role-Teacher" style="display:none">
+<p class="loginTitle">👩‍🏫 TEACHER LOGIN</p>
+<input id="teacherPhone" placeholder="Staff Phone e.g. 0712345678" onkeydown="if(event.key==='Enter')loginTeacher()">
+<div class="passWrap"><input id="teacherPass" type="password" placeholder="Password (optional — leave blank)" onkeydown="if(event.key==='Enter')loginTeacher()"><button class="eye" onclick="togglePass('teacherPass',this)">👁️</button></div>
+<button class="loginBtn" onclick="loginTeacher()">LOGIN AS TEACHER</button>
+<p class="hint">Login with <b>Phone</b> Admin used to enroll you<br>Example: <b>0712345678</b></p>
+</div>
+
+<div id="role-Student" style="display:none">
+<p class="loginTitle">👨‍🎓 STUDENT LOGIN</p>
+<input id="studentAdm" placeholder="Adm No e.g. 001" onkeydown="if(event.key==='Enter')loginStudent()">
+<div class="passWrap"><input id="studentPass" type="password" placeholder="Password (optional — leave blank)" onkeydown="if(event.key==='Enter')loginStudent()"><button class="eye" onclick="togglePass('studentPass',this)">👁️</button></div>
+<button class="loginBtn" onclick="loginStudent()">LOGIN AS STUDENT</button>
+<p class="hint">Login with <b>Adm No</b> Admin used to enroll you<br>Example: <b>001</b></p>
+</div>
+
+<p id="loginMsg" class="msg"></p>
+<div class="links"><a href="LibraryAdmin.html">Library Admin →</a> | <a href="LibraryUsers.html">My Library Books →</a></div>
+</div>
+</div>
+
+<script>
+function showRole(role) {
+  var roles = ["Admin", "Teacher", "Student"];
+  roles.forEach(function(r) {
+    document.getElementById("role-" + r).style.display = (r === role) ? "block" : "none";
+    document.getElementById("tab" + r).classList.toggle("active", r === role);
+  });
+  document.getElementById("loginMsg").textContent = "";
+}
+function togglePass(id, btn) {
+  var el = document.getElementById(id);
+  el.type = (el.type === "password") ? "text" : "password";
+  btn.textContent = (el.type === "password") ? "👁️" : "🙈";
+}
+function loginAdmin() {
+  var user = document.getElementById("adminUser").value.trim().toLowerCase();
+  var pass = document.getElementById("adminPass").value;
+  var msg = document.getElementById("loginMsg");
+  if (pass === "reset123") {
+    localStorage.setItem("adminPass", "admin123");
+    localStorage.setItem("adminUser", "admin@konjraschool");
+    msg.textContent = "Reset to admin@konjraschool / admin123. Login now.";
+    msg.style.color = "green";
+    return;
+  }
+  var savedPass = localStorage.getItem("adminPass") || "admin123";
+  var savedUser = (localStorage.getItem("adminUser") || "admin@konjraschool").toLowerCase();
+  if ((user === savedUser || user === "admin") && pass === savedPass) {
+    localStorage.setItem("loggedIn", "admin");
+    localStorage.setItem("loggedInAt", Date.now());
+    location.href = "LibraryAdmin.html";
+  } else {
+    msg.textContent = "❌ Wrong Username or Password";
+    msg.style.color = "red";
+  }
+}
+function loginTeacher() {
+  var phone = document.getElementById("teacherPhone").value.trim().replace(/[^0-9]/g, "");
+  var msg = document.getElementById("loginMsg");
+  if (!phone) {
+    msg.textContent = "❌ Enter Staff Phone";
+    return;
+  }
+  localStorage.setItem("libraryKind", "Staff");
+  localStorage.setItem("libraryKey", phone);
+  location.href = "LibraryUsers.html";
+}
+function loginStudent() {
+  var adm = document.getElementById("studentAdm").value.trim();
+  var msg = document.getElementById("loginMsg");
+  if (!adm) {
+    msg.textContent = "❌ Enter Adm No";
+    return;
+  }
+  localStorage.setItem("libraryKind", "Student");
+  localStorage.setItem("libraryKey", adm);
+  location.href = "LibraryUsers.html";
+}
+</script>
+</body>
+</html>

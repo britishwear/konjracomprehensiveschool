@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Library Admin</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyA2URPljnzn6nRZOz1aAcbbQp2vohBuED0",authDomain:"examsystem-fb6c6.firebaseapp.com",projectId:"examsystem-fb6c6",storageBucket:"examsystem-fb6c6.firebasestorage.app",messagingSenderId:"573152131480",appId:"1:573152131480:web:cdf7e9351a16ffae5f53ed",measurementId:"G-02X25ZTB0F"};
+firebase.initializeApp(firebaseConfig);const db=firebase.firestore();
+</script>
+</head>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;padding:12px;max-width:1200px;margin:auto;background:#eef2f5}
+.header{background:linear-gradient(135deg,#1a5276,#2a5d8a 60%,#3498db);color:#fff;padding:18px 20px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.header h1{margin:0;font-size:22px}.header p{margin:4px 0 0;font-size:13px;opacity:.9}
+.header button{background:#fff;color:#1a5276;border:none;padding:9px 14px;border-radius:8px;font-weight:bold;cursor:pointer}
+input,select,textarea{padding:10px;width:100%;border:1px solid #ccc;border-radius:8px;font-size:14px}
+button{padding:10px 14px;margin:3px;cursor:pointer;background:#2a5d8a;color:#fff;border:none;border-radius:8px;font-size:14px}
+button.green{background:#27ae60}button.red{background:#c0392b}button.orange{background:#e67e22}button.purple{background:#8e44ad}button.small{padding:5px 9px;font-size:12px}button.grey{background:#666}
+.card{background:#fff;padding:16px;border-radius:12px;margin:12px 0;box-shadow:0 1px 5px rgba(0,0,0,.08)}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px;font-size:13px}td,th{border:1px solid #e5e5e5;padding:7px;text-align:center}td.left{text-align:left}th{background:#2a5d8a;color:#fff}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.tab{padding:10px 14px;background:#fff;border:2px solid #e5e5e5;border-radius:10px;cursor:pointer;font-weight:bold}.tab.active{background:#2a5d8a;color:#fff;border-color:#2a5d8a}
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.formGrid .full{grid-column:1/-1}
+label{font-size:13px;font-weight:bold;display:block;margin-bottom:4px}.field{margin-bottom:12px}.hint{font-size:12px;color:#666}.msg{font-weight:bold;font-size:13px}
+.badge{padding:3px 8px;border-radius:10px;font-size:11px;font-weight:bold}.issued{background:#fde68a}.returned{background:#bbf7d0}.overdue{background:#fecaca;color:#991b1b}
+.stat{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.stat div{background:#fff;padding:14px;border-radius:12px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.08)}.stat b{font-size:22px;display:block;color:#1a5276}.stat span{font-size:12px;color:#666}
+.radioRow{display:flex;gap:18px;align-items:center;padding:8px 0}.radioRow label{display:flex;align-items:center;gap:6px;font-weight:bold}.radioRow input{width:auto}
+.subTabs{display:flex;gap:6px;margin:10px 0}.subTabs button{background:#eee;color:#333}.subTabs button.active{background:#2a5d8a;color:#fff}
+.sectionTitle{margin:0;color:#1a5276}
+.editBox{background:#fffbe6;border:2px solid #e67e22;padding:14px;border-radius:10px;margin:10px 0;display:none}
+@media(max-width:750px){.formGrid{grid-template-columns:1fr}.stat{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:#fff}.noPrint{display:none!important}}
+</style>
+<body>
+
+<div class="header"><div><h1>📚 KONJRA LIBRARY</h1><p>Admin Dashboard • Issue • Return • Books • Users • Reports</p></div><div><button onclick="location.href='index.html'">🏠 Home</button> <button onclick="location.href='LibraryUser.html'">👤 User View</button> <button onclick="manualSync()">🔄 Refresh</button></div></div>
+
+<div id="loginPage"><div class="card" style="max-width:400px;margin:40px auto;text-align:center"><h2>🔐 ADMIN LOGIN</h2><input id="adminPass" type="password" placeholder="Admin Password" onkeydown="if(event.key==='Enter')doAdminLogin()"><button style="width:100%" onclick="doAdminLogin()">LOGIN</button><p id="loginMsg" style="color:red"></p><p style="font-size:12px">Default: <b>admin123</b> | Forgot? type <b>reset123</b></p></div></div>
+
+<div id="app" style="display:none">
+
+<div class="card noPrint"><h3 class="sectionTitle">⚙️ Stream Setting — For Whole Library</h3><div class="radioRow"><label><input type="radio" name="streamMode" value="single" checked onchange="saveStreamMode()"> Single Stream — No Stream Column</label><label><input type="radio" name="streamMode" value="multi" onchange="saveStreamMode()"> Multi Stream — Show Stream</label></div><p class="hint" id="streamHint">Single: Every learner = GRADE. Stream input + Stream column hidden. Multi: You pick Stream per learner.</p><span id="streamMsg" class="msg"></span></div>
+
+<div class="stat"><div><b id="stTitles">0</b><span>📚 Titles</span></div><div><b id="stTotal">0</b><span>📖 Total Copies</span></div><div><b id="stAvail">0</b><span>✅ Available</span></div><div><b id="stOut">0</b><span>📤 Out Now</span></div><div><b id="stOver">0</b><span>🔴 Overdue</span></div><div><b id="stStu">0</b><span>👨‍🎓 Students</span></div><div><b id="stStaff">0</b><span>👩‍🏫 Staff</span></div><div><b id="stRet">0</b><span>✅ Returned Ever</span></div><div><b id="stUsers">0</b><span>👥 Total Users</span></div><div><b id="stCats">0</b><span>📂 Categories</span></div></div>
+<div class="card"><div id="statByCat" style="font-size:13px"></div><button onclick="window.print()">🖨️ Preview / Print</button><button class="green" onclick="downloadPDF('statPrint','Library-Statistics')">⬇️ Download Statistics PDF</button><div id="statPrint" style="display:none"></div></div>
+
+<div class="tabs noPrint"><div class="tab active" onclick="showTab('books',this)">1. 📚 Book Entry</div><div class="tab" onclick="showTab('users',this)">2. 👥 Enroll Users</div><div class="tab" onclick="showTab('issue',this)">3. 📖 Issue Book</div><div class="tab" onclick="showTab('return',this)">4. ↩ Return Book</div><div class="tab" onclick="showTab('history',this)">5. 📜 History</div><div class="tab" onclick="showTab('overdue',this)">6. 🔴 Overdue</div></div>
+
+<!-- 1 BOOKS -->
+<div id="tab-books"><div class="card"><h3 class="sectionTitle">1. Book Entry — New Books</h3><br>
+<div class="formGrid">
+<div class="field"><label>Book ID — Automatic</label><input id="bId" readonly style="background:#f2f2f2" placeholder="Auto BK-001"></div>
+<div class="field"><label>Serial Number *</label><input id="bSerial" placeholder="e.g. SN-2026-001"></div>
+<div class="field"><label>Book Title *</label><input id="bTitle" placeholder="e.g. English Grade 7"></div>
+<div class="field"><label>Author</label><input id="bAuthor" placeholder="e.g. KIE"></div>
+<div class="field"><label>Category *</label><select id="bCat"><option>Textbook</option><option>Story Book</option><option>Revision</option><option>Reference</option><option>Novel</option><option>Other</option></select></div>
+<div class="field"><label>Total Copies *</label><input id="bCopies" type="number" min="1" value="1"></div>
+<div class="field full"><button class="green" onclick="addBook()">➕ Add Book</button><span id="bookMsg" class="msg"></span></div>
+</div>
+<p class="hint">No Book Number here. Book Number is typed by Librarian ONLY when issuing — from the number on the book cover.</p></div>
+
+<div class="editBox" id="editBox"><h3 style="margin:0;color:#e67e22">✏️ Edit Book</h3><br><div class="formGrid">
+<div class="field"><label>Book ID</label><input id="eId" readonly style="background:#f2f2f2"></div>
+<div class="field"><label>Serial Number</label><input id="eSerial"></div>
+<div class="field"><label>Book Title</label><input id="eTitle"></div>
+<div class="field"><label>Author</label><input id="eAuthor"></div>
+<div class="field"><label>Category</label><select id="eCat"><option>Textbook</option><option>Story Book</option><option>Revision</option><option>Reference</option><option>Novel</option><option>Other</option></select></div>
+<div class="field"><label>Total Copies</label><input id="eCopies" type="number" min="1"></div>
+<div class="field full"><button class="green" onclick="saveEditBook()">💾 Save Edit</button><button class="grey" onclick="cancelEdit()">Cancel</button></div>
+</div><input type="hidden" id="eDbId"></div>
+
+<div class="card"><h3 class="sectionTitle">📚 All Books (<span id="bookCount">0</span>)</h3><input id="bookSearch" placeholder="Search Book ID / Serial / Title..." oninput="renderBooks()"><div id="bookList"></div><button onclick="window.print()">🖨️ Preview / Print Books</button><button class="green" onclick="downloadPDF('bookList','Library-Books')">⬇️ Download Books PDF</button></div></div>
+
+<!-- 2 USERS -->
+<div id="tab-users" style="display:none"><div class="card"><h3 class="sectionTitle">2. Enroll Library User</h3><br>
+<div class="radioRow"><label><input type="radio" name="uKind" value="Student" checked onchange="toggleEnroll()"> 👨‍🎓 Student</label><label><input type="radio" name="uKind" value="Staff" onchange="toggleEnroll()"> 👩‍🏫 Staff</label></div>
+<div class="formGrid">
+<div class="field" id="fAdm"><label>Adm No *</label><input id="uAdm" placeholder="e.g. 001"></div>
+<div class="field" id="fPhone" style="display:none"><label>Staff Phone *</label><input id="uPhone" placeholder="e.g. 0712345678"></div>
+<div class="field"><label>Full Name *</label><input id="uName" placeholder="e.g. John Kamau"></div>
+<div class="field" id="fClass"><label>Class</label><select id="uClass"><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select></div>
+<div class="field" id="fStream"><label>Stream</label><select id="uStream"><option>GRADE</option><option>A</option><option>B</option><option>Blue</option><option>Green</option><option>East</option><option>West</option></select><div class="hint">Hidden if Single Stream Mode.</div></div>
+<div class="field" id="fRole" style="display:none"><label>Staff Role / Dept</label><input id="uRole" placeholder="e.g. Teacher - Maths"></div>
+<div class="field full"><button class="green" onclick="addUser()">➕ Enroll User</button><span id="userMsg" class="msg"></span></div>
+</div></div>
+
+<div class="editBox" id="editUserBox"><h3 style="margin:0;color:#e67e22">✏️ Edit User</h3><br><div class="formGrid">
+<div class="field"><label>Type</label><input id="euKind" readonly style="background:#f2f2f2"></div>
+<div class="field"><label>Adm / Phone (Cannot Change)</label><input id="euKey" readonly style="background:#f2f2f2"></div>
+<div class="field"><label>Full Name</label><input id="euName"></div>
+<div class="field" id="euClassField"><label>Class</label><select id="euClass"><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select></div>
+<div class="field" id="euStreamField"><label>Stream</label><select id="euStream"><option>GRADE</option><option>A</option><option>B</option><option>Blue</option><option>Green</option><option>East</option><option>West</option></select></div>
+<div class="field" id="euRoleField" style="display:none"><label>Staff Role / Dept</label><input id="euRole"></div>
+<div class="field full"><button class="green" onclick="saveEditUser()">💾 Save Edit</button><button class="grey" onclick="cancelEditUser()">Cancel</button></div>
+</div><input type="hidden" id="euDbKey"></div>
+
+<div class="subTabs noPrint"><button class="active" id="subStuBtn" onclick="showUserSub('stu',this)">👨‍🎓 Students (<span id="stuCount">0</span>)</button><button id="subStaffBtn" onclick="showUserSub('staff',this)">👩‍🏫 Staff (<span id="staffCount">0</span>)</button></div>
+<div class="card" id="stuCard"><h3 class="sectionTitle">👨‍🎓 Students Only — NOT Mixed With Staff</h3><input id="stuSearch" placeholder="Search student name / Adm..." oninput="renderUsers()"><div id="stuList"></div></div>
+<div class="card" id="staffCard" style="display:none"><h3 class="sectionTitle">👩‍🏫 Staff Only — NOT Mixed With Students</h3><input id="staffSearch" placeholder="Search staff name / Phone..." oninput="renderUsers()"><div id="staffList"></div></div>
+</div>
+
+<!-- 3 ISSUE - FIXED SELECT -->
+<div id="tab-issue" style="display:none"><div class="card"><h3 class="sectionTitle">3. Issue Book</h3><br>
+<div class="radioRow"><label><input type="radio" name="iKind" value="Student" checked onchange="toggleIssue()"> 👨‍🎓 Student</label><label><input type="radio" name="iKind" value="Staff" onchange="toggleIssue()"> 👩‍🏫 Staff</label></div>
+<div class="formGrid">
+<div class="field" id="fIssueAdm"><label>Adm No * — Type then Lookup</label><input id="iAdm" placeholder="e.g. 001"><button class="small" style="margin-top:6px" onclick="lookupIssueUser()">🔍 Lookup Learner</button></div>
+<div class="field" id="fIssuePhone" style="display:none"><label>Staff Phone * — Type then Lookup</label><input id="iPhone" placeholder="e.g. 0712345678"><button class="small" style="margin-top:6px" onclick="lookupIssueUser()">🔍 Lookup Staff</button></div>
+<div class="field"><label>Borrower Details — Auto Prefilled</label><input id="iUserDetails" readonly style="background:#f2f2f2" placeholder="Name — Class / Role will appear here"></div>
+<div class="field"><label>Search Book by Name (Optional — Filters List Below)</label><input id="iBookSearch" placeholder="Type to filter... or leave blank to see ALL books" oninput="searchBooksForIssue()"><div class="hint" id="iBookCountHint"></div></div>
+<div class="field"><label>Select Book * — Click to See ALL Books</label><select id="iBookSelect" onclick="fillIssueBookSelect()" onfocus="fillIssueBookSelect()" onchange="prefillBook()"><option value="">-- Click Here — All Books Will Show --</option></select><div class="hint" id="iBookInfo"></div></div>
+<div class="field"><label>✍️ Book Number * — Type Manually From Book Cover</label><input id="iBookNo" placeholder="e.g. LIB-007 — Look at number on the book"><div class="hint">Librarian types this here ONLY.</div></div>
+<div class="field"><label>Issue Date — Automatic Today</label><input id="iIssueDate" readonly style="background:#f2f2f2"></div>
+<div class="field"><label>Due Date *</label><input type="date" id="iDueDate"></div>
+</div>
+<button class="green" onclick="issueBook()">✅ Submit — Give Book</button><button class="red" onclick="cancelIssue()">❌ Cancel / Reject</button><span id="issueMsg" class="msg"></span></div>
+<div class="card"><h3 class="sectionTitle">📖 Currently Out</h3><input id="outSearch" placeholder="Search..." oninput="renderOut()"><div id="outList"></div></div></div>
+
+<!-- 4 RETURN -->
+<div id="tab-return" style="display:none"><div class="card"><h3 class="sectionTitle">4. Return Book</h3><br>
+<div class="radioRow"><label><input type="radio" name="rKind" value="Student" checked onchange="toggleReturn()"> 👨‍🎓 Student</label><label><input type="radio" name="rKind" value="Staff" onchange="toggleReturn()"> 👩‍🏫 Staff</label></div>
+<div class="formGrid"><div class="field" id="fRetAdm"><label>Type Adm No</label><input id="rAdm" placeholder="e.g. 001"><button class="small" style="margin-top:6px" onclick="lookupReturn()">🔍 Show My Books</button></div><div class="field" id="fRetPhone" style="display:none"><label>Type Staff Phone</label><input id="rPhone" placeholder="e.g. 0712345678"><button class="small" style="margin-top:6px" onclick="lookupReturn()">🔍 Show My Books</button></div></div>
+<p id="returnUserInfo" class="hint"></p><div id="returnList"></div></div></div>
+
+<!-- 5 HISTORY -->
+<div id="tab-history" style="display:none"><div class="card"><h3 class="sectionTitle">5. Borrowing History — Student / Staff</h3><br>
+<div class="radioRow"><label><input type="radio" name="hKind" value="Student" checked> 👨‍🎓 Student</label><label><input type="radio" name="hKind" value="Staff"> 👩‍🏫 Staff</label></div>
+<div class="formGrid"><div class="field"><label>Search by Adm (Student) OR Phone (Staff)</label><input id="hKey" placeholder="e.g. 001 or 0712345678"><button class="small" style="margin-top:6px" onclick="renderHistory()">🔍 Search History</button></div><div class="field"><label>Filter</label><select id="hFilter" onchange="renderHistory()"><option value="All">All</option><option value="Issued">Still Out</option><option value="Returned">Returned</option><option value="Overdue">Overdue</option></select></div></div>
+<div id="histPrint"><div id="histSummary"></div><div id="histList"></div></div><button onclick="window.print()">🖨️ Preview / Print History</button><button class="green" onclick="downloadPDF('histPrint','Borrowing-History')">⬇️ Download History PDF</button></div></div>
+
+<!-- 6 OVERDUE -->
+<div id="tab-overdue" style="display:none"><div class="card"><h3 class="sectionTitle">6. 🔴 Overdue Books Report</h3><div id="overduePrint"><div id="overdueList"></div></div><button onclick="window.print()">🖨️ Preview / Print Overdue</button><button class="green" onclick="downloadPDF('overduePrint','Overdue-Books')">⬇️ Download Overdue PDF</button></div></div>
+
+</div>
+
+<script>
+let books=[],users=[],issues=[],libSettings={streamMode:"single"};
+let selectedBook=null,selectedIssueUser=null,currentUserSub="stu";
+function showTab(id,el){document.querySelectorAll('[id^="tab-"]').forEach(d=>d.style.display="none");document.getElementById("tab-"+id).style.display="block";document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));if(el)el.classList.add('active');if(id==='issue')fillIssueBookSelect();}
+function showUserSub(sub,el){currentUserSub=sub;document.getElementById("subStuBtn").classList.toggle("active",sub==="stu");document.getElementById("subStaffBtn").classList.toggle("active",sub==="staff");document.getElementById("stuCard").style.display=sub==="stu"?"block":"none";document.getElementById("staffCard").style.display=sub==="staff"?"block":"none";}
+function doAdminLogin(){let p=document.getElementById("adminPass").value;let s=localStorage.getItem("adminPass")||"admin123";if(p==="reset123"){localStorage.setItem("adminPass","admin123");document.getElementById("loginMsg").textContent="Reset to admin123. Login now.";return;}if(p!==s){document.getElementById("loginMsg").textContent="Wrong password";return;}localStorage.setItem("loggedIn","admin");openApp();}
+async function openApp(){document.getElementById("loginPage").style.display="none";document.getElementById("app").style.display="block";await loadAll();applyStreamModeUI();document.getElementById("iIssueDate").value=todayStr();let d=new Date();d.setDate(d.getDate()+14);document.getElementById("iDueDate").value=d.toISOString().slice(0,10);renderAll();fillIssueBookSelect();}
+async function loadAll(){try{let s=await db.collection("libraryData").doc("main").get();if(s.exists){let d=s.data();books=d.books||[];users=d.users||[];issues=d.issues||[];libSettings=d.libSettings||{streamMode:"single"};}let m=document.querySelector('input[name="streamMode"][value="'+(libSettings.streamMode||"single")+'"]');if(m)m.checked=true;}catch(e){console.log(e.message);}}
+async function saveAll(){await db.collection("libraryData").doc("main").set({books,users,issues,libSettings});}
+async function manualSync(){await loadAll();applyStreamModeUI();renderAll();fillIssueBookSelect();}
+function todayStr(){return new Date().toISOString().slice(0,10);}
+function isOverdue(it){return it.status==="Issued"&&it.dueDate&&it.dueDate<todayStr();}
+function daysOverdue(it){if(!isOverdue(it))return 0;return Math.ceil((new Date(todayStr())-new Date(it.dueDate))/86400000);}
+function availOf(b){return (b.total||0)-(b.issued||0);}
+function getKind(n){return document.querySelector('input[name="'+n+'"]:checked').value;}
+function isSingle(){return (libSettings.streamMode||"single")==="single";}
+function nextBookId(){let n=1;books.forEach(b=>{let m=String(b.bookId||"").match(/(\d+)/);if(m)n=Math.max(n,parseInt(m[1])+1);});return "BK-"+String(n).padStart(3,"0");}
+function downloadPDF(id,fn){let el=document.getElementById(id);if(!el||!el.innerHTML.trim()){alert("Nothing to download — view it first");return;}html2pdf().set({margin:5,filename:fn+".pdf",image:{type:'jpeg',quality:.98},html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4'}}).from(el).save();}
+async function saveStreamMode(){libSettings.streamMode=getKind("streamMode");await saveAll();applyStreamModeUI();renderAll();document.getElementById("streamMsg").textContent=" ✅ Stream Mode Saved: "+libSettings.streamMode.toUpperCase();document.getElementById("streamMsg").style.color="green";}
+function applyStreamModeUI(){let single=isSingle();document.getElementById("streamHint").textContent=single?"Single: Every learner = GRADE. Stream input + Stream column hidden.":"Multi: You pick Stream per learner.";document.getElementById("fStream").style.display=single?"none":"block";}
+
+/* 1 BOOKS */
+async function addBook(){
+ let msg=document.getElementById("bookMsg");
+ try{
+  let serial=document.getElementById("bSerial").value.trim().toUpperCase();let title=document.getElementById("bTitle").value.trim();let author=document.getElementById("bAuthor").value.trim();let cat=document.getElementById("bCat").value;let total=parseInt(document.getElementById("bCopies").value||"1");
+  if(!serial)throw new Error("Enter Serial Number");if(!title)throw new Error("Enter Title");if(!total||total<1)throw new Error("Total Copies 1+");
+  if(books.find(b=>(b.serial||"").toUpperCase()===serial))throw new Error("Serial "+serial+" already exists");
+  books.push({id:Date.now(),bookId:nextBookId(),serial:serial,title:title,author:author,category:cat,total:total,issued:0});
+  await saveAll();renderAll();fillIssueBookSelect();document.getElementById("bSerial").value="";document.getElementById("bTitle").value="";document.getElementById("bAuthor").value="";
+  msg.textContent=" ✅ Added "+title+" — "+total+" copies";msg.style.color="green";
+ }catch(e){msg.textContent="❌ "+e.message;msg.style.color="red";}
+}
+function openEdit(id){let b=books.find(x=>x.id===id);if(!b)return;document.getElementById("editBox").style.display="block";document.getElementById("eDbId").value=b.id;document.getElementById("eId").value=b.bookId||"";document.getElementById("eSerial").value=b.serial||"";document.getElementById("eTitle").value=b.title||"";document.getElementById("eAuthor").value=b.author||"";document.getElementById("eCat").value=b.category||"Textbook";document.getElementById("eCopies").value=b.total||1;document.getElementById("editBox").scrollIntoView({behavior:"smooth"});}
+function cancelEdit(){document.getElementById("editBox").style.display="none";}
+async function saveEditBook(){let id=Number(document.getElementById("eDbId").value);let b=books.find(x=>x.id===id);if(!b)return;b.serial=document.getElementById("eSerial").value.trim().toUpperCase();b.title=document.getElementById("eTitle").value.trim();b.author=document.getElementById("eAuthor").value.trim();b.category=document.getElementById("eCat").value;let tot=parseInt(document.getElementById("eCopies").value||"1");if(tot<(b.issued||0)){alert("Total cannot be less than Out ("+(b.issued||0)+")");return;}b.total=tot;await saveAll();renderAll();fillIssueBookSelect();cancelEdit();alert("✅ Book updated");}
+async function deleteBook(id){let b=books.find(x=>x.id===id);if(!b)return;let out=issues.filter(i=>String(i.bookId)===String(id)&&i.status==="Issued");if(out.length){alert("❌ "+out.length+" copy(ies) still out");return;}if(!confirm("Delete "+b.title+" ("+b.serial+")?"))return;books=books.filter(x=>x.id!==id);await saveAll();renderAll();fillIssueBookSelect();}
+function renderBooks(){document.getElementById("bId").value=nextBookId();let q=(document.getElementById("bookSearch").value||"").toLowerCase();let list=books.filter(b=>!q||b.title.toLowerCase().includes(q)||(b.author||"").toLowerCase().includes(q)||(b.bookId||"").toLowerCase().includes(q)||(b.serial||"").toLowerCase().includes(q));document.getElementById("bookCount").textContent=books.length;if(!list.length){document.getElementById("bookList").innerHTML="<p>No books yet.</p>";return;}let h='<table><thead><tr><th>Book ID</th><th>Serial</th><th>Title</th><th>Author</th><th>Category</th><th>Total</th><th>Out</th><th>Avail</th><th>Action</th></tr></thead><tbody>';list.forEach(b=>{h+='<tr><td><b>'+b.bookId+'</b></td><td>'+(b.serial||"-")+'</td><td class="left">'+b.title+'</td><td>'+(b.author||"-")+'</td><td>'+b.category+'</td><td>'+b.total+'</td><td>'+(b.issued||0)+'</td><td><b style="color:'+(availOf(b)<=0?"red":"green")+'">'+availOf(b)+'</b></td><td><button class="orange small" onclick="openEdit('+b.id+')">✏️ Edit</button> <button class="red small" onclick="deleteBook('+b.id+')">Delete</button></td></tr>';});h+='</tbody></table>';document.getElementById("bookList").innerHTML=h;}
+
+/* 2 USERS */
+function toggleEnroll(){let k=getKind("uKind");document.getElementById("fAdm").style.display=k==="Student"?"block":"none";document.getElementById("fClass").style.display=k==="Student"?"block":"none";document.getElementById("fPhone").style.display=k==="Staff"?"block":"none";document.getElementById("fRole").style.display=k==="Staff"?"block":"none";if(isSingle())document.getElementById("fStream").style.display="none";else document.getElementById("fStream").style.display=k==="Student"?"block":"none";}
+async function addUser(){
+ let msg=document.getElementById("userMsg");
+ try{
+  let kind=getKind("uKind");let name=document.getElementById("uName").value.trim();if(!name)throw new Error("Enter Name");
+  if(kind==="Student"){let adm=document.getElementById("uAdm").value.trim();if(!adm)throw new Error("Enter Adm");if(users.find(u=>u.kind==="Student"&&u.adm===adm))throw new Error("Adm "+adm+" already enrolled");let stream=isSingle()?"GRADE":document.getElementById("uStream").value;users.push({key:"S-"+adm,kind:"Student",adm:adm,name:name.toUpperCase(),className:document.getElementById("uClass").value,stream:stream});document.getElementById("uAdm").value="";}
+  else{let ph=document.getElementById("uPhone").value.trim().replace(/[^0-9]/g,"");if(!ph)throw new Error("Enter Staff Phone");if(users.find(u=>u.kind==="Staff"&&u.phone===ph))throw new Error("Phone "+ph+" already enrolled");users.push({key:"T-"+ph,kind:"Staff",phone:ph,name:name.toUpperCase(),role:document.getElementById("uRole").value.trim()});document.getElementById("uPhone").value="";}
+  await saveAll();renderAll();document.getElementById("uName").value="";msg.textContent=" ✅ Enrolled "+name+" ("+kind+")";msg.style.color="green";
+ }catch(e){msg.textContent="❌ "+e.message;msg.style.color="red";}
+}
+function openEditUser(key){
+  let u=users.find(x=>x.key===key);if(!u)return;
+  document.getElementById("editUserBox").style.display="block";
+  document.getElementById("euDbKey").value=u.key;
+  document.getElementById("euKind").value=u.kind;
+  document.getElementById("euKey").value=u.kind==="Student"?u.adm:u.phone;
+  document.getElementById("euName").value=u.name||"";
+  if(u.kind==="Student"){document.getElementById("euClassField").style.display="block";document.getElementById("euStreamField").style.display=isSingle()?"none":"block";document.getElementById("euRoleField").style.display="none";document.getElementById("euClass").value=u.className||"Grade 7";document.getElementById("euStream").value=u.stream||"GRADE";}
+  else{document.getElementById("euClassField").style.display="none";document.getElementById("euStreamField").style.display="none";document.getElementById("euRoleField").style.display="block";document.getElementById("euRole").value=u.role||"";}
+  document.getElementById("editUserBox").scrollIntoView({behavior:"smooth"});
+}
+function cancelEditUser(){document.getElementById("editUserBox").style.display="none";}
+async function saveEditUser(){
+  let key=document.getElementById("euDbKey").value;let u=users.find(x=>x.key===key);if(!u)return;
+  u.name=document.getElementById("euName").value.trim().toUpperCase()||u.name;
+  if(u.kind==="Student"){u.className=document.getElementById("euClass").value;if(!isSingle())u.stream=document.getElementById("euStream").value;else u.stream="GRADE";}
+  else{u.role=document.getElementById("euRole").value.trim();}
+  await saveAll();renderAll();cancelEditUser();alert("✅ User updated: "+u.name);
+}
+async function deleteUser(key){let u=users.find(x=>x.key===key);if(!u)return;let out=issues.filter(i=>i.userKey===key&&i.status==="Issued");if(out.length){alert("❌ Has "+out.length+" book(s) out");return;}if(!confirm("Delete "+u.name+"?"))return;users=users.filter(x=>x.key!==key);await saveAll();renderAll();}
+function renderUsers(){
+ let stu=users.filter(u=>u.kind==="Student");let staff=users.filter(u=>u.kind==="Staff");
+ document.getElementById("stuCount").textContent=stu.length;document.getElementById("staffCount").textContent=staff.length;
+ let qs=(document.getElementById("stuSearch").value||"").toLowerCase();let qf=(document.getElementById("staffSearch").value||"").toLowerCase();
+ let sList=stu.filter(u=>!qs||u.name.toLowerCase().includes(qs)||String(u.adm).includes(qs));
+ let tList=staff.filter(u=>!qf||u.name.toLowerCase().includes(qf)||String(u.phone).includes(qf));
+ let sh='<table><thead><tr><th>Adm</th><th>Name</th><th>Class</th>'+(isSingle()?"":"<th>Stream</th>")+'<th>Out</th><th>Total</th><th>Action</th></tr></thead><tbody>';
+ if(!sList.length)sh+='<tr><td colspan="7">No students yet.</td></tr>';
+ sList.forEach(u=>{let out=issues.filter(i=>i.userKey===u.key&&i.status==="Issued").length;let tot=issues.filter(i=>i.userKey===u.key).length;sh+='<tr><td><b>'+u.adm+'</b></td><td class="left">'+u.name+'</td><td>'+u.className+'</td>'+(isSingle()?"":"<td>"+(u.stream||"-")+"</td>")+'<td>'+out+'</td><td>'+tot+'</td><td><button class="orange small" onclick="openEditUser(\''+u.key+'\')">✏️ Edit</button> <button class="purple small" onclick="showHistoryFor(\''+u.key+'\')">📜 History</button> <button class="red small" onclick="deleteUser(\''+u.key+'\')">Delete</button></td></tr>';});
+ sh+='</tbody></table>';document.getElementById("stuList").innerHTML=sh;
+ let th='<table><thead><tr><th>Phone</th><th>Name</th><th>Role / Dept</th><th>Out</th><th>Total</th><th>Action</th></tr></thead><tbody>';
+ if(!tList.length)th+='<tr><td colspan="6">No staff yet.</td></tr>';
+ tList.forEach(u=>{let out=issues.filter(i=>i.userKey===u.key&&i.status==="Issued").length;let tot=issues.filter(i=>i.userKey===u.key).length;th+='<tr><td><b>'+u.phone+'</b></td><td class="left">'+u.name+'</td><td>'+(u.role||"-")+'</td><td>'+out+'</td><td>'+tot+'</td><td><button class="orange small" onclick="openEditUser(\''+u.key+'\')">✏️ Edit</button> <button class="purple small" onclick="showHistoryFor(\''+u.key+'\')">📜 History</button> <button class="red small" onclick="deleteUser(\''+u.key+'\')">Delete</button></td></tr>';});
+ th+='</tbody></table>';document.getElementById("staffList").innerHTML=th;
+}
+
+/* 3 ISSUE - FIXED SELECT + FIXED SUBMIT */
+function toggleIssue(){let k=getKind("iKind");document.getElementById("fIssueAdm").style.display=k==="Student"?"block":"none";document.getElementById("fIssuePhone").style.display=k==="Staff"?"block":"none";selectedIssueUser=null;document.getElementById("iUserDetails").value="";}
+function lookupIssueUser(){let kind=getKind("iKind");let key=document.getElementById(kind==="Student"?"iAdm":"iPhone").value.trim();let u=kind==="Student"?users.find(x=>x.kind==="Student"&&x.adm===key):users.find(x=>x.kind==="Staff"&&x.phone===key.replace(/[^0-9]/g,""));if(!u){document.getElementById("iUserDetails").value="❌ Not enrolled — Enroll in Tab 2 first";selectedIssueUser=null;return;}selectedIssueUser=u;document.getElementById("iUserDetails").value=u.name+" — "+(kind==="Student"?u.className+(isSingle()?"":" "+(u.stream||"")):u.role||"Staff")+" — Out: "+issues.filter(i=>i.userKey===u.key&&i.status==="Issued").length;}
+// FIXED: Select always shows ALL books, Search only filters it
+function fillIssueBookSelect(){
+  let s=document.getElementById("iBookSelect");if(!s)return;
+  let q=(document.getElementById("iBookSearch").value||"").toLowerCase().trim();
+  let prev=s.value;
+  s.innerHTML='<option value="">-- Select Book ('+books.length+' books) --</option>';
+  let list=books.filter(b=>!q||b.title.toLowerCase().includes(q)||(b.author||"").toLowerCase().includes(q)||(b.serial||"").toLowerCase().includes(q)||(b.bookId||"").toLowerCase().includes(q));
+  list.forEach(b=>{let o=document.createElement("option");o.value=b.id;o.textContent=b.bookId+" — "+b.title+" — "+(b.author||"")+" (Avail "+availOf(b)+"/"+b.total+")";if(availOf(b)<=0)o.textContent+=" — OUT";s.appendChild(o);});
+  if(prev) s.value=prev;
+  let hint=document.getElementById("iBookCountHint");if(hint)hint.textContent=q?("Showing "+list.length+" of "+books.length+" books matching '"+q+"' — clear search to see all"):(books.length?("Showing all "+books.length+" books — click dropdown to pick"):"No books yet — Add books in Tab 1 first");
+}
+function searchBooksForIssue(){fillIssueBookSelect();}
+function prefillBook(){let b=books.find(x=>String(x.id)===String(document.getElementById("iBookSelect").value));selectedBook=b||null;if(!b){document.getElementById("iBookInfo").textContent="";document.getElementById("iBookNo").value="";return;}document.getElementById("iBookInfo").textContent="Selected: "+b.bookId+" | Serial: "+b.serial+" | Author: "+(b.author||"-")+" | Category: "+b.category+" | Available: "+availOf(b)+"/"+b.total+" — Now type Book Number from cover below.";document.getElementById("iBookNo").value="";document.getElementById("iBookNo").focus();}
+function cancelIssue(){selectedBook=null;selectedIssueUser=null;document.getElementById("iAdm").value="";document.getElementById("iPhone").value="";document.getElementById("iUserDetails").value="";document.getElementById("iBookSearch").value="";document.getElementById("iBookSelect").innerHTML='<option value="">-- Select Book --</option>';document.getElementById("iBookNo").value="";document.getElementById("iBookInfo").textContent="";document.getElementById("issueMsg").textContent="❌ Cancelled — No book issued";document.getElementById("issueMsg").style.color="red";fillIssueBookSelect();}
+async function issueBook(){
+ let msg=document.getElementById("issueMsg");
+ try{
+  if(!selectedIssueUser)throw new Error("Lookup borrower first — type Adm / Phone + Lookup");
+  if(!selectedBook)throw new Error("Select a Book from dropdown — click Select Book to see list");
+  let num=document.getElementById("iBookNo").value.trim().toUpperCase();if(!num)throw new Error("Type Book Number from book cover e.g. LIB-007");
+  let due=document.getElementById("iDueDate").value;if(!due)throw new Error("Enter Due Date");
+  if(availOf(selectedBook)<=0)throw new Error("❌ "+selectedBook.title+" OUT OF STOCK");
+  if(issues.some(i=>i.userKey===selectedIssueUser.key&&String(i.bookId)===String(selectedBook.id)&&i.status==="Issued"&&i.bookNumber===num))throw new Error("⚠️ This borrower already has this exact copy ("+num+") out");
+  if(issues.some(i=>String(i.bookId)===String(selectedBook.id)&&i.bookNumber===num&&i.status==="Issued"))throw new Error("⚠️ Book Number "+num+" is already OUT to someone else — pick another copy");
+  // FIXED: Save title BEFORE cancelIssue() clears selectedBook
+  let savedTitle=selectedBook.title;let savedNum=num;let savedDue=due;
+  selectedBook.issued=(selectedBook.issued||0)+1;
+  issues.unshift({id:Date.now(),userKey:selectedIssueUser.key,kind:selectedIssueUser.kind,userName:selectedIssueUser.name,userAdm:selectedIssueUser.adm||"",userPhone:selectedIssueUser.phone||"",userClass:selectedIssueUser.className||"",userRole:selectedIssueUser.role||"",bookId:selectedBook.id,bookID:selectedBook.bookId,bookNumber:num,bookSerial:selectedBook.serial,bookTitle:selectedBook.title,issueDate:todayStr(),dueDate:due,returnDate:"",status:"Issued"});
+  await saveAll();renderAll();cancelIssue();
+  msg.textContent=" ✅ Issued "+savedTitle+" ("+savedNum+") — Due "+savedDue;msg.style.color="green";
+ }catch(e){msg.textContent="❌ "+e.message;msg.style.color="red";}
+}
+function renderOut(){let q=(document.getElementById("outSearch").value||"").toLowerCase();let list=issues.filter(i=>i.status==="Issued"&&(!q||i.userName.toLowerCase().includes(q)||i.bookTitle.toLowerCase().includes(q)||(i.bookNumber||"").toLowerCase().includes(q)));if(!list.length){document.getElementById("outList").innerHTML="<p>No books out.</p>";return;}let h='<table><thead><tr><th>Borrower</th><th>Book ID</th><th>Book Number</th><th>Title</th><th>Issued</th><th>Due</th><th>Status</th></tr></thead><tbody>';list.forEach(i=>{let od=isOverdue(i);h+='<tr><td class="left"><b>'+i.userName+'</b> ('+(i.kind==="Student"?i.userAdm:i.userPhone)+')</td><td>'+(i.bookID||"-")+'</td><td><b>'+(i.bookNumber||"-")+'</b></td><td class="left">'+i.bookTitle+'</td><td>'+i.issueDate+'</td><td>'+i.dueDate+'</td><td><span class="badge '+(od?"overdue":"issued")+'">'+(od?"🔴 OVERDUE "+daysOverdue(i)+"d":"📖 Issued")+'</span></td></tr>';});h+='</tbody></table>';document.getElementById("outList").innerHTML=h;}
+
+/* 4 RETURN */
+function toggleReturn(){let k=getKind("rKind");document.getElementById("fRetAdm").style.display=k==="Student"?"block":"none";document.getElementById("fRetPhone").style.display=k==="Staff"?"block":"none";document.getElementById("returnList").innerHTML="";document.getElementById("returnUserInfo").textContent="";}
+function lookupReturn(){let kind=getKind("rKind");let key=document.getElementById(kind==="Student"?"rAdm":"rPhone").value.trim();let u=kind==="Student"?users.find(x=>x.kind==="Student"&&x.adm===key):users.find(x=>x.kind==="Staff"&&x.phone===key.replace(/[^0-9]/g,""));if(!u){document.getElementById("returnUserInfo").textContent="❌ Not enrolled";document.getElementById("returnList").innerHTML="";return;}let list=issues.filter(i=>i.userKey===u.key&&i.status==="Issued");document.getElementById("returnUserInfo").textContent="Borrower: "+u.name+" — "+(kind==="Student"?u.className+(isSingle()?"":" "+(u.stream||"")):u.role||"Staff")+" — Books in possession: "+list.length;if(!list.length){document.getElementById("returnList").innerHTML="<p>✅ No books in possession.</p>";return;}let h='<table><thead><tr><th>Book ID</th><th>Book Number</th><th>Title</th><th>Issued</th><th>Due</th><th>Status</th><th>Action</th></tr></thead><tbody>';list.forEach(i=>{let od=isOverdue(i);h+='<tr><td>'+(i.bookID||"-")+'</td><td><b>'+(i.bookNumber||"-")+'</b></td><td class="left">'+i.bookTitle+'</td><td>'+i.issueDate+'</td><td>'+i.dueDate+'</td><td><span class="badge '+(od?"overdue":"issued")+'">'+(od?"🔴 OVERDUE "+daysOverdue(i)+"d":"📖 Issued")+'</span></td><td style="text-align:right"><button class="green small" onclick="returnBook('+i.id+')">↩ Return</button></td></tr>';});h+='</tbody></table>';document.getElementById("returnList").innerHTML=h;}
+async function returnBook(id){let it=issues.find(x=>x.id===id);if(!it)return;if(!confirm("Return "+it.bookTitle+" ("+(it.bookNumber||"-")+") from "+it.userName+"?"))return;let b=books.find(x=>String(x.id)===String(it.bookId));if(b)b.issued=Math.max(0,(b.issued||0)-1);it.status="Returned";it.returnDate=todayStr();await saveAll();renderAll();fillIssueBookSelect();lookupReturn();alert("✅ Returned: "+it.bookTitle);}
+
+/* 5 HISTORY + 6 OVERDUE + STATS */
+function showHistoryFor(key){showTab('history',document.querySelectorAll('.tab')[4]);let u=users.find(x=>x.key===key);if(!u)return;document.querySelector('input[name="hKind"][value="'+u.kind+'"]').checked=true;document.getElementById("hKey").value=u.kind==="Student"?u.adm:u.phone;renderHistory();}
+function renderHistory(){let kind=getKind("hKind");let key=document.getElementById("hKey").value.trim();let f=document.getElementById("hFilter").value;let list=issues.filter(i=>i.kind===kind);if(key)list=list.filter(i=>kind==="Student"?String(i.userAdm)===key:String(i.userPhone)===key.replace(/[^0-9]/g,""));if(f==="Issued")list=list.filter(i=>i.status==="Issued");if(f==="Returned")list=list.filter(i=>i.status==="Returned");if(f==="Overdue")list=list.filter(i=>isOverdue(i));list=list.slice().sort((a,b)=>String(b.issueDate).localeCompare(String(a.issueDate)));let u=kind==="Student"?users.find(x=>x.kind==="Student"&&x.adm===key):users.find(x=>x.kind==="Staff"&&x.phone===key.replace(/[^0-9]/g,""));document.getElementById("histSummary").innerHTML="<p><b>"+(u?u.name+" — "+(kind==="Student"?u.className:u.role||"")+" | ":"")+"Records: "+list.length+" | Out: "+list.filter(i=>i.status==="Issued").length+" | Returned: "+list.filter(i=>i.status==="Returned").length+" | Overdue: "+list.filter(i=>isOverdue(i)).length+"</b></p>";if(!list.length){document.getElementById("histList").innerHTML="<p>No history. Type Adm / Phone + Search.</p>";return;}let h='<table><thead><tr><th>Borrower</th><th>Book ID</th><th>Book Number</th><th>Title</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th></tr></thead><tbody>';list.forEach(i=>{let st=i.status==="Returned"?"✅ Returned":(isOverdue(i)?"🔴 OVERDUE "+daysOverdue(i)+"d":"📖 Issued");h+='<tr><td class="left">'+i.userName+'</td><td>'+(i.bookID||"-")+'</td><td><b>'+(i.bookNumber||"-")+'</b></td><td class="left">'+i.bookTitle+'</td><td>'+i.issueDate+'</td><td>'+i.dueDate+'</td><td>'+(i.returnDate||"-")+'</td><td><span class="badge '+(i.status==="Returned"?"returned":isOverdue(i)?"overdue":"issued")+'">'+st+'</span></td></tr>';});h+='</tbody></table>';document.getElementById("histList").innerHTML=h;}
+function renderOverdue(){let list=issues.filter(i=>isOverdue(i)).slice().sort((a,b)=>String(a.dueDate).localeCompare(String(b.dueDate)));if(!list.length){document.getElementById("overdueList").innerHTML="<p>✅ No overdue books.</p>";return;}let h='<table><thead><tr><th>Borrower</th><th>Type</th><th>Adm / Phone</th><th>Book ID</th><th>Book Number</th><th>Title</th><th>Due</th><th>Days Late</th></tr></thead><tbody>';list.forEach(i=>{h+='<tr><td class="left"><b>'+i.userName+'</b></td><td>'+i.kind+'</td><td>'+(i.kind==="Student"?i.userAdm:i.userPhone)+'</td><td>'+(i.bookID||"-")+'</td><td><b>'+(i.bookNumber||"-")+'</b></td><td class="left">'+i.bookTitle+'</td><td>'+i.dueDate+'</td><td><b style="color:red">'+daysOverdue(i)+' days</b></td></tr>';});h+='</tbody></table>';document.getElementById("overdueList").innerHTML=h;}
+function renderStats(){let total=books.reduce((a,b)=>a+(b.total||0),0);let out=issues.filter(i=>i.status==="Issued").length;let avail=total-books.reduce((a,b)=>a+(b.issued||0),0);document.getElementById("stTitles").textContent=books.length;document.getElementById("stTotal").textContent=total;document.getElementById("stAvail").textContent=avail;document.getElementById("stOut").textContent=out;document.getElementById("stOver").textContent=issues.filter(i=>isOverdue(i)).length;document.getElementById("stUsers").textContent=users.length;document.getElementById("stStu").textContent=users.filter(u=>u.kind==="Student").length;document.getElementById("stStaff").textContent=users.filter(u=>u.kind==="Staff").length;document.getElementById("stRet").textContent=issues.filter(i=>i.status==="Returned").length;let cats={};books.forEach(b=>{if(!cats[b.category])cats[b.category]={t:0,avail:0};cats[b.category].t+=b.total;cats[b.category].avail+=availOf(b);});document.getElementById("stCats").textContent=Object.keys(cats).length;document.getElementById("statByCat").innerHTML="<b>By Category:</b> "+Object.entries(cats).map(([k,v])=>k+": "+v.avail+"/"+v.t+" avail").join(" | ");document.getElementById("statPrint").innerHTML="<h3>Library Statistics — "+todayStr()+"</h3><p>Titles: "+books.length+" | Copies: "+total+" | Available: "+avail+" | Out: "+out+" | Overdue: "+issues.filter(i=>isOverdue(i)).length+"</p><p>By Category: "+Object.entries(cats).map(([k,v])=>k+": "+v.avail+"/"+v.t).join(" | ")+"</p>";}
+function renderAll(){renderStats();renderBooks();renderUsers();renderOut();renderOverdue();renderHistory();toggleEnroll();}
+window.onload=async function(){if(localStorage.getItem("loggedIn")==="admin"){await openApp();}else{await loadAll();applyStreamModeUI();}};
+</script>
+</body>
+</html>
