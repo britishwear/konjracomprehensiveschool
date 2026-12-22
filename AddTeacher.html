@@ -81,8 +81,9 @@ input[readonly]{background:#eee;color:#333}
   <div class="section">
     <h4>2. Class Teacher (for Report Card)</h4>
     <div class="formGrid">
-      <div class="field"><label>Main Class — Class Teacher Of *</label><select id="tMainClass" onchange="onMainClassChange()"><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select></div>
-      <div class="field"><label>Main Stream — Single Stream School = GRADE</label><select id="tMainStream"></select><div class="hint">Class Teacher for this Class + Stream only. If your school is single-stream, this will auto-select GRADE.</div></div>
+      <div class="field"><label>Main Class — Class Teacher Of (Leave empty if NOT a Class Teacher)</label>
+        <select id="tMainClass" onchange="onMainClassChange()"><option value="">-Not a Class Teacher-Subject Teacher only</option><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select><div class="hint">If empty = Subject Teacher Only. Can teach + enter marks, but cannot see Report Cards.</div></div>
+      <div class="field"><label>Main Stream — Single Stream School = GRADE</label><select id="tMainStream"></select><div class="hint">Class Teacher for this Class + Stream only. If your school is single-stream, this will auto-select GRADE. If not a Class Teacher, leave empty.</div></div>
     </div>
   </div>
 
@@ -133,18 +134,18 @@ async function openApp(){document.getElementById("loginPage").style.display="non
 function doLogout(){localStorage.removeItem("loggedIn");localStorage.removeItem("loggedInAt");location.href="index.html";}
 /* ===== FIXED: SINGLE-STREAM + CLASS TEACHER ===== */
 function getStreamsForClass(cls){
+  if(!cls) return [];
   let c=classConfig[cls];
   if(c&&c.streams&&c.streams.length) return c.streams;
   if(c&&typeof c.streams==="string") return c.streams.split(",").map(s=>s.trim()).filter(Boolean);
-  // Single-stream school fallback: GRADE, not A,B
   return ["GRADE"];
 }
 function fillStreamSelect(selectId, cls, prev){
-  let streams=getStreamsForClass(cls);
   let s=document.getElementById(selectId);
+  if(!cls){ s.innerHTML='<option value="">— No Class —</option>'; s.value=""; return; }
+  let streams=getStreamsForClass(cls);
   s.innerHTML="";
   streams.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;s.appendChild(o);});
-  // If single stream, auto-select it. If prev exists and still valid, keep it.
   if(prev && streams.includes(prev)) s.value=prev;
   else s.value=streams[0]||"GRADE";
 }
@@ -152,8 +153,8 @@ function onMainClassChange(){
   let cls=document.getElementById("tMainClass").value;
   let prev=document.getElementById("tMainStream").value;
   fillStreamSelect("tMainStream", cls, prev);
-  // Keep allocation class in sync if user hasn't added allocations yet
-  if(!allocations.length){
+  // Only sync allocation class if teacher IS a class teacher and no allocations yet
+  if(cls && !allocations.length){
     document.getElementById("aClass").value=cls;
     onAllocClassChange();
   }
@@ -170,7 +171,6 @@ function getSubjectsForClass(cls){
 function onAllocClassChange(){
   let cls=document.getElementById("aClass").value;
   let prevSt=document.getElementById("aStream").value;
-  // Default allocation stream to Main Stream (GRADE) if no prev
   if(!prevSt) prevSt=document.getElementById("tMainStream").value||"GRADE";
   fillStreamSelect("aStream", cls, prevSt);
   let subs=getSubjectsForClass(cls);
@@ -217,8 +217,8 @@ async function saveTeacher(){
     let phone=cleanPhone(document.getElementById("tPhone").value.trim());
     let user=document.getElementById("tUser").value.trim() || makeUsernameFromPhone(phone);
     let pass=document.getElementById("tPass").value.trim();
-    let mainClass=document.getElementById("tMainClass").value;
-    let mainStream=document.getElementById("tMainStream").value||"GRADE";
+    let mainClass=document.getElementById("tMainClass").value||"";
+    let mainStream=mainClass ? (document.getElementById("tMainStream").value||"GRADE") : "";
     if(!name) throw new Error("Enter Full Name");
     if(!phone) throw new Error("Enter Phone Number - Username is made from Phone");
     if(!user) throw new Error("Username could not be made - check Phone");
@@ -226,19 +226,18 @@ async function saveTeacher(){
     let editUser=document.getElementById("editUser").value;
     if(!editUser) user=makeUsernameFromPhone(phone);
     let delay=new Promise(r=>setTimeout(r,1200));
-    // FIX: Save Class Teacher in EVERY format Teacher + Admin read
     let subjects=[...new Set(allocations.map(a=>a.subject))];
+    let isCT=!!mainClass;
     let teacherObj={
       name:name, username:user, password:pass, phone:phone,
       mainClass:mainClass, mainStream:mainStream,
-      // Teacher Dashboard reads these:
       className:mainClass,
       stream:mainStream,
       classTeacherOf:mainClass,
       classTeacherClass:mainClass,
-      homeroom:mainClass+" "+mainStream,
-      isClassTeacher:true,
-      classTeacher:true,
+      homeroom:isCT ? (mainClass+" "+mainStream) : "",
+      isClassTeacher:isCT,
+      classTeacher:isCT,
       subjects:subjects,
       allocatedSubjects:subjects,
       allocations:allocations
@@ -246,11 +245,11 @@ async function saveTeacher(){
     if(editUser){
       let idx=teachers.findIndex(t=>t.username===editUser);
       if(idx>=0){ teachers[idx]={...teachers[idx],...teacherObj}; }
-      msg.textContent=" ✅ Updated "+name+" — Class Teacher Of: "+mainClass+" "+mainStream;
+      msg.textContent=isCT ? " ✅ Updated "+name+" — Class Teacher Of: "+mainClass+" "+mainStream : " ✅ Updated "+name+" — Subject Teacher Only (No Main Class)";
     }else{
       if(teachers.find(t=>t.username===user)){ throw new Error("Username "+user+" already exists! Change phone."); }
       teachers.push(teacherObj);
-      msg.textContent=" ✅ Saved "+name+" — Class Teacher Of: "+mainClass+" "+mainStream+" — Username: "+user;
+      msg.textContent=isCT ? " ✅ Saved "+name+" — Class Teacher Of: "+mainClass+" "+mainStream+" — Username: "+user : " ✅ Saved "+name+" — Subject Teacher Only — Username: "+user;
     }
     await Promise.all([saveAll(), delay]);
     msg.style.color="green";
@@ -264,20 +263,21 @@ async function saveTeacher(){
     btn.disabled=false; btn.textContent="💾 Save Teacher";
   }
 }
-function resetForm(){document.getElementById("tName").value="";document.getElementById("tUser").value="";document.getElementById("tPass").value="";document.getElementById("tPhone").value="";allocations=[];renderAllocations();document.getElementById("editUser").value="";document.getElementById("formTitle").textContent="➕ Add Teacher";document.getElementById("saveBtn").textContent="💾 Save Teacher";onMainClassChange();onAllocClassChange();}
+function resetForm(){document.getElementById("tName").value="";document.getElementById("tUser").value="";document.getElementById("tPass").value="";document.getElementById("tPhone").value="";allocations=[];renderAllocations();document.getElementById("editUser").value="";document.getElementById("formTitle").textContent="➕ Add Teacher";document.getElementById("saveBtn").textContent="💾 Save Teacher";document.getElementById("tMainClass").value="";onMainClassChange();onAllocClassChange();}
 function editTeacher(user){
   let t=teachers.find(x=>x.username===user); if(!t) return;
   document.getElementById("tName").value=t.name||"";
   document.getElementById("tUser").value=t.username||"";
   document.getElementById("tPass").value=t.password||"";
   document.getElementById("tPhone").value=t.phone||"";
-  // Load Class Teacher from ANY saved format (old teachers saved only mainClass)
-  let mc=t.mainClass||t.className||t.classTeacherOf||t.classTeacherClass||"Grade 1";
-  let ms=t.mainStream||t.stream||"GRADE";
+  let mc=t.mainClass||t.className||t.classTeacherOf||t.classTeacherClass||"";
+  let ms=t.mainStream||t.stream||"";
+  // If teacher is subject-only, keep both empty — do NOT default to Grade 1 / GRADE
+  if(!mc) ms="";
   document.getElementById("tMainClass").value=mc;
   onMainClassChange();
-  document.getElementById("tMainStream").value=ms;
-  allocations=(t.allocations||[]).map(a=>({className:a.className||a.class||mc, stream:a.stream||ms, subject:a.subject||a.subjectName||""})).filter(a=>a.subject);
+  if(ms) document.getElementById("tMainStream").value=ms;
+  allocations=(t.allocations||[]).map(a=>({className:a.className||a.class||mc||"", stream:a.stream||ms||"", subject:a.subject||a.subjectName||""})).filter(a=>a.subject);
   renderAllocations();
   document.getElementById("editUser").value=t.username;
   document.getElementById("formTitle").textContent="✏️ Edit Teacher - "+t.name;
@@ -285,6 +285,6 @@ function editTeacher(user){
   window.scrollTo(0,0);
 }
 async function deleteTeacher(user){if(!confirm("Delete teacher "+user+"?"))return;teachers=teachers.filter(t=>t.username!==user);await saveAll();renderTeachers();}
-function renderTeachers(){document.getElementById("tCount").textContent=teachers.length;let h='<table><thead><tr><th>Name</th><th>Phone</th><th>Username</th><th>Password</th><th>Main Class</th><th>Main Stream</th><th>Allocations</th><th>Action</th></tr></thead><tbody>';teachers.forEach(t=>{let alloc=(t.allocations||[]).map(a=>a.className+(a.stream?" "+a.stream:"")+" - "+a.subject).join("<br>")||"-";h+='<tr><td class="left"><b>'+t.name+'</b></td><td>'+(t.phone||"-")+'</td><td>'+t.username+'</td><td>'+t.password+'</td><td>'+(t.mainClass||t.className||"-")+'</td><td>'+(t.mainStream||t.stream||"GRADE")+'</td><td class="left">'+alloc+'</td><td><button class="orange small" onclick="editTeacher(\''+t.username+'\')">Edit</button><button class="red small" onclick="deleteTeacher(\''+t.username+'\')">Delete</button></td></tr>';});h+='</tbody></table>';if(!teachers.length)h='<p>No teachers yet.</p>';document.getElementById("teacherList").innerHTML=h;}
+function renderTeachers(){document.getElementById("tCount").textContent=teachers.length;let h='<table><thead><tr><th>Name</th><th>Phone</th><th>Username</th><th>Password</th><th>Main Class</th><th>Main Stream</th><th>Allocations</th><th>Action</th></tr></thead><tbody>';teachers.forEach(t=>{let alloc=(t.allocations||[]).map(a=>a.className+(a.stream?" "+a.stream:"")+" - "+a.subject).join("<br>")||"-";let mc=t.mainClass||t.className||"";let ms=t.mainStream||t.stream||"";h+='<tr><td class="left"><b>'+t.name+'</b></td><td>'+(t.phone||"-")+'</td><td>'+t.username+'</td><td>'+t.password+'</td><td>'+(mc||"— Subject Only —")+'</td><td>'+(mc? (ms||"GRADE") : "—")+'</td><td class="left">'+alloc+'</td><td><button class="orange small" onclick="editTeacher(\''+t.username+'\')">Edit</button><button class="red small" onclick="deleteTeacher(\''+t.username+'\')">Delete</button></td></tr>';});h+='</tbody></table>';if(!teachers.length)h='<p>No teachers yet.</p>';document.getElementById("teacherList").innerHTML=h;}
 window.onload=async function(){await loadAll();if(localStorage.getItem("loggedIn")==="admin"){openApp();}};
 </script></body></html>

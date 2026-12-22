@@ -125,7 +125,12 @@ function getGrade(m){m=Number(m);if(m>=90)return "EE1";if(m>=75)return "EE2";if(
 function getGroup(a){if(a>=90)return "EXCEEDING EXPECTATION";if(a>=58)return "MEETING EXPECTATION";if(a>=21)return "APPROACHING EXPECTATION";return "BELOW EXPECTATION";}
 function getPoints(g){return {"EE1":8,"EE2":7,"ME1":6,"ME2":5,"AE1":4,"AE2":3,"BE1":2,"BE2":1}[g]||1;}
 function showPointsFor(c){let v=settings.points||"789";if(v==="none")return false;if(v==="all")return true;return ["Grade 7","Grade 8","Grade 9"].includes(c);}
-function subjectsForClass(cls){if(cls==="PP1"||cls==="PP2")return ["Mathematics Activities","Reading Activities","Kiswahili Activities","Environmental Activities","Creative Activities","English Activities","Psychomotor"];if(cls==="Grade 7"||cls==="Grade 8"||cls==="Grade 9")return ["Mathematics","English","Kiswahili","Integrated Science","Pre-Technical Studies","Social Studies","CRE","Agriculture","Creative Arts & Sports"];return ["Mathematics","English","Kiswahili","Science & Technology","Social Studies","CRE","Creative Arts"];}
+function subjectsForClass(cls){
+  if(cls==="PP1"||cls==="PP2") return ["Mathematics Activities","Reading Activities","Kiswahili Activities","Environmental Activities","Creative Activities","English Activities","Psychomotor"];
+  if(cls==="Grade 7"||cls==="Grade 8"||cls==="Grade 9") return ["Mathematics","English","Kiswahili","Integrated Science","Pre-Technical Studies","Social Studies","CRE","Agriculture","Creative Arts & Sports"];
+  if(cls==="Grade 4"||cls==="Grade 5"||cls==="Grade 6") return ["Mathematics","English","Kiswahili","Science & Technology","Social Studies","CRE","Creative Arts","Agriculture"];
+  return ["Mathematics","English","Kiswahili","Science & Technology","Social Studies","CRE","Creative Arts"];
+}
 function shortSubj(s){let m={"Mathematics":"Math","Mathematics Activities":"Math","English":"Eng","English Activities":"Eng","Kiswahili":"Kis","Kiswahili Activities":"Kis","Integrated Science":"IntS","Science & Technology":"Sci","Pre-Technical Studies":"PreT","Social Studies":"Soc","CRE":"CRE","Agriculture":"Agric","Creative Arts & Sports":"CAS","Creative Arts":"CreA","Environmental Activities":"Env","Reading Activities":"Read","Creative Activities":"Crea","Psychomotor":"Psy"};return m[s]||s.substring(0,4);}
 function formatDateNice(d){if(!d)return "";try{let dt=new Date(d+"T00:00:00");if(isNaN(dt))return d;return dt.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});}catch(e){return d;}}
 function setSync(t){ console.log(t); }
@@ -156,9 +161,27 @@ function fillSettings(){document.getElementById("setSchool").value=settings.scho
 function getLogoHtml(cls){let logo=settings.schoolLogo||localStorage.getItem("schoolLogo");if(logo)return '<img src="'+logo+'" class="'+cls+'">';return '<div class="'+cls.replace("Logo","LogoEmoji")+'">🏫</div>';}
 function getReportLogoHtml(){if(settings.showLogoReport==="no")return '<div class="rcLogoEmoji">🏫</div>';return getLogoHtml("rcLogo");}
 function getSubjectTeacherName(subj,cls){let t=teachers.find(x=>(x.subjects||[]).includes(subj)&&(!x.className||x.className===cls));return t?(t.name||t.username):"";}
-function getTeacherClass(t){ if(!t) return ""; return t.className||t.mainClass||t.classTeacherOf||t.classTeacherClass||t.homeroom||""; }
-function getTeacherStream(t){ if(!t) return ""; return t.stream||t.mainStream||""; }
-function getClassTeacher(cls,stream){ let norm=v=>String(v||"").trim().toLowerCase(); if(!cls) return ""; let t=teachers.find(x=>norm(getTeacherClass(x))===norm(cls) && (!stream || norm(getTeacherStream(x))===norm(stream) || !getTeacherStream(x))); if(t) return t.name||t.username||""; t=teachers.find(x=>norm(getTeacherClass(x))===norm(cls+" "+(stream||"")).trim()); if(t) return t.name||t.username||""; for(let x of teachers){ let allocs=x.allocations||[]; if(allocs.some(a=>norm(a.className||a.class)===norm(cls) && (!stream || norm(a.stream)===norm(stream)))) return x.name||x.username||""; } t=teachers.find(x=>norm(getTeacherClass(x)).startsWith(norm(cls)) || (x.allocations||[]).some(a=>norm(a.className||a.class)===norm(cls))); return t?(t.name||t.username||""):""; }
+function getTeacherClass(t){
+  if(!t) return "";
+  if(t.isClassTeacher===false || t.classTeacher===false) return "";
+  let v=t.mainClass||t.className||t.classTeacherOf||t.classTeacherClass||"";
+  v=String(v||"").trim();
+  if(!v) return "";
+  if(v.toLowerCase().includes("not a class")) return "";
+  return v;
+}
+function getTeacherStream(t){ if(!t) return ""; if(!getTeacherClass(t)) return ""; return t.stream||t.mainStream||""; }
+function getClassTeacher(cls,stream){
+  let norm=v=>String(v||"").trim().toLowerCase();
+  if(!cls) return "";
+  let classTeachers=teachers.filter(x=>getTeacherClass(x).trim()!=="");
+  let t=classTeachers.find(x=>norm(getTeacherClass(x))===norm(cls) && (!stream || norm(getTeacherStream(x))===norm(stream) || !getTeacherStream(x)));
+  if(t) return t.name||t.username||"";
+  t=classTeachers.find(x=>norm(getTeacherClass(x))===norm(cls+" "+(stream||"")).trim());
+  if(t) return t.name||t.username||"";
+  t=classTeachers.find(x=>norm(getTeacherClass(x)).startsWith(norm(cls)));
+  return t?(t.name||t.username||""):"";
+}
 function getOfferedSubjects(cls,term,examName){
   let allSubs=subjectsForClass(cls);
   let termExams=exams.filter(e=>e.term===term).map(e=>e.name);
@@ -311,7 +334,7 @@ function bulkPreviewLearners(){ let text=document.getElementById("bulkLearners")
 async function bulkAddLearners(){ let text=document.getElementById("bulkLearners").value.trim(); let msg=document.getElementById("bulkMsg"); if(!text){ msg.textContent="⚠️ Paste learners first"; return; } let parsed=bulkParseLearners(text); if(!parsed.list.length){ msg.textContent="⚠️ No valid learners"; return; } let added=0, skipped=0; parsed.list.forEach(r=>{ if(learners.find(s=>String(s.admNo)===String(r.admNo))){ skipped++; return; } learners.push(r); added++; }); try{ await saveAll(); updateStatus(); initSelects(); renderMissingPhones(); msg.innerHTML="✅ Added: <b>"+added+"</b> | Skipped: <b>"+skipped+"</b>"; document.getElementById("bulkLearners").value=""; document.getElementById("bulkPreviewArea").innerHTML=""; alert("Bulk Done ✅ Added "+added+" learners."); }catch(e){ msg.textContent="❌ Save failed: "+e.message; } }
 async function bulkFillPhones(){ let text=document.getElementById("bulkPhones").value.trim(); let msg=document.getElementById("bulkPhoneMsg"); if(!text){ msg.textContent="⚠️ Paste Adm, Phone first"; return; } let lines=text.split("\n"); let updated=0, notFound=[]; lines.forEach(line=>{ let parts=String(line||"").split(/[\t,;]+/).map(p=>p.trim()); if(parts.length<2) return; let adm=parts[0]; let phone=bulkCleanPhone(parts[1]); if(!adm||!phone) return; let s=learners.find(x=>String(x.admNo)===String(adm)); if(!s){ notFound.push(adm); return; } s.parentPhone=phone; s.phone=phone; s.username=phone+"@konjraschool"; if(!s.password) s.password="1234"; updated++; }); try{ await saveAll(); initSelects(); renderMissingPhones(); msg.innerHTML="✅ Phones updated: <b>"+updated+"</b> | Not found: "+(notFound.join(", ")||"none"); document.getElementById("bulkPhones").value=""; alert("Phones Updated ✅ "+updated); }catch(e){ msg.textContent="❌ Save failed: "+e.message; } }
 function renderMissingPhones(){ let area=document.getElementById("missingPhonesArea"); if(!area) return; let missing=learners.filter(l=>!(l.parentPhone||l.phone)); if(!missing.length){ area.innerHTML="<p>✅ All learners have a phone.</p>"; return; } let h="<p><b>"+missing.length+" learners without phone:</b></p><table><thead><tr><th>Adm</th><th>Name</th><th>Class</th><th>Stream</th><th>Current Username</th></tr></thead><tbody>"; missing.forEach(l=>{ h+="<tr><td>"+l.admNo+"</td><td class='left'>"+l.name+"</td><td>"+(l.className||"")+"</td><td>"+(l.stream||"")+"</td><td>"+(l.username||l.admNo+"@konjraschool")+"</td></tr>"; }); h+="</tbody></table>"; area.innerHTML=h; }
-function fillRelTeachers(){ let s=document.getElementById("relTeacher"); if(!s) return; let prev=s.value; s.innerHTML=""; teachers.forEach(t=>{ let o=document.createElement("option"); o.value=t.name||t.username; o.textContent=(t.name||t.username)+" — "+(getTeacherClass(t)||"")+" "+(getTeacherStream(t)||""); s.appendChild(o); }); if(prev) s.value=prev; }
+function fillRelTeachers(){ let s=document.getElementById("relTeacher"); if(!s) return; let prev=s.value; s.innerHTML=""; teachers.forEach(t=>{ let o=document.createElement("option"); o.value=t.name||t.username; o.textContent=(t.name||t.username)+" — "+(getTeacherClass(t)||"Subject Teacher Only")+" "+(getTeacherClass(t)?(getTeacherStream(t)||""):""); s.appendChild(o); }); if(prev) s.value=prev; }
 function fillReleaseSelects(){ let t=document.getElementById("relTerm"); if(t){ t.innerHTML=""; terms.forEach(v=>{let o=document.createElement("option"); o.value=v; o.textContent=v; if(v===active.term) o.selected=true; t.appendChild(o);}); } let e=document.getElementById("relExam"); if(e){ e.innerHTML=""; [...new Set(exams.map(x=>x.name))].forEach(v=>{let o=document.createElement("option"); o.value=v; o.textContent=v; if(v===active.exam) o.selected=true; e.appendChild(o);}); } fillRelTeachers(); onRelClassChange(); }
 function onRelClassChange(){ let cls=document.getElementById("relClass").value; let s=document.getElementById("relStream"); if(!s) return; let prev=s.value; s.innerHTML='<option value="">All Streams (Whole Class)</option>'; getAdminStreams(cls).forEach(v=>{let o=document.createElement("option"); o.value=v; o.textContent=v; s.appendChild(o);}); if(isSingleStream()) s.value=getSingleStreamName(); else if(prev) s.value=prev; let ct=getClassTeacher(cls, s.value||""); if(ct){ let rt=document.getElementById("relTeacher"); if(rt) rt.value=ct; } updateReleaseTeacherInfo(); }
 function updateReleaseTeacherInfo(){ let cls=document.getElementById("relClass")?.value||""; let stream=document.getElementById("relStream")?.value||""; let picked=document.getElementById("relTeacher")?.value||""; let ct=picked||getClassTeacher(cls,stream); let el=document.getElementById("relClassTeacherInfo"); if(el) el.innerHTML = ct ? "Class Teacher for <b>"+cls+" "+(stream||"")+"</b> is: <b>"+ct+"</b>" : "⚠️ No Class Teacher found for <b>"+cls+" "+(stream||"")+"</b>."; }
