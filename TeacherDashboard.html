@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Teacher Dashboard</title>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-    <script>
+<title>Teacher Dashboard - Konjra</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script>
 const firebaseConfig = {
   apiKey: "AIzaSyA2URPljnzn6nRZOz1aAcbbQp2vohBuED0",
   authDomain: "examsystem-fb6c6.firebaseapp.com",
@@ -16,31 +16,28 @@ const firebaseConfig = {
   appId: "1:573152131480:web:cdf7e9351a16ffae5f53ed",
   measurementId: "G-02X25ZTB0F"
 };
-    firebase.initializeApp(firebaseConfig);
-    const db = firebase.firestore();
-    </script>
-</head>
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+</script>
 <style>
 *{box-sizing:border-box}
-body{font-family:'Segoe UI',Arial,sans-serif;padding:0;margin:0;background:linear-gradient(135deg,#eaf2f8 0%,#f2f2f2 100%);min-height:100vh}
+body{font-family:'Segoe UI',Arial,sans-serif;
+padding:0;margin:0;background:linear-gradient(135deg,#eaf2f8 0%,#f2f2f2 100%);min-height:100vh}
 .topHeader{background:linear-gradient(135deg,#1a5276,#2a5d8a 60%,#3498db);color:#fff;padding:18px 20px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.2);position:sticky;top:0;z-index:10}
-.topHeader h1{margin:0;font-size:22px;letter-spacing:.5px}
+.topHeader h1{margin:0;font-size:22px}
 .topHeader p{margin:4px 0 0;font-size:13px;opacity:.9}
 .wrap{max-width:1100px;margin:auto;padding:14px}
 input,select,textarea{padding:10px;margin:3px;border:1px solid #d0d7de;border-radius:8px;font-size:14px;background:#fff;outline:none}
-input:focus,select:focus,textarea:focus{border-color:#2a5d8a;box-shadow:0 0 0 3px rgba(42,93,138,.15)}
 label{font-size:13px;font-weight:700;color:#1a5276}
-button{padding:10px 16px;margin:3px;cursor:pointer;background:#2a5d8a;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600;box-shadow:0 2px 5px rgba(0,0,0,.15);transition:.2s}
-button:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(0,0,0,.2)}
+button{padding:10px 16px;margin:3px;cursor:pointer;background:#2a5d8a;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600}
 button.green{background:linear-gradient(135deg,#27ae60,#2ecc71)}
 button.red{background:linear-gradient(135deg,#c0392b,#e74c3c)}
 button.orange{background:linear-gradient(135deg,#e67e22,#f39c12)}
 button.purple{background:linear-gradient(135deg,#7d3c98,#8e44ad)}
-button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+button:disabled{opacity:.5;cursor:not-allowed}
 button.small{padding:5px 10px;font-size:12px;border-radius:6px}
 .card{background:#fff;padding:18px;border-radius:14px;margin-bottom:14px;box-shadow:0 3px 12px rgba(0,0,0,.08);border-top:4px solid #2a5d8a}
-.card h3{margin:0 0 10px;color:#1a5276;font-size:18px;display:flex;align-items:center;gap:6px}
-.card h3::before{content:"";width:6px;height:22px;background:#f39c12;border-radius:3px;display:inline-block}
+.card h3{margin:0 0 10px;color:#1a5276;font-size:18px}
 .loginBox{max-width:400px;margin:60px auto;background:#fff;padding:28px;border-radius:16px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.15);border-top:5px solid #2a5d8a}
 .loginBox h2{color:#1a5276}
 .loginBox input{width:100%;margin:8px 0;padding:12px}
@@ -48,32 +45,15 @@ button.small{padding:5px 10px;font-size:12px;border-radius:6px}
 table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px;font-size:14px;border-radius:10px;overflow:hidden}
 td,th{border:1px solid #e1e8ed;padding:10px 8px;text-align:center}
 td.left{text-align:left}
-th{background:linear-gradient(135deg,#1a5276,#2a5d8a);color:#fff;font-size:13px;text-transform:uppercase;letter-spacing:.3px}
+th{background:linear-gradient(135deg,#1a5276,#2a5d8a);color:#fff;font-size:13px}
 tbody tr:nth-child(even){background:#f8fbff}
-tbody tr:hover{background:#eaf2f8}
 .locked{background:linear-gradient(135deg,#eaf2f8,#d6eaf8);border:2px solid #2a5d8a;padding:12px;border-radius:10px}
 .warn{background:#fff3cd;border:2px solid #e67e22;padding:10px;border-radius:10px}
 .markInput{width:70px;text-align:center;padding:10px 4px;font-size:16px;font-weight:800;border:2px solid #2a5d8a;border-radius:8px;background:#f8fbff;color:#1a5276}
-.markInput:focus{background:#fff;box-shadow:0 0 0 3px rgba(46,204,113,.25);border-color:#27ae60}
-.admCol{width:90px !important}
-.markCol{width:110px !important}
-.gradeCol{width:80px !important}
-.statusCol{width:55px !important;font-size:16px}
-.numCol{width:45px !important}
-.nameCol{word-break:break-word;white-space:normal !important;text-align:left;font-size:14px;font-weight:600}
-#markArea{text-align:center;overflow-x:auto}
-#markArea table{font-size:14px;width:100% !important;max-width:100%;margin:10px auto;border-collapse:collapse;table-layout:auto}
-#markArea td,#markArea th{padding:10px 6px}
-#myMarksArea{text-align:center;overflow-x:auto}
-#myMarksArea table{width:100% !important;max-width:100%;margin:10px auto;font-size:14px}
-#myMarksArea td,#myMarksArea th{padding:10px 6px}
 .asRow{background:#fffbe6;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #f1c40f}
-#saveMsg, #asMsg, #publishMsg{font-weight:bold;min-height:18px;display:block;margin-top:8px}
-.anBanner{background:linear-gradient(135deg,#f8d7da,#f5b7b1);border:2px solid #c0392b;padding:14px;border-radius:12px;margin-bottom:12px;box-shadow:0 3px 10px rgba(192,57,43,.2)}
-.anBanner b{color:#922b21}
+#saveMsg,#asMsg,#publishMsg{font-weight:bold;min-height:18px;display:block;margin-top:8px}
+.anBanner{background:linear-gradient(135deg,#f8d7da,#f5b7b1);border:2px solid #c0392b;padding:14px;border-radius:12px;margin-bottom:12px}
 .anBannerGeneral{background:linear-gradient(135deg,#eaf2f8,#d6eaf8);border:2px solid #2a5d8a;padding:14px;border-radius:12px;margin-bottom:12px}
-.pill{display:inline-block;background:#eaf2f8;color:#1a5276;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
-.pillGreen{background:#d5f5e3;color:#1e8449}
 .lockBox{background:#f8d7da;border:2px solid #c0392b;padding:20px;border-radius:10px;text-align:center}
 .unlockBox{background:#d5f5e3;border:2px solid #27ae60;padding:12px;border-radius:10px;margin-bottom:12px}
 .rcLogo{width:45px;height:45px;object-fit:contain;border:1px solid #000;border-radius:6px;background:#fff}
@@ -90,7 +70,7 @@ tbody tr:hover{background:#eaf2f8}
 .sig{margin-top:20px;display:flex;justify-content:space-between;gap:15px;font-size:13px}
 .sig div{border-top:1px solid #000;padding-top:4px;flex:1;text-align:center}
 .debugBox{background:#fffbe6;border:2px dashed #e67e22;padding:10px;border-radius:10px;font-size:12px;margin-top:10px;white-space:pre-wrap;word-break:break-word}
-@media(max-width:650px){.wrap{padding:8px}.topHeader h1{font-size:19px}.card{padding:12px;border-radius:12px}#markArea table,#myMarksArea table{font-size:14px;width:100% !important;table-layout:fixed !important}#markArea td,#markArea th,#myMarksArea td,#myMarksArea th{padding:8px 3px;font-size:13px}.numCol{width:28px !important}.admCol{width:58px !important;font-size:12px}.nameCol{font-size:13px;line-height:1.2}.markCol{width:64px !important}.gradeCol{width:52px !important;font-size:12px}.statusCol{width:32px !important;font-size:14px;padding:8px 1px !important}.markInput{width:52px !important;padding:9px 2px;font-size:16px}button{padding:11px 12px;width:auto}}
+@media(max-width:650px){.wrap{padding:8px}.card{padding:12px}.markInput{width:52px!important}button{padding:11px 12px}}
 </style>
 <body>
 <div class="topHeader"><h1>🏫 KONJRA COMPREHENSIVE SCHOOL</h1><p>Teacher Dashboard • Marks • Assignments • Announcements</p></div>
@@ -98,28 +78,25 @@ tbody tr:hover{background:#eaf2f8}
   <div class="loginBox">
     <h2>👩‍🏫 TEACHER LOGIN</h2>
     <p style="font-size:13px;color:#666">Welcome back, Teacher</p>
-      <input id="teacherUser" placeholder="Phone Number@konjraschool e.g 0712345678@konjraschool">
-        <input id="teacherPass" type="password" placeholder="Teacher Password" onkeydown="if(event.key==='Enter')doTeacherLogin()">
-        <button style="width:100%" onclick="doTeacherLogin()">LOGIN →</button>
-        <p id="loginMsg" style="color:red"></p><p style="font-size:12px"><a href="index.html">← Back to Main Login</a></p>
-    </div>
+    <input id="teacherUser" placeholder="Phone Number@nyasandaschool e.g 0712345678@nyasandaschool">
+    <input id="teacherPass" type="password" placeholder="Teacher Password" onkeydown="if(event.key==='Enter')doTeacherLogin()">
+    <button onclick="doTeacherLogin()">LOGIN →</button>
+    <p id="loginMsg" style="color:red"></p><p style="font-size:12px"><a href="index.html">← Back to Main Login</a></p>
+  </div>
 </div>
 <div id="app" style="display:none">
 <div class="wrap">
   <div id="teacherAnBox" style="display:none"></div>
   <div class="card" style="border-top-color:#27ae60">
-    <h2 style="margin:0;color:#1a5276">👩‍🏫 TEACHER - <span id="teacherName"></span> </h2>
+    <h2 style="margin:0;color:#1a5276">👩‍🏫 TEACHER - <span id="teacherName"></span></h2>
     <p id="teacherInfo" style="font-weight:bold;color:#2a5d8a"></p>
     <p id="ctInfo" style="font-weight:bold;color:#1a5276"></p>
-     <div class="locked"><b>My Allocations:</b>
-      <div id="mySubjects"></div>
-    </div>
-    <!-- <div class="debugBox" id="debugBox"></div>
-    <br>
+    <div class="locked"><b>My Allocations:</b><div id="mySubjects"></div></div>
+    <!--<div class="debugBox" id="debugBox"></div>--><br>
     <button class="green" onclick="location.href='index.html'">🏠 Home</button>
     <button class="orange" onclick="manualSync()">🔄 Refresh</button>
     <button class="red" onclick="doLogout()">Logout</button>
-  </div> -->
+  </div>
 <div class="card"><h3>📝 Enter Marks</h3>
   <label>Term:</label><select id="mkTerm" onchange="renderMarkEntry()"></select>
   <label>Exam:</label><select id="mkExam" onchange="renderMarkEntry()"></select><br>
@@ -145,10 +122,10 @@ tbody tr:hover{background:#eaf2f8}
    <button class="green" onclick="saveAssignment()">📤 Post Assignment</button>
    <span id="asMsg"></span>
    <h4>My Assignments</h4><div id="myAssignments"></div>
-  </div>
+</div>
 <div class="card" style="border-top-color:#8e44ad">
   <h3>📋 My Saved Marks</h3>
-  <p style="font-size:12px">Shows <b>ONLY</b> the Term + Exam + Class + Stream + Subject you selected above in Enter Marks. Change the selection above, then click View My Marks again.</p>
+  <p style="font-size:12px">Shows <b>ONLY</b> the Term + Exam + Class + Stream + Subject you selected above in Enter Marks.</p>
   <button onclick="renderMyMarks()">View My Marks</button>
   <div id="myMarksArea"></div>
 </div>
@@ -157,7 +134,7 @@ tbody tr:hover{background:#eaf2f8}
   <p style="font-size:12px">You can only see report cards for <b>YOUR class</b> and only when Admin clicks <b>Release</b> for that Term + Class + Stream + Exam.</p>
   <label>Term:</label><select id="repTerm" onchange="checkReleaseGate()"></select>
   <label>Exam:</label><select id="repExam" onchange="checkReleaseGate()"></select><br>
-  <label>My Class (Class Teacher Class - Locked):</label><input id="repClass" readonly style="background:#eef2f5">
+  <label>My Class:</label><input id="repClass" readonly style="background:#eef2f5">
   <label>Stream:</label><input id="repStream" readonly style="background:#eef2f5"><br>
   <label>Learner:</label><select id="repLearner"></select>
   <div id="releaseGateArea"></div>
@@ -181,123 +158,55 @@ async function loadAll(){
       let d=snap.data();
       learners=d.learners||[]; allMarks=d.allMarks||[]; terms=d.terms||[]; exams=d.exams||[]; teachers=d.teachers||[]; published=d.published||[]; settings=d.settings||{}; active=d.active||{}; classConfig=d.classConfig||{}; assignments=d.assignments||[]; announcements=d.announcements||[]; reportReleases=d.reportReleases||[];
     }
-  }catch(e){ console.log("Firestore Load Failed (hidden):", e.message); }
+  }catch(e){ console.log("Load Failed:", e.message); }
   if(!terms.length)terms=["Term 1 2026"]; if(!exams.length)exams=[{term:terms[0],name:"Opener Exam"},{term:terms[0],name:"Midterm Exam"},{term:terms[0],name:"Endterm Exam"}]; if(!active.term)active={year:"2026",term:terms[0],exam:"Endterm Exam"};
-  if(!settings.schoolName)settings={schoolName:"Konjra Primary and Junior School",address:"",motto:"",headTeacher:"",points:"789",streamRank:"yes",classRank:"yes",showLogoReport:"yes",closingDate:"",openingDate:"",ctEE:"Excellent work. Keep it up!",ctME:"Good work. You can do better.",ctAE:"Fair effort. Work harder.",ctBE:"Needs more effort and support.",htEE:"Excellent. Keep shining!",htME:"Good. Aim higher.",htAE:"Fair. Put more effort.",htBE:"Needs serious improvement."};
+  if(!settings.schoolName)settings={schoolName:"Nyasanda Comprehensive School",address:"",motto:"",headTeacher:"",points:"789",streamRank:"yes",classRank:"yes",showLogoReport:"yes",closingDate:"",openingDate:"",ctEE:"Excellent work. Keep it up!",ctME:"Good work. You can do better.",ctAE:"Fair effort. Work harder.",ctBE:"Needs more effort and support.",htEE:"Excellent. Keep shining!",htME:"Good. Aim higher.",htAE:"Fair. Put more effort.",htBE:"Needs serious improvement."};
 }
 async function saveAll(){
   try{ await db.collection("schoolData").doc("main").set({learners,allMarks,terms,exams,teachers,published,settings,active,classConfig,assignments,announcements,reportReleases}); }
-  catch(e){ console.log("Save Failed (hidden):", e.message); throw e; }
+  catch(e){ console.log("Save Failed:", e.message); throw e; }
+}
+// LIVE LISTENER - Admin changes show instantly
+let liveStarted=false;
+function startLive(){
+  if(liveStarted) return; liveStarted=true;
+  db.collection("schoolData").doc("main").onSnapshot(snap=>{
+    if(!snap.exists) return;
+    let d=snap.data();
+    learners=d.learners||learners; allMarks=d.allMarks||allMarks; terms=d.terms||terms; exams=d.exams||exams; teachers=d.teachers||teachers; published=d.published||published; settings=d.settings||settings; active=d.active||active; classConfig=d.classConfig||classConfig; assignments=d.assignments||assignments; announcements=d.announcements||announcements; reportReleases=d.reportReleases||reportReleases;
+    if(currentTeacher){
+      renderTeacherAn();
+      let fill=(id,arr,cur)=>{let s=document.getElementById(id); if(!s) return; let curVal=s.value; s.innerHTML=""; arr.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;if(v===cur||v===curVal)o.selected=true;s.appendChild(o);});};
+      fill("mkTerm",terms,active.term);
+      let exNames=[...new Set(exams.filter(e=>e.term===active.term).map(e=>e.name))]; if(!exNames.length)exNames=[active.exam]; fill("mkExam",exNames,active.exam);
+      renderMarkEntry(); renderMyAssignments(); checkReleaseGate();
+    }
+  });
 }
 async function manualSync(){ await loadAll(); renderTeacherAn(); if(currentTeacher) openApp(currentTeacher); else renderMarkEntry(); }
-/* ===== FIXED: READ EVERY ADDTEACHER FORMAT ===== */
-function splitList(v){
-  if(!v) return [];
-  if(Array.isArray(v)) return v.map(x=>String(x).trim()).filter(Boolean);
-  if(typeof v==="string") return v.split(/[,;|]+/).map(s=>s.trim()).filter(Boolean);
-  return [];
-}
-function parseClassStream(str){
-  let s=String(str||"").trim(); if(!s) return {cls:"",stream:""};
-  // "Grade 9 Blue" -> cls Grade 9, stream Blue | "Grade 9" -> cls only
-  let m=s.match(/^(PP1|PP2|Grade\s*\d+)\s*(.*)$/i);
-  if(m){ let cls=m[1].replace(/\s+/g," ").replace(/grade\s*(\d)/i,"Grade $1"); let stream=m[2].trim(); return {cls:cls,stream:stream}; }
-  return {cls:s,stream:""};
-}
+function splitList(v){ if(!v) return []; if(Array.isArray(v)) return v.map(x=>String(x).trim()).filter(Boolean); if(typeof v==="string") return v.split(/[,;|]+/).map(s=>s.trim()).filter(Boolean); return []; }
+function parseClassStream(str){ let s=String(str||"").trim(); if(!s) return {cls:"",stream:""}; let m=s.match(/^(PP1|PP2|Grade\s*\d+)\s*(.*)$/i); if(m){ let cls=m[1].replace(/\s+/g," ").replace(/grade\s*(\d)/i,"Grade $1"); let stream=m[2].trim(); return {cls:cls,stream:stream}; } return {cls:s,stream:""}; }
 function getClassTeacherInfo(t){
-  // Returns {cls, stream} from ANY field AddTeacher might use
   let candidates=[];
-  ["classTeacherOf","classTeacherClass","classTeacher","homeroom","classTeacherFor","ctClass","className"].forEach(k=>{
-    if(t[k]) candidates.push(String(t[k]));
-  });
-  if(t.isClassTeacher || t.classTeacher===true || t.isClassTeacherOf){
-    // if flag is true, className is the CT class
-    if(t.className) candidates.push(String(t.className));
-  }
-  // allocations may contain isClassTeacher / classTeacher flag
-  (t.allocations||[]).forEach(a=>{
-    if(a.isClassTeacher || a.classTeacher || a.isCT) candidates.push(a.className||a.class||a.classTeacherOf||"");
-  });
-  // also check classTeacher object
-  if(t.classTeacher && typeof t.classTeacher==="object"){
-    candidates.push(t.classTeacher.className||t.classTeacher.class||"");
-  }
-  for(let c of candidates){
-    let p=parseClassStream(c);
-    if(p.cls) {
-      // Stream may be in separate field
-      let stream = t.stream||t.mainStream||t.ctStream||t.classTeacherStream||"";
-      // If candidate already had stream, keep it, else use separate field
-      if(!p.stream && stream) p.stream=String(stream);
-      // If t.stream exists and candidate was className only, prefer t.stream
-      if(t.className && String(t.className)===c && t.stream) p.stream=String(t.stream);
-      return p;
-    }
-  }
-  // Fallback: if teacher has only one distinct class in allocations, assume that is CT class? NO - only if flag says so. Return empty.
+  ["classTeacherOf","classTeacherClass","classTeacher","homeroom","classTeacherFor","ctClass","className"].forEach(k=>{ if(t[k]) candidates.push(String(t[k])); });
+  if(t.isClassTeacher || t.classTeacher===true || t.isClassTeacherOf){ if(t.className) candidates.push(String(t.className)); }
+  (t.allocations||[]).forEach(a=>{ if(a.isClassTeacher || a.classTeacher || a.isCT) candidates.push(a.className||a.class||a.classTeacherOf||""); });
+  if(t.classTeacher && typeof t.classTeacher==="object"){ candidates.push(t.classTeacher.className||t.classTeacher.class||""); }
+  for(let c of candidates){ let p=parseClassStream(c); if(p.cls){ let stream=t.stream||t.mainStream||t.ctStream||t.classTeacherStream||""; if(!p.stream && stream) p.stream=String(stream); if(t.className && String(t.className)===c && t.stream) p.stream=String(t.stream); return p; } }
   return {cls:"",stream:""};
 }
 function normalizeAllocations(t){
-  let out=[];
-  let push=(cls,stream,subject)=>{
-    cls=String(cls||"").trim(); subject=String(subject||"").trim(); stream=String(stream||"").trim();
-    if(!cls||!subject) return;
-    // Normalize "Grade 9 Blue" split
-    let p=parseClassStream(cls);
-    if(p.cls && !p.stream && stream) { /* keep */ } else if(p.cls && p.stream && !stream){ stream=p.stream; cls=p.cls; }
-    else if(p.cls){ cls=p.cls; if(!stream) stream=p.stream; }
-    if(!out.some(x=>x.className===cls&&x.stream===stream&&x.subject===subject)) out.push({className:cls,stream:stream,subject:subject});
-  };
-  // 1. allocations array - any key names
+  let out=[]; let push=(cls,stream,subject)=>{ cls=String(cls||"").trim(); subject=String(subject||"").trim(); stream=String(stream||"").trim(); if(!cls||!subject) return; let p=parseClassStream(cls); if(p.cls && p.stream && !stream){ stream=p.stream; cls=p.cls; } else if(p.cls){ cls=p.cls; if(!stream) stream=p.stream; } if(!out.some(x=>x.className===cls&&x.stream===stream&&x.subject===subject)) out.push({className:cls,stream:stream,subject:subject}); };
   let allocSources=[t.allocations,t.allocatedClasses,t.subjectAllocations,t.teachingClasses,t.teachingAllocations,t.classAllocations];
-  allocSources.forEach(src=>{
-    if(Array.isArray(src)) src.forEach(a=>{
-      if(typeof a==="string"){ // "Grade 9 Blue - English"
-        let parts=a.split(/[-–:]/); if(parts.length>=2) push(parts[0], "", parts[1]);
-        return;
-      }
-      if(typeof a==="object"&&a){
-        let cls=a.className||a.class||a.classTeacherOf||a.grade||"";
-        let stream=a.stream||a.streamName||a.streamClass||"";
-        let subj=a.subject||a.subjectName||a.subjects||"";
-        if(Array.isArray(subj)) subj.forEach(s=>push(cls,stream,s));
-        else if(subj) splitList(subj).forEach(s=>push(cls,stream,s));
-        // subject could be in subjects array inside allocation
-        if(Array.isArray(a.subjects)) a.subjects.forEach(s=>push(cls,stream,s));
-      }
-    });
-  });
-  // 2. Flat subjects + flat class/stream (most common AddTeacher: className + stream + subjects string)
-  let flatSubjects=[];
-  ["subjects","allocatedSubjects","teachingSubjects","subject","subjectList"].forEach(k=>{
-    if(t[k]) splitList(t[k]).forEach(s=>flatSubjects.push(s));
-  });
-  // Dedupe flat
-  flatSubjects=[...new Set(flatSubjects)];
-  let baseCls = t.className||t.mainClass||t.class||"";
-  let baseStream = t.stream||t.mainStream||"";
-  if(flatSubjects.length && baseCls){
-    let p=parseClassStream(baseCls);
-    flatSubjects.forEach(s=>push(p.cls, baseStream||p.stream, s));
-  } else if(flatSubjects.length && out.length===0){
-    // Subjects but no class - use CT class if any
-    let ct=getClassTeacherInfo(t);
-    if(ct.cls) flatSubjects.forEach(s=>push(ct.cls, ct.stream, s));
-  }
-  // 3. If teacher has allocations in nested object { "Grade 9": ["English"] }
-  ["subjectsByClass","classSubjects"].forEach(k=>{
-    let obj=t[k]; if(obj && typeof obj==="object"){
-      Object.keys(obj).forEach(clsKey=>{
-        let p=parseClassStream(clsKey);
-        splitList(obj[clsKey]).forEach(s=>push(p.cls, p.stream, s));
-      });
-    }
-  });
+  allocSources.forEach(src=>{ if(Array.isArray(src)) src.forEach(a=>{ if(typeof a==="string"){ let parts=a.split(/[-–:]/); if(parts.length>=2) push(parts[0], "", parts[1]); return; } if(typeof a==="object"&&a){ let cls=a.className||a.class||a.classTeacherOf||a.grade||""; let stream=a.stream||a.streamName||a.streamClass||""; let subj=a.subject||a.subjectName||a.subjects||""; if(Array.isArray(subj)) subj.forEach(s=>push(cls,stream,s)); else if(subj) splitList(subj).forEach(s=>push(cls,stream,s)); if(Array.isArray(a.subjects)) a.subjects.forEach(s=>push(cls,stream,s)); } }); });
+  let flatSubjects=[]; ["subjects","allocatedSubjects","teachingSubjects","subject","subjectList"].forEach(k=>{ if(t[k]) splitList(t[k]).forEach(s=>flatSubjects.push(s)); }); flatSubjects=[...new Set(flatSubjects)];
+  let baseCls=t.className||t.mainClass||t.class||""; let baseStream=t.stream||t.mainStream||"";
+  if(flatSubjects.length && baseCls){ let p=parseClassStream(baseCls); flatSubjects.forEach(s=>push(p.cls, baseStream||p.stream, s)); } else if(flatSubjects.length && out.length===0){ let ct=getClassTeacherInfo(t); if(ct.cls) flatSubjects.forEach(s=>push(ct.cls, ct.stream, s)); }
+  ["subjectsByClass","classSubjects"].forEach(k=>{ let obj=t[k]; if(obj && typeof obj==="object"){ Object.keys(obj).forEach(clsKey=>{ let p=parseClassStream(clsKey); splitList(obj[clsKey]).forEach(s=>push(p.cls, p.stream, s)); }); } });
   return out;
 }
-/* ===== END FIX ===== */
 async function doTeacherLogin(){
-  await loadAll();
+  await loadAll(); startLive();
   let u=document.getElementById("teacherUser").value.trim();
   let p=document.getElementById("teacherPass").value;
   if(!u){document.getElementById("loginMsg").textContent="Enter Username";return;}
@@ -311,70 +220,51 @@ async function doTeacherLogin(){
 }
 function renderTeacherAn(){
   let box=document.getElementById("teacherAnBox"); if(!box) return;
-  let mine=(announcements||[]).filter(a=>a.to==="Teachers"||a.to==="All");
+  let mine=(announcements||[]).filter(a=>{ let to=String(a.to||a.audience||"").toLowerCase(); return to.includes("teacher")||to.includes("all")||to===""||!a.to; });
   if(!mine.length){ box.style.display="none"; box.innerHTML=""; return; }
-  box.style.display="block";
-  let h="";
-  mine.slice(0,3).forEach(a=>{
-    let left=""; if(a.date){ let diff=Math.ceil((new Date(a.date)-new Date())/(1000*60*60*24)); left = diff<0 ? " ⛔ EXPIRED" : diff===0 ? " 🔴 TODAY!" : " ⏰ "+diff+" days left"; }
-    let isUrgent = a.type==="Urgent" || a.type==="Deadline";
-    let cls = isUrgent ? "anBanner" : "anBannerGeneral";
-    let icon = a.type==="Deadline" ? "⏰" : a.type==="Urgent" ? "🚨" : "📢";
-    h+='<div class="'+cls+'">'+icon+' <b>'+a.title+left+'</b><br>'+a.msg+'<br><small>Deadline: '+(a.date||"-")+' | Posted: '+(a.created||"")+'</small></div>';
+  box.style.display="block"; let h="";
+  mine.slice(0,5).forEach(a=>{
+    let left=""; if(a.date){ let diff=Math.ceil((new Date(a.date)-new Date())/(1000*60*60*24)); left=diff<0?" ⛔ EXPIRED":diff===0?" 🔴 TODAY!":" ⏰ "+diff+" days left"; }
+    let isUrgent=a.type==="Urgent"||a.type==="Deadline"; let cls=isUrgent?"anBanner":"anBannerGeneral"; let icon=a.type==="Deadline"?"⏰":a.type==="Urgent"?"🚨":"📢";
+    h+='<div class="'+cls+'">'+icon+' <b>'+(a.title||"Announcement")+left+'</b><br>'+(a.msg||a.message||"")+'<br><small>Deadline: '+(a.date||"-")+' | Posted: '+(a.created||"")+'</small></div>';
   });
   box.innerHTML=h;
 }
 async function openApp(t){
   document.getElementById("loginPage").style.display="none"; document.getElementById("app").style.display="block";
-  await loadAll();
+  await loadAll(); startLive();
   if(!t){ let un=localStorage.getItem("loggedInTeacherUser")||localStorage.getItem("loggedInTeacher")||""; t=teachers.find(x=>(x.username&&x.username.toLowerCase()===un.toLowerCase())||(x.name&&x.name.toLowerCase()===un.toLowerCase()))||{name:un,username:un,allocations:[]}; }
   currentTeacher=t; allocations=normalizeAllocations(t);
   let ct=getClassTeacherInfo(t); myClassTeacherClass=ct.cls; myClassTeacherStream=ct.stream;
-  // If CT class empty but teacher has only one class in allocations and Admin marked them as CT in AddTeacher via className, use className
   if(!myClassTeacherClass && t.className){ let p=parseClassStream(t.className); myClassTeacherClass=p.cls; myClassTeacherStream=t.stream||p.stream||""; }
   document.getElementById("teacherName").textContent=t.name||t.username||"";
   document.getElementById("teacherInfo").textContent="Logged in as: "+(t.name||t.username)+" | Username: "+(t.username||"");
-  document.getElementById("ctInfo").textContent = myClassTeacherClass ? "🏫 Class Teacher Of: "+myClassTeacherClass+" "+myClassTeacherStream+" ✅" : "⚠️ Not Set As Class Teacher — Admin must set Class Teacher in AddTeacher (Class Teacher Of field)";
-  document.getElementById("mySubjects").innerHTML=allocations.length?allocations.map(a=>"✅ <b>"+a.subject+"</b> in <b>"+a.className+(a.stream?(" "+a.stream):"")+"</b>").join("<br>"):"⚠️ NO ALLOCATION — Ask Admin to allocate you in Add Teacher (Class + Stream + Subject). See yellow debug box below for what Admin actually saved.";
-  document.getElementById("debugBox").textContent="🔍 DEBUG — What Admin saved for you:\nName: "+(t.name||"")+"\nUsername: "+(t.username||"")+"\nclassName: "+(t.className||"")+" | stream: "+(t.stream||"")+" | classTeacherOf: "+(t.classTeacherOf||"")+" | homeroom: "+(t.homeroom||"")+"\nsubjects: "+JSON.stringify(t.subjects||t.allocatedSubjects||"")+"\nallocations: "+JSON.stringify(t.allocations||"")+"\n→ Parsed CT: "+myClassTeacherClass+" "+myClassTeacherStream+"\n→ Parsed Allocations: "+allocations.map(a=>a.subject+" in "+a.className+" "+a.stream).join(" | ");
+  document.getElementById("ctInfo").textContent=myClassTeacherClass?"🏫 Class Teacher Of: "+myClassTeacherClass+" "+myClassTeacherStream+" ✅":"⚠️ Not Set As Class Teacher — Admin must set Class Teacher in AddTeacher";
+  document.getElementById("mySubjects").innerHTML=allocations.length?allocations.map(a=>"✅ <b>"+a.subject+"</b> in <b>"+a.className+(a.stream?(" "+a.stream):"")+"</b>").join("<br>"):"⚠️ NO ALLOCATION — Ask Admin to allocate you in Add Teacher.";
+  //let dbg=document.getElementById("debugBox");
+  //if(dbg) dbg.textContent="🔍 DEBUG — What Admin saved for you:\nName: "+(t.name||"")+"\nUsername: "+(t.username||"")+"\nclassName: "+(t.className||"")+" | stream: "+(t.stream||"")+" | classTeacherOf: "+(t.classTeacherOf||"")+"\nsubjects: "+JSON.stringify(t.subjects||"")+"\nallocations: "+JSON.stringify(t.allocations||"")+"\n→ Parsed CT: "+myClassTeacherClass+" "+myClassTeacherStream+"\n→ Parsed Allocations: "+allocations.map(a=>a.subject+" in "+a.className+" "+a.stream).join(" | ");
   let fill=(id,arr,cur)=>{let s=document.getElementById(id);s.innerHTML="";arr.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;if(v===cur)o.selected=true;s.appendChild(o);});};
   fill("mkTerm",terms,active.term);
   let exNames=[...new Set(exams.filter(e=>e.term===active.term).map(e=>e.name))]; if(!exNames.length)exNames=[active.exam]; fill("mkExam",exNames,active.exam);
-  // Default Class dropdown to CT class if exists, else first allocation class
-  let defaultCls = myClassTeacherClass || (allocations.length?allocations[0].className:"Grade 7");
+  let defaultCls=myClassTeacherClass||(allocations.length?allocations[0].className:"Grade 7");
   document.getElementById("mkClass").value=defaultCls;
-  onClassChange();
-  loadAssignmentDropdowns(); renderMyAssignments(); renderTeacherAn(); fillReportSelects(); checkReleaseGate();
+  onClassChange(); loadAssignmentDropdowns(); renderMyAssignments(); renderTeacherAn(); fillReportSelects(); checkReleaseGate();
 }
 function getStreamsForClass(cls){let c=classConfig[cls];if(!c)return [];let raw=c.streams||c.streamNames||c.streamList||[];if(typeof raw==="string")raw=raw.split(",").map(s=>s.trim()).filter(Boolean);return [...new Set(raw.map(s=>String(s).trim()).filter(Boolean))];}
 function onClassChange(){
   let cls=document.getElementById("mkClass").value; let streams=getStreamsForClass(cls); let s=document.getElementById("mkStream"); let prev=s.value; s.innerHTML="";
-  if(!streams.length){ let o=document.createElement("option"); o.value=""; o.textContent="No Stream Set by Admin"; s.appendChild(o); s.disabled=true; document.getElementById("streamInfo").textContent=" ⚠️ No streams set by Admin for "+cls+" — Admin → Settings → Class Stream Setup"; document.getElementById("mkSubject").innerHTML='<option value="">No Stream</option>'; document.getElementById("markArea").innerHTML='<div class="warn">⛔ Admin has not set streams for '+cls+'. Ask Admin to set streams in Class Config.</div>'; return; }
+  if(!streams.length){ let o=document.createElement("option"); o.value=""; o.textContent="No Stream Set by Admin"; s.appendChild(o); s.disabled=true; document.getElementById("streamInfo").textContent=" ⚠️ No streams set by Admin for "+cls; document.getElementById("mkSubject").innerHTML='<option value="">No Stream</option>'; document.getElementById("markArea").innerHTML='<div class="warn">⛔ Admin has not set streams for '+cls+'.</div>'; return; }
   s.disabled=false; streams.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;s.appendChild(o);});
-  if(prev&&streams.includes(prev)) s.value=prev;
-  else {
-    // Auto-pick teacher's stream for this class if he has one
-    let myStream = allocations.find(a=>a.className===cls)?.stream;
-    if(myStream && streams.includes(myStream)) s.value=myStream;
-    else if(myClassTeacherStream && cls===myClassTeacherClass && streams.includes(myClassTeacherStream)) s.value=myClassTeacherStream;
-    else { let allocInClass=allocations.filter(a=>a.className===cls); if(allocInClass.length&&allocInClass[0].stream&&streams.includes(allocInClass[0].stream)) s.value=allocInClass[0].stream; }
-  }
+  if(prev&&streams.includes(prev)) s.value=prev; else { let myStream=allocations.find(a=>a.className===cls)?.stream; if(myStream&&streams.includes(myStream)) s.value=myStream; else if(myClassTeacherStream&&cls===myClassTeacherClass&&streams.includes(myClassTeacherStream)) s.value=myClassTeacherStream; }
   document.getElementById("streamInfo").textContent=" Streams set by Admin for "+cls+": "+streams.join(", ");
   onStreamChange();
 }
 function onStreamChange(){
   let cls=document.getElementById("mkClass").value; let stream=document.getElementById("mkStream").value;
-  // Match subject if stream matches OR if allocation has no stream (whole class)
-  mySubjectsForClassStream=[...new Set(allocations.filter(a=>a.className===cls && (!a.stream || a.stream===stream || !stream)).map(a=>a.subject))];
+  mySubjectsForClassStream=[...new Set(allocations.filter(a=>a.className===cls&&(!a.stream||a.stream===stream||!stream)).map(a=>a.subject))];
   let ms=document.getElementById("mkSubject"); ms.innerHTML="";
-  if(mySubjectsForClassStream.length){
-    mySubjectsForClassStream.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;ms.appendChild(o);});
-    ms.disabled=(mySubjectsForClassStream.length===1);
-    document.getElementById("subjectLockMsg").textContent=mySubjectsForClassStream.length===1?" 🔒 Automatic: "+mySubjectsForClassStream[0]+" in "+cls+" "+stream:" 👇 Choose from YOUR "+mySubjectsForClassStream.length+" subjects in "+cls+" "+stream;
-  } else {
-    let o=document.createElement("option"); o.value=""; o.textContent="No Subject Allocated in "+cls+" "+stream; ms.appendChild(o); ms.disabled=true;
-    document.getElementById("subjectLockMsg").textContent=" ⛔ You have NO subject allocated in "+cls+" "+stream+" — Ask Admin to allocate you there. Your allocations: "+allocations.map(a=>a.subject+" in "+a.className+" "+a.stream).join(", ");
-  }
+  if(mySubjectsForClassStream.length){ mySubjectsForClassStream.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;ms.appendChild(o);}); ms.disabled=(mySubjectsForClassStream.length===1); document.getElementById("subjectLockMsg").textContent=mySubjectsForClassStream.length===1?" 🔒 Automatic: "+mySubjectsForClassStream[0]+" in "+cls+" "+stream:" 👇 Choose from YOUR subjects in "+cls+" "+stream; }
+  else { let o=document.createElement("option"); o.value=""; o.textContent="No Subject Allocated in "+cls+" "+stream; ms.appendChild(o); ms.disabled=true; document.getElementById("subjectLockMsg").textContent=" ⛔ You have NO subject allocated in "+cls+" "+stream; }
   renderMarkEntry();
 }
 function doLogout(){localStorage.removeItem("loggedIn");localStorage.removeItem("loggedInTeacher");localStorage.removeItem("loggedInTeacherUser");localStorage.removeItem("loggedInAt");location.href="index.html";}
@@ -387,12 +277,12 @@ function renderMarkEntry(){
   if(saveBtn) saveBtn.disabled=isPubAll;
   if(pubBtn){ pubBtn.disabled=isPubAll; pubBtn.textContent=isPubAll?"🔒 Already Published":"✅ Submit / Publish Marks"; }
   let pubMsg=document.getElementById("publishMsg");
-  if(pubMsg && isPubAll){ pubMsg.textContent="🔒 PUBLISHED — Ask Admin to unlock to edit"; pubMsg.style.color="#c0392b"; } else if(pubMsg && !isPubAll){ pubMsg.textContent=""; }
-  if(!subj||!mySubjectsForClassStream.includes(subj)){document.getElementById("markArea").innerHTML='<div class="warn">⛔ NOT allocated <b>'+(subj||"any subject")+'</b> in <b>'+cls+' '+stream+'</b>.<br>Your subjects in '+cls+' '+stream+': '+(mySubjectsForClassStream.join(", ")||"NONE")+'<br>All your allocations: '+allocations.map(a=>a.subject+" in "+a.className+" "+(a.stream||"")).join(", ")+'</div>';return;}
+  if(pubMsg && isPubAll){ pubMsg.textContent="🔒 PUBLISHED — Ask Admin to unlock to edit"; pubMsg.style.color="#c0392b"; } else if(pubMsg) pubMsg.textContent="";
+  if(!subj||!mySubjectsForClassStream.includes(subj)){document.getElementById("markArea").innerHTML='<div class="warn">⛔ NOT allocated <b>'+(subj||"any subject")+'</b> in <b>'+cls+' '+stream+'</b>.</div>';return;}
   let list=learners.filter(l=>l.className===cls&&(l.stream||"")===stream);
-  if(!list.length){document.getElementById("markArea").innerHTML="<p>No learners in "+cls+" Stream "+stream+" — learners must have Stream = "+stream+" as set by Admin</p>";return;}
-  let h='<p><b>'+cls+' | Stream: '+stream+' | Subject: '+subj+' | '+term+' | '+exam+'</b> — '+(isPubAll ? '🔒 <span style="color:#c0392b">PUBLISHED / LOCKED — Ask Admin to unlock to edit</span>' : 'Ready for marks entry — Save as draft, Publish when done')+'</p><table><thead><tr><th class="numCol">#</th><th class="admCol">Adm</th><th class="nameCol">Name</th><th class="markCol">Mark</th><th class="gradeCol">Grade</th><th class="statusCol">✓</th></tr></thead><tbody>';
-  list.forEach((l,i)=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===subj&&x.term===term&&x.exam===exam);let key=[m?m.year||active.year:active.year,term,exam,cls,subj,currentTeacher.name||currentTeacher.username].join("|");let isPub=published.includes(key);h+='<tr><td class="numCol">'+(i+1)+'</td><td class="admCol">'+l.admNo+'</td><td class="left nameCol">'+l.name+'</td><td class="markCol"><input class="markInput" id="mk-'+l.admNo+'" value="'+(m?m.marks:"")+'" placeholder="0-100" type="number" min="0" max="100" '+(isPub?'disabled title="Locked - Published"':"")+'></td><td class="gradeCol">'+(m?getGrade(m.marks):"-")+'</td><td class="statusCol" title="'+(isPub?"Published":"Draft")+'">'+(isPub?"🔒":"📝")+'</td></tr>';});
+  if(!list.length){document.getElementById("markArea").innerHTML="<p>No learners in "+cls+" Stream "+stream+"</p>";return;}
+  let h='<p><b>'+cls+' | Stream: '+stream+' | Subject: '+subj+' | '+term+' | '+exam+'</b> — '+(isPubAll?'🔒 <span style="color:#c0392b">PUBLISHED / LOCKED</span>':'Ready — Save as draft, Publish when done')+'</p><table><thead><tr><th>#</th><th>Adm</th><th>Name</th><th>Mark</th><th>Grade</th><th>✓</th></tr></thead><tbody>';
+  list.forEach((l,i)=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===subj&&x.term===term&&x.exam===exam);let key=[m?m.year||active.year:active.year,term,exam,cls,subj,currentTeacher.name||currentTeacher.username].join("|");let isPub=published.includes(key);h+='<tr><td>'+(i+1)+'</td><td>'+l.admNo+'</td><td class="left">'+l.name+'</td><td><input class="markInput" id="mk-'+l.admNo+'" value="'+(m?m.marks:"")+'" placeholder="0-100" type="number" min="0" max="100" '+(isPub?'disabled':"")+'></td><td>'+(m?getGrade(m.marks):"-")+'</td><td>'+(isPub?"🔒":"📝")+'</td></tr>';});
   h+='</tbody></table>';document.getElementById("markArea").innerHTML=h;
 }
 async function saveMarks(){
@@ -401,24 +291,15 @@ async function saveMarks(){
   let term=document.getElementById("mkTerm").value;let exam=document.getElementById("mkExam").value;let cls=document.getElementById("mkClass").value;let stream=document.getElementById("mkStream").value;let subj=document.getElementById("mkSubject").value;
   if(!subj||!mySubjectsForClassStream.includes(subj)){ msg.textContent="⛔ BLOCKED: "+subj+" is NOT allocated to you in "+cls+" "+stream; msg.style.color="red"; return; }
   let checkKey=[active.year,term,exam,cls,subj,currentTeacher.name||currentTeacher.username].join("|");
-  if(published.includes(checkKey)){ msg.textContent="🔒 Already Published — Ask Admin to unlock to edit"; msg.style.color="red"; return; }
+  if(published.includes(checkKey)){ msg.textContent="🔒 Already Published — Ask Admin to unlock"; msg.style.color="red"; return; }
   btn.disabled=true; btn.textContent="Saving..."; msg.textContent="Saving..."; msg.style.color="orange";
   try{
     let list=learners.filter(l=>l.className===cls&&(l.stream||"")===stream); let saved=0;
-    for(let l of list){
-      let inp=document.getElementById("mk-"+l.admNo); if(!inp||inp.disabled) continue;
-      let v=inp.value.trim(); if(v==="") continue;
-      let num=Number(v); if(isNaN(num)||num<0||num>100){ throw new Error("Invalid mark for "+l.name+" - must be 0-100"); }
-      let idx=allMarks.findIndex(x=>x.admNo===l.admNo&&x.subject===subj&&x.term===term&&x.exam===exam);
-      let teacherName=currentTeacher.name||currentTeacher.username||"";
-      if(idx>=0){ allMarks[idx].marks=num; allMarks[idx].className=cls; allMarks[idx].teacher=teacherName; allMarks[idx].year=active.year; }
-      else{ allMarks.push({admNo:l.admNo,subject:subj,term:term,exam:exam,marks:num,className:cls,teacher:teacherName,year:active.year}); }
-      saved++;
-    }
-    await Promise.all([saveAll(), new Promise(r=>setTimeout(r,1500))]);
-    msg.textContent="✅ Saved "+saved+" marks for "+subj+" in "+cls+" "+stream+" to Firestore (Draft - still editable)"; msg.style.color="green"; btn.textContent="Saved ✅";
+    for(let l of list){ let inp=document.getElementById("mk-"+l.admNo); if(!inp||inp.disabled) continue; let v=inp.value.trim(); if(v==="") continue; let num=Number(v); if(isNaN(num)||num<0||num>100){ throw new Error("Invalid mark for "+l.name+" - must be 0-100"); } let idx=allMarks.findIndex(x=>x.admNo===l.admNo&&x.subject===subj&&x.term===term&&x.exam===exam); let teacherName=currentTeacher.name||currentTeacher.username||""; if(idx>=0){ allMarks[idx].marks=num; allMarks[idx].className=cls; allMarks[idx].teacher=teacherName; allMarks[idx].year=active.year; } else{ allMarks.push({admNo:l.admNo,subject:subj,term:term,exam:exam,marks:num,className:cls,teacher:teacherName,year:active.year}); } saved++; }
+    await Promise.all([saveAll(), new Promise(r=>setTimeout(r,800))]);
+    msg.textContent="✅ Saved "+saved+" marks for "+subj+" in "+cls+" "+stream; msg.style.color="green"; btn.textContent="Saved ✅";
     renderMarkEntry(); renderMyMarks(); setTimeout(()=>{ msg.textContent=""; btn.textContent="💾 Save Marks"; },3000);
-  }catch(e){ console.log(e); msg.textContent="❌ "+e.message; msg.style.color="red"; }finally{ btn.disabled=false; }
+  }catch(e){ msg.textContent="❌ "+e.message; msg.style.color="red"; }finally{ btn.disabled=false; }
 }
 async function publishMyMarks(){
   if(!currentTeacher) return;
@@ -426,19 +307,19 @@ async function publishMyMarks(){
   if(!subj||!mySubjectsForClassStream.includes(subj)){ msg.textContent="⛔ Select your allocated subject first"; msg.style.color="red"; return; }
   let list=learners.filter(l=>l.className===cls&&(l.stream||"")===stream);
   let count=allMarks.filter(m=>m.subject===subj&&m.term===term&&m.exam===exam&&m.className===cls&&list.some(l=>String(l.admNo)===String(m.admNo))).length;
-  if(!count){ msg.textContent="⚠️ No marks saved yet. Click 💾 Save Marks first, then Publish."; msg.style.color="orange"; return; }
-  if(!confirm("Publish "+subj+" for "+cls+" "+stream+"?\n\n"+count+" marks will LOCK. You cannot edit after this.\nOnly Admin can unlock if you made a mistake.\n\nPublish now?")) return;
+  if(!count){ msg.textContent="⚠️ No marks saved yet. Click 💾 Save Marks first."; msg.style.color="orange"; return; }
+  if(!confirm("Publish "+subj+" for "+cls+" "+stream+"?\n\n"+count+" marks will LOCK.\nOnly Admin can unlock.\n\nPublish now?")) return;
   let key=[active.year,term,exam,cls,subj,currentTeacher.name||currentTeacher.username].join("|");
   if(!published.includes(key)) published.push(key);
-  await saveAll(); msg.textContent=" ✅ Published "+count+" marks — Locked 🔒 Ask Admin to unlock if needed"; msg.style.color="green"; renderMarkEntry(); renderMyMarks();
+  await saveAll(); msg.textContent=" ✅ Published "+count+" marks — Locked 🔒"; msg.style.color="green"; renderMarkEntry(); renderMyMarks();
 }
 function renderMyMarks(){
   if(!currentTeacher)return;
   let teacherName=currentTeacher.name||currentTeacher.username||"";
   let term=document.getElementById("mkTerm").value;let exam=document.getElementById("mkExam").value;let cls=document.getElementById("mkClass").value;let stream=document.getElementById("mkStream").value;let subj=document.getElementById("mkSubject").value;
   let mine=allMarks.filter(m=>{ if(m.teacher!==teacherName) return false; if(m.term!==term) return false; if(m.exam!==exam) return false; if(m.className!==cls) return false; if(subj && m.subject!==subj) return false; let l=learners.find(x=>String(x.admNo)===String(m.admNo)); if(!l) return false; if(stream && (l.stream||"")!==stream) return false; return true; });
-  let h='<p><b>Showing: '+term+' | '+exam+' | '+cls+' | Stream: '+stream+' | Subject: '+(subj||"-")+'</b></p><table><thead><tr><th class="admCol">Adm</th><th class="nameCol">Name</th><th>Class</th><th class="markCol">Mark</th><th class="gradeCol">Grade</th></tr></thead><tbody>'+mine.map(m=>{let l=learners.find(x=>String(x.admNo)===String(m.admNo));return "<tr><td class=\"admCol\">"+m.admNo+"</td><td class=\"left nameCol\">"+(l?l.name:"")+"</td><td>"+m.className+"</td><td>"+m.marks+"</td><td>"+getGrade(m.marks)+"</td></tr>";}).join("")+'</tbody></table><p>Total: '+mine.length+'</p>';
-  if(!mine.length) h='<p><b>Showing: '+term+' | '+exam+' | '+cls+' | Stream: '+stream+' | Subject: '+(subj||"-")+'</b></p><p>No saved marks for this selection. Change Term / Exam / Class / Stream / Subject above, then click View My Marks again.</p>';
+  let h='<p><b>Showing: '+term+' | '+exam+' | '+cls+' | Stream: '+stream+' | Subject: '+(subj||"-")+'</b></p><table><thead><tr><th>Adm</th><th>Name</th><th>Class</th><th>Mark</th><th>Grade</th></tr></thead><tbody>'+mine.map(m=>{let l=learners.find(x=>String(x.admNo)===String(m.admNo));return "<tr><td>"+m.admNo+"</td><td class=\"left\">"+(l?l.name:"")+"</td><td>"+m.className+"</td><td>"+m.marks+"</td><td>"+getGrade(m.marks)+"</td></tr>";}).join("")+'</tbody></table><p>Total: '+mine.length+'</p>';
+  if(!mine.length) h='<p><b>Showing: '+term+' | '+exam+' | '+cls+' | Stream: '+stream+' | Subject: '+(subj||"-")+'</b></p><p>No saved marks for this selection.</p>';
   document.getElementById("myMarksArea").innerHTML=h;
 }
 function loadAssignmentDropdowns(){
@@ -451,36 +332,18 @@ function loadAssignmentDropdowns(){
   classes.forEach(c=>{let o=document.createElement("option");o.value=c;o.textContent=c;clsSel.appendChild(o);});
   loadAssignmentSubjects();
 }
-function loadAssignmentSubjects(){
-  let cls=document.getElementById("asClass").value;
-  let subs=[...new Set(allocations.filter(a=>a.className===cls).map(a=>a.subject))];
-  let s=document.getElementById("asSubject"); s.innerHTML="";
-  if(!subs.length){let o=document.createElement("option");o.value="";o.textContent="No Subject Allocated";s.appendChild(o);return;}
-  subs.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;s.appendChild(o);});
-}
+function loadAssignmentSubjects(){ let cls=document.getElementById("asClass").value; let subs=[...new Set(allocations.filter(a=>a.className===cls).map(a=>a.subject))]; let s=document.getElementById("asSubject"); s.innerHTML=""; if(!subs.length){let o=document.createElement("option");o.value="";o.textContent="No Subject Allocated";s.appendChild(o);return;} subs.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;s.appendChild(o);}); }
 function saveAssignment(){
-  let term=document.getElementById("asTerm").value;let cls=document.getElementById("asClass").value;let subj=document.getElementById("asSubject").value;let title=document.getElementById("asTitle").value.trim();let text=document.getElementById("asText").value.trim();let file=document.getElementById("asFile").files[0];
-  let msg=document.getElementById("asMsg");
+  let term=document.getElementById("asTerm").value;let cls=document.getElementById("asClass").value;let subj=document.getElementById("asSubject").value;let title=document.getElementById("asTitle").value.trim();let text=document.getElementById("asText").value.trim();let file=document.getElementById("asFile").files[0]; let msg=document.getElementById("asMsg");
   if(!title){ msg.textContent="⚠️ Enter Title"; msg.style.color="orange"; return; }
-  if(!cls||!subj){ msg.textContent="⚠️ No Class / Subject allocated. Ask Admin to allocate you."; msg.style.color="orange"; return; }
-  let allowed=[...new Set(allocations.filter(a=>a.className===cls).map(a=>a.subject))];
-  if(!allowed.includes(subj)){ msg.textContent="⛔ BLOCKED: "+subj+" is NOT allocated to you in "+cls; msg.style.color="red"; return; }
+  if(!cls||!subj){ msg.textContent="⚠️ No Class / Subject allocated."; msg.style.color="orange"; return; }
   if(!text && !file){ msg.textContent="⚠️ Type assignment OR upload PDF"; msg.style.color="orange"; return; }
   msg.textContent="Posting..."; msg.style.color="orange";
-  let done=async (fileData,fileName)=>{
-    assignments.push({id:Date.now(),term:term,teacherName:currentTeacher.name||currentTeacher.username||"",teacherUser:currentTeacher.username||currentTeacher.name||"",className:cls,subject:subj,title:title,text:text,fileName:fileName||"",fileData:fileData||"",date:new Date().toLocaleDateString()});
-    await saveAll(); msg.textContent=" ✅ Posted to ALL "+cls+" learners — Term: "+term+" — Saved to Firestore"; msg.style.color="green";
-    document.getElementById("asTitle").value=""; document.getElementById("asText").value=""; document.getElementById("asFile").value=""; renderMyAssignments();
-  };
+  let done=async (fileData,fileName)=>{ assignments.push({id:Date.now(),term:term,teacherName:currentTeacher.name||currentTeacher.username||"",teacherUser:currentTeacher.username||currentTeacher.name||"",className:cls,subject:subj,title:title,text:text,fileName:fileName||"",fileData:fileData||"",date:new Date().toLocaleDateString()}); await saveAll(); msg.textContent=" ✅ Posted to ALL "+cls+" learners"; msg.style.color="green"; document.getElementById("asTitle").value=""; document.getElementById("asText").value=""; document.getElementById("asFile").value=""; renderMyAssignments(); };
   if(file){let r=new FileReader();r.onload=e=>done(e.target.result,file.name);r.readAsDataURL(file);}else done("","");
 }
-function renderMyAssignments(){
-  let mine=assignments.filter(a=>a.teacherUser===(currentTeacher.username||currentTeacher.name||"")||a.teacherName===(currentTeacher.name||""));
-  let h=""; mine.forEach(a=>{ h+='<div class="asRow"><b>'+a.title+'</b> — '+a.className+' — '+a.subject+' — Term: '+(a.term||"-")+' — '+a.date+'<br>'+(a.text? '<p style="white-space:pre-wrap;margin:5px 0">'+a.text+'</p>':"")+(a.fileData? '<a href="'+a.fileData+'" download="'+a.fileName+'"><button class="green small">📄 Download '+a.fileName+'</button></a>':"")+'<br><button class="red small" onclick="deleteAssignment('+a.id+')">Delete</button></div>'; });
-  document.getElementById("myAssignments").innerHTML=h||"<p>No assignments yet.</p>";
-}
+function renderMyAssignments(){ let mine=assignments.filter(a=>a.teacherUser===(currentTeacher.username||currentTeacher.name||"")||a.teacherName===(currentTeacher.name||"")); let h=""; mine.forEach(a=>{ h+='<div class="asRow"><b>'+a.title+'</b> — '+a.className+' — '+a.subject+' — Term: '+(a.term||"-")+' — '+a.date+'<br>'+(a.text? '<p style="white-space:pre-wrap;margin:5px 0">'+a.text+'</p>':"")+(a.fileData? '<a href="'+a.fileData+'" download="'+a.fileName+'"><button class="green small">📄 Download '+a.fileName+'</button></a>':"")+'<br><button class="red small" onclick="deleteAssignment('+a.id+')">Delete</button></div>'; }); document.getElementById("myAssignments").innerHTML=h||"<p>No assignments yet.</p>"; }
 async function deleteAssignment(id){ if(!confirm("Delete this assignment? ")) return; assignments=assignments.filter(a=>a.id!==id); await saveAll(); renderMyAssignments(); }
-/* ===== REPORT CARD GATE - USES SAME CT DETECTION ===== */
 function getGroup(a){if(a>=90)return "EXCEEDING EXPECTATION";if(a>=58)return "MEETING EXPECTATION";if(a>=21)return "APPROACHING EXPECTATION";return "BELOW EXPECTATION";}
 function getPoints(g){return {"EE1":8,"EE2":7,"ME1":6,"ME2":5,"AE1":4,"AE2":3,"BE1":2,"BE2":1}[g]||1;}
 function showPointsFor(c){let v=settings.points||"789";if(v==="none")return false;if(v==="all")return true;return ["Grade 7","Grade 8","Grade 9"].includes(c);}
@@ -492,37 +355,22 @@ function getLearnerTermTotal(admNo,term,cls){let termExams=exams.filter(e=>e.ter
 function getReportPositions(admNo,term,cls,stream){let cl=learners.filter(l=>l.className===cls);let ct=cl.map(l=>({admNo:l.admNo,total:getLearnerTermTotal(l.admNo,term,cls)})).sort((a,b)=>b.total-a.total);let cp=ct.findIndex(x=>String(x.admNo)===String(admNo))+1;let sl=cl.filter(l=>(l.stream||"")===stream);let st=sl.map(l=>({admNo:l.admNo,total:getLearnerTermTotal(l.admNo,term,cls)})).sort((a,b)=>b.total-a.total);let sp=st.findIndex(x=>String(x.admNo)===String(admNo))+1;return {classPos:cp||0,classTotal:cl.length,streamPos:sp||0,streamTotal:sl.length};}
 function getLogoHtml(cls){let logo=settings.schoolLogo||localStorage.getItem("schoolLogo");if(logo)return '<img src="'+logo+'" class="'+cls+'">';return '<div class="'+cls.replace("Logo","LogoEmoji")+'">🏫</div>';}
 function getReportLogoHtml(){if(settings.showLogoReport==="no")return '<div class="rcLogoEmoji">🏫</div>';return getLogoHtml("rcLogo");}
-function fillReportSelects(){
-  let t=document.getElementById("repTerm"); if(t){t.innerHTML=""; terms.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;if(v===active.term)o.selected=true;t.appendChild(o);});}
-  let e=document.getElementById("repExam"); if(e){e.innerHTML=""; [...new Set(exams.map(x=>x.name))].forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;if(v===active.exam)o.selected=true;e.appendChild(o);});}
-  document.getElementById("repClass").value=myClassTeacherClass||""; document.getElementById("repStream").value=myClassTeacherStream||""; loadRepLearners();
-}
-function loadRepLearners(){
-  let cls=myClassTeacherClass||""; let s=document.getElementById("repLearner"); if(!s) return; s.innerHTML="";
-  learners.filter(l=>l.className===cls && (!myClassTeacherStream || (l.stream||"")===myClassTeacherStream)).forEach(l=>{let o=document.createElement("option");o.value=l.admNo;o.textContent=l.name+" ("+l.admNo+")";s.appendChild(o);});
-}
-function canSeeReportCard(term,cls,stream,exam){
-  if(!currentTeacher) return false;
-  if(String(myClassTeacherClass||"")!==String(cls||"")) return false;
-  // Stream: if release was for whole class (stream="") allow any stream, if release was for Blue allow only Blue
-  return (reportReleases||[]).some(r=>r.term===term && r.className===cls && r.exam===exam && (!r.stream || !stream || r.stream===stream || r.stream===""));
-}
+function fillReportSelects(){ let t=document.getElementById("repTerm"); if(t){t.innerHTML=""; terms.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;if(v===active.term)o.selected=true;t.appendChild(o);});} let e=document.getElementById("repExam"); if(e){e.innerHTML=""; [...new Set(exams.map(x=>x.name))].forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;if(v===active.exam)o.selected=true;e.appendChild(o);});} document.getElementById("repClass").value=myClassTeacherClass||""; document.getElementById("repStream").value=myClassTeacherStream||""; loadRepLearners(); }
+function loadRepLearners(){ let cls=myClassTeacherClass||""; let s=document.getElementById("repLearner"); if(!s) return; s.innerHTML=""; learners.filter(l=>l.className===cls && (!myClassTeacherStream || (l.stream||"")===myClassTeacherStream)).forEach(l=>{let o=document.createElement("option");o.value=l.admNo;o.textContent=l.name+" ("+l.admNo+")";s.appendChild(o);}); }
+function canSeeReportCard(term,cls,stream,exam){ if(!currentTeacher) return false; if(String(myClassTeacherClass||"")!==String(cls||"")) return false; return (reportReleases||[]).some(r=>r.term===term && r.className===cls && r.exam===exam && (!r.stream || !stream || r.stream===stream || r.stream==="")); }
 function checkReleaseGate(){
   if(!currentTeacher) return;
   let term=document.getElementById("repTerm").value; let exam=document.getElementById("repExam").value;
   let cls=myClassTeacherClass||""; let stream=myClassTeacherStream||"";
   document.getElementById("repClass").value=cls; document.getElementById("repStream").value=stream;
   let gate=document.getElementById("releaseGateArea"); let btns=document.getElementById("reportButtons"); let area=document.getElementById("reportArea");
-  if(!cls){ gate.innerHTML='<div class="lockBox"><h3>🔒 You Are Not Assigned As Class Teacher</h3><p>Ask Admin to set you as Class Teacher in AddTeacher. Only Class Teachers can see Report Cards.<br>Debug box above shows what Admin saved for you.</p></div>'; btns.style.display="none"; area.innerHTML=""; return; }
-  if(canSeeReportCard(term,cls,stream,exam)){
-    gate.innerHTML='<div class="unlockBox">✅ <b>RELEASED By Admin</b> — You are Class Teacher of <b>'+cls+' '+stream+'</b>. You can now view Report Cards for <b>'+term+' | '+exam+'</b>.</div>'; btns.style.display="block"; loadRepLearners();
-  } else {
-    gate.innerHTML='<div class="lockBox"><h3>🔒 Report Cards Not Released By Admin Yet</h3><p>Class: <b>'+cls+' '+stream+'</b> | Term: <b>'+term+'</b> | Exam: <b>'+exam+'</b><br>Admin has NOT clicked Release for this Term + Class + Stream + Exam.<br>Ask Admin: Admin → Tab 2 → Release To Class Teacher.</p></div>'; btns.style.display="none"; area.innerHTML="";
-  }
+  if(!cls){ gate.innerHTML='<div class="lockBox"><h3>🔒 You Are Not Assigned As Class Teacher</h3></div>'; btns.style.display="none"; area.innerHTML=""; return; }
+  if(canSeeReportCard(term,cls,stream,exam)){ gate.innerHTML='<div class="unlockBox">✅ <b>RELEASED By Admin</b> — '+cls+' '+stream+' | '+term+' | '+exam+'</div>'; btns.style.display="block"; loadRepLearners(); }
+  else { gate.innerHTML='<div class="lockBox"><h3>🔒 Report Cards Not Released By Admin Yet</h3><p>Class: <b>'+cls+' '+stream+'</b> | Term: <b>'+term+'</b> | Exam: <b>'+exam+'</b></p></div>'; btns.style.display="none"; area.innerHTML=""; }
 }
 function buildOneReport(admNo,term){
   let cls=myClassTeacherClass; let stream=myClassTeacherStream; let exam=document.getElementById("repExam").value;
-  if(!canSeeReportCard(term,cls,stream,exam)){ return '<div class="lockBox"><h3>🔒 Not Released By Admin</h3><p>Admin has not released '+cls+' '+stream+' / '+term+' / '+exam+' yet.</p></div>'; }
+  if(!canSeeReportCard(term,cls,stream,exam)){ return '<div class="lockBox"><h3>🔒 Not Released By Admin</h3></div>'; }
   let l=learners.find(x=>String(x.admNo)===String(admNo)); if(!l) return "";
   let termExams=exams.filter(e=>e.term===term).map(e=>e.name); if(!termExams.length)termExams=[active.exam];
   let subjects=subjectsForClass(cls); let totalSubjects=subjects.length; let totalForGroup=0,totalPoints=0,rowsHtml="";
@@ -532,16 +380,8 @@ function buildOneReport(admNo,term){
   let pos=getReportPositions(l.admNo,term,cls,l.stream||"");
   return '<div class="card reportPage"><div class="rcTop"><div>'+getReportLogoHtml()+'</div><div class="rcSchool"><h1>'+settings.schoolName+'</h1><p>'+(settings.address||"")+' | '+(settings.motto||"")+'</p></div>'+photo+'</div><div class="rcTitle">Report Card - '+term+'</div><table class="rcInfo"><tr><td><b>Name:</b> '+l.name+'</td><td><b>Adm No:</b> '+l.admNo+'</td></tr><tr><td><b>Class:</b> '+cls+' '+(l.stream||"")+'</td><td><b>Gender:</b> '+(l.gender||"-")+'</td></tr></table><table class="rcTable"><thead><tr><th>Subject</th>'+termExams.map(e=>"<th>"+e+"</th>").join("")+'<th>Grade</th><th>Teacher</th></tr></thead><tbody>'+rowsHtml+'</tbody></table><p><b>Subjects: '+totalSubjects+' &nbsp; Total: '+Math.round(totalForGroup)+' / '+(totalSubjects*100)+' &nbsp; Average: '+termAvg.toFixed(1)+'% &nbsp; Overall Grade: '+overallGrade+' &nbsp; Group: '+group+'</b> '+(showPointsFor(cls)?'<b>Total Points: '+totalPoints+'</b>':"")+'</p><p><b>Class Position: '+(settings.classRank!=="no"?pos.classPos+" / "+pos.classTotal:"-")+' &nbsp; | &nbsp; Stream Position: '+(settings.streamRank!=="no"?pos.streamPos+" / "+pos.streamTotal:"-")+'</b></p><p><b>Class Teacher Comment:</b> '+ct+'</p><p><b>Headteacher Comment:</b> '+ht+'</p><p style="border:1px solid #000;padding:8px;background:#f9f9f9;"><b>Closing Date: '+(settings.closingDate?formatDateNice(settings.closingDate):"-")+' &nbsp; | &nbsp; Next Term Opening Date: '+(settings.openingDate?formatDateNice(settings.openingDate):"-")+'</b></p><div class="sig"><div>Class Teacher: '+getClassTeacher(cls,stream)+'</div><div>Headteacher: '+(settings.headTeacher||"")+'</div><div>Parent Signature</div></div></div>';
 }
-function renderOneReport(){
-  let term=document.getElementById("repTerm").value, adm=document.getElementById("repLearner").value, exam=document.getElementById("repExam").value;
-  if(!canSeeReportCard(term,myClassTeacherClass,myClassTeacherStream,exam)){ checkReleaseGate(); return; }
-  document.getElementById("reportArea").innerHTML=buildOneReport(adm,term);
-}
-function renderAllReports(){
-  let term=document.getElementById("repTerm").value, exam=document.getElementById("repExam").value;
-  if(!canSeeReportCard(term,myClassTeacherClass,myClassTeacherStream,exam)){ checkReleaseGate(); return; }
-  document.getElementById("reportArea").innerHTML=learners.filter(l=>l.className===myClassTeacherClass && (!myClassTeacherStream || (l.stream||"")===myClassTeacherStream)).map(l=>buildOneReport(l.admNo,term)).join("");
-}
+function renderOneReport(){ let term=document.getElementById("repTerm").value, adm=document.getElementById("repLearner").value, exam=document.getElementById("repExam").value; if(!canSeeReportCard(term,myClassTeacherClass,myClassTeacherStream,exam)){ checkReleaseGate(); return; } document.getElementById("reportArea").innerHTML=buildOneReport(adm,term); }
+function renderAllReports(){ let term=document.getElementById("repTerm").value, exam=document.getElementById("repExam").value; if(!canSeeReportCard(term,myClassTeacherClass,myClassTeacherStream,exam)){ checkReleaseGate(); return; } document.getElementById("reportArea").innerHTML=learners.filter(l=>l.className===myClassTeacherClass && (!myClassTeacherStream || (l.stream||"")===myClassTeacherStream)).map(l=>buildOneReport(l.admNo,term)).join(""); }
 window.onload=async function(){await loadAll();if(localStorage.getItem("loggedIn")==="teacher"){openApp(null);}};
 </script>
 </body>
