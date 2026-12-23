@@ -28,7 +28,6 @@
 .info h2{color:#1a5276;margin-top:0}
 .info img{width:100%;border-radius:10px;max-height:300px;object-fit:cover}
 .footer{background:#222;color:#fff;text-align:center;padding:16px;font-size:13px}
-/* SLIDESHOW DOTS */
 .dots{display:flex;gap:8px;margin:10px 0 0}
 .dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}
 .dot.active{background:#e67e22;width:22px;border-radius:10px}
@@ -44,6 +43,8 @@
 .menu a{display:block;padding:14px 16px;color:#1a5276;font-weight:bold;font-size:14px;border-bottom:1px solid #eee;text-decoration:none}
 .menu a:hover{background:#eaf2f8}
 .menu a:last-child{border-bottom:none;color:#c0392b}
+.pathCard{text-align:left;padding:14px !important}
+.pathCard p{margin:8px 12px !important}
 </style>
 </head>
 <body>
@@ -75,7 +76,28 @@
 <div class="card"><img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=600"><h3>📚 Quality Learning</h3><p>CBC, Competent Teachers, Clean Classes, Good Results</p></div>
 <div class="card"><img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?w=600"><h3>⚽ Sports & Talent</h3><p>Football, Music, Drama, Art & Clubs Every Week</p></div>
 </div>
-<div class="info"><h2>👋 Welcome to Konjra</h2><img src="Images/school-gate.jpg"><p style="margin-top:12px">Konjra Comprehensive School is a warm, child-friendly school in Ugunja. We nurture every child academically, spiritually and in talent. Parents can follow their child's progress online — marks, report cards, assignments — anytime, anywhere.</p><p><b>School Motto:</b> Excellence Through Discipline & Hard Work</p><p><b>Address:</b> P.O. Box 195 - 40606, Ugunja</p></div>
+<div class="info"><h2> Welcome to Konjra</h2><img src="Images/school-gate.jpg"><p style="margin-top:12px">Konjra Comprehensive School is a warm, child-friendly school in Ugunja. We nurture every child academically, spiritually and in talent. Parents can follow their child's progress online — marks, report cards, assignments — anytime, anywhere.</p><p><b>School Motto:</b> Excellence Through Discipline & Hard Work</p><p><b>Address:</b> P.O. Box 195 - 40606, Ugunja</p></div>
+<div class="info"><h2>🎓 Senior School Pathways & Subject Combinations</h2>
+<p style="font-size:13px;color:#666">In Grade 10, learners choose 1 Pathway + 4 Subjects. Core subjects are compulsory for all.</p>
+<p><b>Core (All Learners):</b> English, Kiswahili / KSL, Mathematics, Physical Education, Community Service Learning</p>
+<div class="grid">
+<div class="card pathCard"><h3>🔬 STEM Pathway</h3>
+<p><b>1. Pure Sciences:</b><br>Biology, Chemistry, Physics + Mathematics (Advanced)</p>
+<p><b>2. Applied Sciences:</b><br>Computer Studies, Agriculture, Home Science / Health Education</p>
+<p><b>3. Technical Studies:</b><br>Building & Construction, Electrical Technology, Metal Work, Wood Work, Aviation, Marine</p>
+<p><b>Best for:</b> Doctor, Engineer, Pilot, ICT, Scientist</p></div>
+<div class="card pathCard"><h3>📚 Social Sciences Pathway</h3>
+<p><b>1. Languages & Literature:</b><br>English Literature, Kiswahili Literature, French, German, Arabic, Indigenous Language, Sign Language</p>
+<p><b>2. Humanities:</b><br>History, Geography, CRE / IRE / HRE, Social Studies</p>
+<p><b>3. Business Studies:</b><br>Business Studies, Accounting, Economics</p>
+<p><b>Best for:</b> Lawyer, Teacher, Journalist, Business, Accountant</p></div>
+<div class="card pathCard"><h3>🎨 Arts & Sports Science Pathway</h3>
+<p><b>1. Arts:</b><br>Music, Fine Art, Theatre & Film, Dance</p>
+<p><b>2. Sports Science:</b><br>Physical Education (Advanced), Sports Science, Recreation & Leisure</p>
+<p><b>Best for:</b> Musician, Artist, Footballer, Actor, Coach</p></div>
+</div>
+<p style="font-size:12px"><b>How to choose:</b> Learner picks 1 Pathway → Picks 4 subjects in that Pathway → Total 7 subjects + Core = 9 subjects.</p>
+</div>
 <div style="text-align:center;margin:20px 0"><a class="btn" href="login.html">🔐 CLICK HERE TO LOGIN →</a></div>
 </div>
 <div class="footer">© 2027 Konjra School • All Rights Reserved</div>
@@ -98,7 +120,6 @@ document.addEventListener("click",function(e){
     m.classList.remove("show"); b.classList.remove("open");
   }
 });
-// ===== HERO SLIDESHOW - AUTO EVERY 4 SECONDS =====
 let heroImages=[
   'Images/school-gate.jpg',
   'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1200',
