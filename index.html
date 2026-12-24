@@ -4,142 +4,250 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Konjra Comprehensive School - Home</title>
-<meta name="description" content="Konjra Primary & Junior School, Ugunja - Official school website. Login for Admin, Teacher and Parent to check exams, results, admission.">
+<meta name="description" content="Nyasanda Primary & Junior School, Ugunja - Excellence, Discipline & Faith.">
 <style>
-*{box-sizing:border-box}body{font-family:Arial;margin:0;background:#f4f6f8;color:#333}
-.sticky-header{position:sticky;top:0;z-index:1000;background:#1a5276;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.sticky-header .logo{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:16px;line-height:1.2}
-.sticky-header .logo span{font-size:22px}
-.sticky-header .logo small{display:block;font-size:11px;font-weight:normal;opacity:.85}
-.top{background:#e67e22;color:#fff;padding:7px;text-align:center;font-size:12px;font-weight:bold}
-.hero{height:380px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;color:#fff;padding:20px;background:url('Images/school-gate.jpg') center/cover;position:relative;transition:background-image 1s ease-in-out}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75),rgba(0,0,0,.05))}
-.hero>*{position:relative;z-index:1}
-.hero h1{font-size:32px;margin:0;line-height:1.2;text-shadow:0 2px 6px #000}
-.hero p{font-size:16px;margin:8px 0}
-.btn{display:inline-block;background:#e67e22;color:#fff;padding:14px 28px;border-radius:30px;text-decoration:none;font-weight:bold;font-size:16px;margin:8px}
-.btn2{background:#fff;color:#1a5276}
-.wrap{max-width:1000px;margin:auto;padding:16px}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:18px 0}
-.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.08);text-align:center;padding-bottom:14px}
-.card img{width:100%;height:150px;object-fit:cover}
-.card h3{margin:10px 0 4px}.card p{margin:0 12px;font-size:13px;color:#666}
-.info{background:#fff;border-radius:12px;padding:20px;margin:14px 0}
-.info h2{color:#1a5276;margin-top:0}
-.info img{width:100%;border-radius:10px;max-height:300px;object-fit:cover}
-.footer{background:#222;color:#fff;text-align:center;padding:16px;font-size:13px}
-.dots{display:flex;gap:8px;margin:10px 0 0}
-.dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.5);cursor:pointer}
-.dot.active{background:#e67e22;width:22px;border-radius:10px}
-@media(max-width:700px){.grid{grid-template-columns:1fr}.hero h1{font-size:24px}.hero{height:320px}.sticky-header .logo{font-size:13px}}
-.ham{width:44px;height:44px;border:none;background:rgba(255,255,255,.15);border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
-.ham span{display:block;width:22px;height:3px;background:#fff;border-radius:3px;transition:.3s}
+*{box-sizing:border-box}
+:root{--navy:#0A2540;--navy2:#071A2E;--gold:#D9A800;--gold2:#FFCC00;--grey:#F4F6F8;--text:#5A6B7C}
+body{font-family:Arial;margin:0;background:#fff;color:#1A2B3C}
+a{text-decoration:none}
+/* TOP BAR */
+.sticky-header{position:sticky;top:0;z-index:1000;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;box-shadow:0 2px 12px rgba(10,37,64,.12)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;color:var(--navy);font-size:14px;line-height:1.2}
+.logo span{font-size:24px}
+.logo small{display:block;font-size:11px;font-weight:normal;color:var(--text)}
+.right{display:flex;align-items:center;gap:12px}
+.signin{background:none;border:0;cursor:pointer;font-family:Arial;color:var(--navy);font-weight:900;font-size:13px;letter-spacing:1px;padding:0}
+.signin:after{content:"";display:block;height:3px;background:var(--gold);margin-top:4px}
+.ham{width:44px;height:44px;border:none;background:var(--grey);border-radius:10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.ham span{display:block;width:22px;height:3px;background:var(--navy);border-radius:3px;transition:.3s}
 .ham.open span:nth-child(1){transform:translateY(8px) rotate(45deg)}
 .ham.open span:nth-child(2){opacity:0}
 .ham.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
-.menu{display:none;position:fixed;top:66px;right:12px;width:240px;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden;z-index:2000}
+.menu{display:none;position:fixed;top:66px;right:12px;width:260px;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden;z-index:2000}
 .menu.show{display:block}
-.menuHead{padding:12px 16px;background:#1a5276;color:#fff;font-weight:700;font-size:13px}
-.menu a{display:block;padding:14px 16px;color:#1a5276;font-weight:bold;font-size:14px;border-bottom:1px solid #eee;text-decoration:none}
-.menu a:hover{background:#eaf2f8}
-.menu a:last-child{border-bottom:none;color:#c0392b}
-.pathCard{text-align:left;padding:14px !important}
-.pathCard p{margin:8px 12px !important}
+.menuHead{padding:12px 16px;background:var(--navy);color:#fff;font-weight:700;font-size:13px}
+.menu a{display:block;padding:14px 16px;color:var(--navy);font-weight:bold;font-size:14px;border-bottom:1px solid #eee}
+.menu a:hover{background:cyan}
+.menu a:last-child{color:#c0392b;border:0}
+.top{background:var(--navy);color:#fff;padding:8px;text-align:center;font-size:12px;font-weight:bold}
+.top b{color:var(--gold2)}
+/* HERO - CLEAN SLIDER */
+.hero{height:360px;position:relative;background:url('Images/school-gate.jpg') center/cover;transition:background-image 1s}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(7,26,46,.25),transparent 50%)}
+.hero-badge{position:absolute;left:14px;bottom:38px;z-index:2;background:rgba(10,37,64,.85);color:#fff;padding:8px 14px;border-radius:20px;font-size:12px;font-weight:bold;border-left:4px solid var(--gold)}
+.dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:2}
+.dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.7);cursor:pointer}
+.dot.active{background:var(--gold);width:24px;border-radius:10px}
+.btn{display:inline-block;background:var(--gold);color:#000;padding:13px 24px;border-radius:30px;font-weight:900;margin:6px;font-size:14px;border:0;cursor:pointer;font-family:Arial}
+.btn2{background:var(--navy);color:#fff}
+/* SECTIONS */
+.wrap{max-width:1000px;margin:auto;padding:16px}
+.label{color:var(--gold);font-weight:900;letter-spacing:3px;font-size:12px;text-transform:uppercase}
+.line{width:55px;height:3px;background:var(--gold);margin:10px 0 14px}
+.section{padding:28px 16px;max-width:1000px;margin:auto}
+.section h2{font-size:29px;line-height:1.3;color:var(--navy);margin:0}
+.section p{line-height:1.8;color:var(--text);font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:18px 0}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(10,37,64,.09);text-align:center;padding-bottom:14px}
+.card img{width:100%;height:150px;object-fit:cover}
+.card h3{margin:10px 0 4px;color:var(--navy)}
+.card p{margin:0 12px;font-size:13px;color:var(--text);line-height:1.6}
+.info{background:var(--grey);border-radius:16px;padding:20px;margin:14px 0}
+.info h2{color:var(--navy);margin-top:0;font-size:24px}
+.info img{width:100%;border-radius:12px;max-height:300px;object-fit:cover}
+.pathCard{text-align:left;padding:14px}
+.pathCard h3{color:var(--navy);border-bottom:3px solid var(--gold);padding-bottom:6px}
+.pathCard p{margin:10px 0;font-size:13px}
+/* MISSION VISION MOTTO */
+.mvm{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:18px 0}
+.mvm-card{background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(10,37,64,.09);padding:20px;text-align:center;border-top:5px solid var(--gold)}
+.mvm-card:nth-child(2){border-top-color:var(--navy)}
+.mvm-card span{font-size:32px}
+.mvm-card h3{color:var(--navy);margin:8px 0}
+.mvm-card p{font-size:14px;line-height:1.7;margin:0}
+/* PRINCIPAL */
+.principal{display:flex;gap:16px;background:var(--grey);border-radius:18px;padding:18px;align-items:flex-start}
+.principal img{width:110px;height:130px;object-fit:cover;border-radius:14px;border:3px solid var(--gold)}
+.principal b{color:var(--navy);font-size:18px}
+/* QUOTE */
+.quote-card{background:var(--navy);color:#fff;border-radius:18px;padding:22px}
+.quote-card p{color:#fff;font-size:17px;line-height:1.7;font-style:italic}
+.quote-card small{color:var(--gold2);font-weight:bold}
+/* VALUES */
+.values-bg{background:var(--navy);padding:34px 16px 42px;color:#fff}
+.values-wrap{max-width:1000px;margin:auto}
+.values-bg h2{color:#fff;font-size:32px;margin:0}
+.values-bg .sub{color:#CBD5E1;line-height:1.7;font-size:15px;max-width:620px}
+.timeline{position:relative;margin-top:28px;padding-left:74px}
+.timeline:before{content:"";position:absolute;left:32px;top:10px;bottom:10px;width:2px;background:var(--gold);opacity:.65}
+.v-item{position:relative;margin-bottom:18px}
+.v-num{position:absolute;left:-74px;top:12px;width:62px;height:62px;border-radius:50%;background:var(--navy);border:3px solid var(--gold2);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;box-shadow:0 0 0 6px var(--navy),0 0 0 8px rgba(217,168,0,.25)}
+.v-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:18px}
+.v-card b{letter-spacing:1px;font-size:16px}
+.v-card p{color:#DCE6F0;line-height:1.6;font-size:14px;margin:8px 0 0}
+.v-icon{display:inline-block;background:rgba(217,168,0,.18);color:var(--gold2);padding:8px 10px;border-radius:10px;margin-right:8px}
+/* DOWNLOADS */
+.down{background:#fff;border-radius:14px;box-shadow:0 4px 16px rgba(10,37,64,.08);padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.down b{color:var(--navy)} .down small{color:var(--text);display:block;margin-top:4px}
+.down a{background:var(--navy);color:#fff;padding:9px 15px;border-radius:20px;font-size:13px;font-weight:bold}
+/* SIGN IN MODAL */
+.modal{display:none;position:fixed;inset:0;background:rgba(7,26,46,.75);z-index:3000;align-items:center;justify-content:center;padding:16px}
+.modal-box{background:#fff;width:100%;max-width:400px;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal-head{background:var(--navy);color:#fff;padding:18px;text-align:center}
+.modal-head small{color:var(--gold2)}
+.modal-body{padding:16px}
+.portal{display:flex;gap:12px;background:var(--grey);border-radius:14px;padding:16px;margin-bottom:12px}
+.portal.exams{border-left:5px solid var(--gold)}
+.portal.lib{border-left:5px solid var(--navy)}
+.portal b{color:var(--navy);font-size:16px}
+.portal small{color:var(--text);font-size:13px;line-height:1.5}
+.portal span.arrow{margin-left:auto;color:var(--gold);font-size:22px}
+.closeBtn{width:100%;padding:12px;border:0;background:#c0392b;border-radius:20px;font-weight:bold;cursor:pointer;font-family:Arial}
+.footer{background:var(--navy2);color:#fff;text-align:center;padding:22px 14px;font-size:13px;line-height:1.7}
+.footer b{color:var(--gold2)}
+#topBtn{position:fixed;right:14px;bottom:14px;background:var(--navy);color:#fff;border:0;padding:13px 15px;border-radius:10px;font-size:18px;display:none;z-index:99;cursor:pointer}
+@media(max-width:700px){.grid,.mvm{grid-template-columns:1fr}.hero{height:280px}.logo{font-size:12px}.signin{font-size:12px}.principal{flex-direction:column}.principal img{width:100%;height:220px}}
 </style>
 </head>
 <body>
 
 <header class="sticky-header">
-  <div class="logo"><span>🏫</span><div>KONJRA COMPREHENSIVE SCHOOL<small> P.O. Box 195 - 40606</small></div></div>
-  <button class="ham" id="hamBtn" onclick="toggleMenu()"><span></span><span></span><span></span></button>
+  <div class="logo"><span>🏫</span><div>KONJRA COMPREHENSIVE SCHOOL<small>P.O. Box 195 - 40606, Ugunja</small></div></div>
+  <div class="right">
+    <button class="signin" onclick="openSignin()">SIGN IN ▾</button>
+    <button class="ham" id="hamBtn" onclick="toggleMenu()"><span></span><span></span><span></span></button></div>
 </header>
 
 <div class="menu" id="menu">
   <div class="menuHead">Menu</div>
-  <a href="login.html">🔐 Assessment</a>
-  <a href="loginLibrary.html">📚 Library</a>
-  <a href="index.html" onclick="doLogout()">🚪 Log Out</a>
+  <a href="index.html">Home</a>
+  <a href="about.html">About Us</a>
+  <a href="PrincipalMessage.html">Principal's Message</a>
+  <a href="Quotes.html">Inspirational Quotes</a>
+  <a href="#" onclick="openSignin();return false;">🔐 Sign In</a>
+  <a href="term-dates.html">Term Dates</a>
+  <a href="blog.html">Blog</a>
+  <a href="#downloads">Downloads</a>
+  <a href="index.html" onclick="doLogout()">Log Out</a>
 </div>
 
-<div class="top">Konjra, Ugunja | Excellence, Discipline & Faith</div>
+<div class="top">Konjra School, Ugunja-Subcounty | <b>Excellence, Discipline & Faith</b></div>
+
 <div class="hero" id="hero">
-<h1>KONJRA COMPREHENSIVE SCHOOL</h1>
-<p>Excellence, Discipline & Faith — Learning for a Brighter Future</p>
-<div><a class="btn" href="login.html">🔐Assessment Portal →</a>
-   <a class="btn btn2" href="loginLibrary.html">📝Library Portal</a></div>
-<p style="font-size:13px">Admin • Teacher • Parent — Click Login, then choose who you are</p>
-<div class="dots" id="dots"></div>
+  <div class="hero-badge">KONJRA • UGUNJA • PP1 - GRADE 9</div>
+  <div class="dots" id="dots"></div>
 </div>
+
+<div class="section">
+<div class="label">About Konjra Comprehensive School</div><div class="line"></div>
+<h2>A heritage of excellence, discipline, and purposeful leadership.</h2>
+<p>Konjra Comprehensive School is a warm, child-friendly school in Ugunja. We nurture every child academically, spiritually and in talent. Parents can follow their child's progress online — marks, report cards, assignments — anytime, anywhere.</p>
+</div>
+
+<div class="section" style="padding-top:0">
+<div class="label">Who We Are</div><div class="line"></div>
+<h2>Mission, Vision & Motto</h2>
+<div class="mvm">
+<div class="mvm-card"><span></span><h3>VISION</h3><p>To be a centre of excellence that raises disciplined, confident and God-fearing learners ready to lead and serve.</p></div>
+<div class="mvm-card"><span></span><h3>MISSION</h3><p>To provide quality CBC education, strong values and talent development in a safe, caring and child-friendly environment.</p></div>
+<div class="mvm-card"><span></span><h3>MOTTO</h3><p><b style="color:var(--navy);font-size:16px">Excellence Through<br>Discipline & Hard Work</b><br><br>Excellence, Discipline & Faith</p></div>
+</div>
+<img src="Images/school-gate.jpg" style="width:100%;border-radius:14px;max-height:300px;object-fit:cover">
+</div>
+
 <div class="wrap">
 <div class="grid">
 <div class="card"><img src="Images/school-gate.jpg"><h3>🏫 Our School</h3><p>Konjra Comprehensive School, Ugunja — A safe, caring learning home</p></div>
 <div class="card"><img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?w=600"><h3>📚 Quality Learning</h3><p>CBC, Competent Teachers, Clean Classes, Good Results</p></div>
-<div class="card"><img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?w=600"><h3>⚽ Sports & Talent</h3><p>Football, Music, Drama, Art & Clubs Every Week</p></div>
+<div class="card"><img src="Images/hero.jpg"><h3>⚽ Sports & Talent</h3><p>Football, Music, Drama, Art & Clubs Every Week</p></div>
 </div>
-<div class="info"><h2> Welcome to Konjra</h2><img src="Images/school-gate.jpg"><p style="margin-top:12px">Konjra Comprehensive School is a warm, child-friendly school in Ugunja. We nurture every child academically, spiritually and in talent. Parents can follow their child's progress online — marks, report cards, assignments — anytime, anywhere.</p><p><b>School Motto:</b> Excellence Through Discipline & Hard Work</p><p><b>Address:</b> P.O. Box 195 - 40606, Ugunja</p></div>
+</div>
+
+<div class="section" style="padding-top:0">
+<div class="label">Principals' Desk</div><div class="line"></div>
+<h2>Principal's Message</h2>
+<div class="principal">
+<img src="Images/principal.jpg" onerror="this.src='https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400'">
+<div><b>Welcome to Konjra</b><p style="margin:8px 0">At Konjra, every child matters. We believe discipline + love + hard work = success. We work hand-in-hand with parents to build not just good marks, but good character...</p><a href="PrincipalMessage.html" style="color:var(--navy);font-weight:900">Read Full Message →</a><br><small style="color:var(--text)"><b>Principal</b><br>Konjra Comprehensive School</small></div>
+</div>
+</div>
+
+<div class="values-bg"><div class="values-wrap">
+<div class="label" style="color:var(--gold2)">Values & Character</div><div class="line"></div>
+<h2>Our Core Values</h2>
+<p class="sub">The Konjra experience is shaped by values that guide learning, leadership, discipline, and service in everyday school life.</p>
+<div class="timeline">
+<div class="v-item"><div class="v-num">01</div><div class="v-card"><b>EXCELLENCE</b><p><span class="v-icon">🏆</span>We pursue the highest standards in academics, conduct, and personal growth.</p></div></div>
+<div class="v-item"><div class="v-num">02</div><div class="v-card"><b>INTEGRITY</b><p><span class="v-icon">🛡️</span>Truthfulness, accountability, and honour remain central to school life.</p></div></div>
+<div class="v-item"><div class="v-num">03</div><div class="v-card"><b>DISCIPLINE</b><p><span class="v-icon">✅</span>Self-discipline helps learners stay focused, respectful, and prepared for leadership.</p></div></div>
+<div class="v-item"><div class="v-num">04</div><div class="v-card"><b>LEADERSHIP</b><p><span class="v-icon">🎯</span>Learners are encouraged to lead with courage, maturity, and service-minded purpose.</p></div></div>
+<div class="v-item"><div class="v-num">05</div><div class="v-card"><b>SERVICE</b><p><span class="v-icon">🤝</span>We grow through meaningful contribution to the school, community, and wider society.</p></div></div>
+<div class="v-item"><div class="v-num">06</div><div class="v-card"><b>COMMUNITY</b><p><span class="v-icon">👥</span>Belonging and shared responsibility strengthen the Nyasanda spirit.</p></div></div>
+</div>
+</div></div>
+
+<div class="wrap">
 <div class="info"><h2>🎓 Senior School Pathways & Subject Combinations</h2>
 <p style="font-size:13px;color:#666">In Grade 10, learners choose 1 Pathway + 4 Subjects. Core subjects are compulsory for all.</p>
 <p><b>Core (All Learners):</b> English, Kiswahili / KSL, Mathematics, Physical Education, Community Service Learning</p>
 <div class="grid">
-<div class="card pathCard"><h3>🔬 STEM Pathway</h3>
-<p><b>1. Pure Sciences:</b><br>Biology, Chemistry, Physics + Mathematics (Advanced)</p>
-<p><b>2. Applied Sciences:</b><br>Computer Studies, Agriculture, Home Science / Health Education</p>
-<p><b>3. Technical Studies:</b><br>Building & Construction, Electrical Technology, Metal Work, Wood Work, Aviation, Marine</p>
-<p><b>Best for:</b> Doctor, Engineer, Pilot, ICT, Scientist</p></div>
-<div class="card pathCard"><h3>📚 Social Sciences Pathway</h3>
-<p><b>1. Languages & Literature:</b><br>English Literature, Kiswahili Literature, French, German, Arabic, Indigenous Language, Sign Language</p>
-<p><b>2. Humanities:</b><br>History, Geography, CRE / IRE / HRE, Social Studies</p>
-<p><b>3. Business Studies:</b><br>Business Studies, Accounting, Economics</p>
-<p><b>Best for:</b> Lawyer, Teacher, Journalist, Business, Accountant</p></div>
-<div class="card pathCard"><h3>🎨 Arts & Sports Science Pathway</h3>
-<p><b>1. Arts:</b><br>Music, Fine Art, Theatre & Film, Dance</p>
-<p><b>2. Sports Science:</b><br>Physical Education (Advanced), Sports Science, Recreation & Leisure</p>
-<p><b>Best for:</b> Musician, Artist, Footballer, Actor, Coach</p></div>
+<div class="card pathCard"><h3>🔬 STEM Pathway</h3><p><b>1. Pure Sciences:</b><br>Biology, Chemistry, Physics + Mathematics (Advanced)</p><p><b>2. Applied Sciences:</b><br>Computer Studies, Agriculture, Home Science / Health Education</p><p><b>3. Technical Studies:</b><br>Building & Construction, Electrical Technology, Metal Work, Wood Work, Aviation, Marine</p><p><b>Best for:</b> Doctor, Engineer, Pilot, ICT, Scientist</p></div>
+<div class="card pathCard"><h3>📚 Social Sciences Pathway</h3><p><b>1. Languages & Literature:</b><br>English Literature, Kiswahili Literature, French, German, Arabic, Indigenous Language, Sign Language</p><p><b>2. Humanities:</b><br>History, Geography, CRE / IRE / HRE, Social Studies</p><p><b>3. Business Studies:</b><br>Business Studies, Accounting, Economics</p><p><b>Best for:</b> Lawyer, Teacher, Journalist, Business, Accountant</p></div>
+<div class="card pathCard"><h3>🎨 Arts & Sports Science Pathway</h3><p><b>1. Arts:</b><br>Music, Fine Art, Theatre & Film, Dance</p><p><b>2. Sports Science:</b><br>Physical Education (Advanced), Sports Science, Recreation & Leisure</p><p><b>Best for:</b> Musician, Artist, Footballer, Actor, Coach</p></div>
 </div>
-<p style="font-size:12px"><b>How to choose:</b> Learner picks 1 Pathway → Picks 4 subjects in that Pathway → Total 7 subjects + Core = 9 subjects.</p>
+<p style="font-size:12px"><b>How to choose:</b> Learner picks 1 Pathway → Picks 3 subjects in that Pathway → Total 7 subjects.</p>
 </div>
-<div style="text-align:center;margin:20px 0"><a class="btn" href="login.html">🔐 CLICK HERE TO LOGIN →</a></div>
 </div>
-<div class="footer">© 2027 Konjra School • All Rights Reserved</div>
+
+<div class="section" style="padding-top:0">
+<div class="label">Inspiration</div><div class="line"></div>
+<h2>Words That Inspire Us</h2>
+<div class="quote-card">
+<p>“Teachers carry hopes of parents and the dreams of children who have not yet learned to dream aloud.”</p>
+<small> Dr. Jamleck Muturi, EBS</small><br>
+<small>Chairman, Teachers Service Commission</small><br><br>
+<a class="btn" href="quotes.html">View All Quotes →</a>
+</div>
+</div>
+
+<div class="section" id="downloads" style="padding-top:0">
+<div class="label">Resources</div><div class="line"></div>
+<h2>Downloads</h2><p>Get Konjra forms without coming to school.</p>
+<div class="down"><div><b>Admission</b><small>PP1 - Grade 9</small></div><a href="#">On Going</a></div>
+<div class="down"><div><b>Announcements</b><small>Announcement</small></div><a href="#">View</a></div>
+<div class="down"><div><b>Term Dates</b><small>Opening & Closing Dates</small></div><a href="term-dates.html">View</a></div>
+<div class="down"><div><b>Schemes of Work</b><small>Choose Subject</small></div><a href="#">Download</a></div>
+<div style="text-align:center;margin:18px 0"><button class="btn btn2" onclick="openSignin()">🔐 Sign In</button></div>
+</div>
+
+<div class="footer">© 2027 <b>Konjra Comprehensive School</b> • Ugunja<br>P.O. Box 195 - 40606, Ugunja<br>Powered by Britishwear Solutions 0707058551</div>
+<button id="topBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">^</button>
+
+<!-- SIGN IN POPUP - 2 ACCOUNTS -->
+<div id="signinModal" class="modal" onclick="if(event.target==this) closeSignin()">
+<div class="modal-box">
+<div class="modal-head"><b style="font-size:18px">Welcome Back</b><br><small>Choose where you want to sign in</small></div>
+<div class="modal-body">
+<a class="portal exams" href="login.html"><span style="font-size:28px">📝</span><span><b>Assessment Portal</b><br><small>Marks • Assignments• Report Cards<br>For Admin, Teacher & Parent</small></span><span class="arrow">›</span></a>
+<a class="portal lib" href="loginLibrary.html"><span style="font-size:28px">📚</span><span><b>E-Library Portal</b><br><small>E-Books • Reading • <br>For Learner, Teacher & Parent</small></span><span class="arrow">›</span></a>
+<p style="text-align:center;font-size:13px;color:#888;margin:8px 0">Don't have an account? Ask Admin<br>for your login.</p>
+<button class="closeBtn" onclick="closeSignin()">Close ✕</button>
+</div>
+</div>
+</div>
+
 <script>
-function toggleMenu(){
-  document.getElementById("menu").classList.toggle("show");
-  document.getElementById("hamBtn").classList.toggle("open");
-}
-function doLogout(){
-  localStorage.removeItem("loggedIn");
-  localStorage.removeItem("loggedInTeacher");
-  localStorage.removeItem("loggedInTeacherUser");
-  localStorage.removeItem("loggedInAt");
-  location.href="index.html";
-}
-document.addEventListener("click",function(e){
-  let m=document.getElementById("menu");
-  let b=document.getElementById("hamBtn");
-  if(!m.contains(e.target) && !b.contains(e.target)){
-    m.classList.remove("show"); b.classList.remove("open");
-  }
-});
-let heroImages=[
-  'Images/school-gate.jpg',
-  'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1200',
-  'https://images.unsplash.com/photo-1577896851231-70ef18881754?w=1200',
-  'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200'
-];
-let heroIndex=0;
-let heroEl=document.getElementById("hero");
-let dotsEl=document.getElementById("dots");
-heroImages.forEach((_,i)=>{
-  let d=document.createElement("span");
-  d.className="dot"+(i===0?" active":"");
-  d.onclick=()=>{heroIndex=i;showHero();};
-  dotsEl.appendChild(d);
-});
-function showHero(){
-  heroEl.style.backgroundImage="url('"+heroImages[heroIndex]+"')";
-  document.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("active",i===heroIndex));
-}
-setInterval(()=>{heroIndex=(heroIndex+1)%heroImages.length;showHero();},4000);
+function toggleMenu(){document.getElementById("menu").classList.toggle("show");document.getElementById("hamBtn").classList.toggle("open")}
+function doLogout(){localStorage.removeItem("loggedIn");localStorage.removeItem("loggedInTeacher");localStorage.removeItem("loggedInTeacherUser");localStorage.removeItem("loggedInAt");location.href="index.html"}
+function openSignin(){document.getElementById('signinModal').style.display='flex';document.getElementById('menu').classList.remove('show');document.getElementById('hamBtn').classList.remove('open')}
+function closeSignin(){document.getElementById('signinModal').style.display='none'}
+document.addEventListener("click",function(e){let m=document.getElementById("menu");let b=document.getElementById("hamBtn");if(!m.contains(e.target)&&!b.contains(e.target)){m.classList.remove("show");b.classList.remove("open")}});
+let heroImages=['Images/school-gate.jpg','https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1200','https://images.unsplash.com/photo-1577896851231-70ef18881754?w=1200','https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=1200'];
+let heroIndex=0,heroEl=document.getElementById("hero"),dotsEl=document.getElementById("dots");
+heroImages.forEach((_,i)=>{let d=document.createElement("span");d.className="dot"+(i===0?" active":"");d.onclick=()=>{heroIndex=i;showHero()};dotsEl.appendChild(d)});
+function showHero(){heroEl.style.backgroundImage="url('"+heroImages[heroIndex]+"')";document.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("active",i===heroIndex))}
+setInterval(()=>{heroIndex=(heroIndex+1)%heroImages.length;showHero()},4000);
+window.onscroll=()=>{document.getElementById('topBtn').style.display=window.scrollY>400?'block':'none'};
 </script>
 </body>
 </html>
