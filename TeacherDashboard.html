@@ -22,40 +22,41 @@ const db = firebase.firestore();
 <style>
 *{box-sizing:border-box}
 body{font-family:'Segoe UI',Arial,sans-serif;
-padding:0;margin:0;background:linear-gradient(135deg,#eaf2f8 0%,#f2f2f2 100%);min-height:100vh}
-.topHeader{background:linear-gradient(135deg,#1a5276,#2a5d8a 60%,#3498db);color:#fff;padding:18px 20px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.2);position:sticky;top:0;z-index:10}
+padding:0;margin:0;background:linear-gradient(135deg,#EEF3F8 0%,#F4F6F8 100%);min-height:100vh;color:#0A2540}
+.topHeader{background:linear-gradient(135deg,#071A2E,#0A2540 60%,#12365E);color:#fff;padding:18px 20px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.25);position:sticky;top:0;z-index:10;border-bottom:4px solid #D9A800}
 .topHeader h1{margin:0;font-size:22px}
-.topHeader p{margin:4px 0 0;font-size:13px;opacity:.9}
+.topHeader p{margin:4px 0 0;font-size:13px;color:#FFCC00;font-weight:bold}
 .wrap{max-width:1100px;margin:auto;padding:14px}
-input,select,textarea{padding:10px;margin:3px;border:1px solid #d0d7de;border-radius:8px;font-size:14px;background:#fff;outline:none}
-label{font-size:13px;font-weight:700;color:#1a5276}
-button{padding:10px 16px;margin:3px;cursor:pointer;background:#2a5d8a;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600}
-button.green{background:linear-gradient(135deg,#27ae60,#2ecc71)}
+input,select,textarea{padding:10px;margin:3px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{outline:2px solid #D9A800;border-color:#0A2540}
+label{font-size:13px;font-weight:700;color:#0A2540}
+button{padding:10px 16px;margin:3px;cursor:pointer;background:#0A2540;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:600}
+button.green{background:linear-gradient(135deg,#D9A800,#FFCC00);color:#071A2E}
 button.red{background:linear-gradient(135deg,#c0392b,#e74c3c)}
 button.orange{background:linear-gradient(135deg,#e67e22,#f39c12)}
-button.purple{background:linear-gradient(135deg,#7d3c98,#8e44ad)}
+button.purple{background:linear-gradient(135deg,#0A2540,#12365E);color:#FFCC00}
 button:disabled{opacity:.5;cursor:not-allowed}
 button.small{padding:5px 10px;font-size:12px;border-radius:6px}
-.card{background:#fff;padding:18px;border-radius:14px;margin-bottom:14px;box-shadow:0 3px 12px rgba(0,0,0,.08);border-top:4px solid #2a5d8a}
-.card h3{margin:0 0 10px;color:#1a5276;font-size:18px}
-.loginBox{max-width:400px;margin:60px auto;background:#fff;padding:28px;border-radius:16px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.15);border-top:5px solid #2a5d8a}
-.loginBox h2{color:#1a5276}
+.card{background:#fff;padding:18px;border-radius:14px;margin-bottom:14px;box-shadow:0 3px 12px rgba(10,37,64,.10);border-top:4px solid #D9A800}
+.card h3{margin:0 0 10px;color:#0A2540;font-size:18px}
+.loginBox{max-width:400px;margin:60px auto;background:#fff;padding:28px;border-radius:16px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.15);border-top:5px solid #D9A800}
+.loginBox h2{color:#0A2540}
 .loginBox input{width:100%;margin:8px 0;padding:12px}
 .loginBox button{width:100%;padding:13px;font-size:15px}
 table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px;font-size:14px;border-radius:10px;overflow:hidden}
 td,th{border:1px solid #e1e8ed;padding:10px 8px;text-align:center}
 td.left{text-align:left}
-th{background:linear-gradient(135deg,#1a5276,#2a5d8a);color:#fff;font-size:13px}
-tbody tr:nth-child(even){background:#f8fbff}
-.locked{background:linear-gradient(135deg,#eaf2f8,#d6eaf8);border:2px solid #2a5d8a;padding:12px;border-radius:10px}
+th{background:linear-gradient(135deg,#071A2E,#0A2540);color:#FFCC00;font-size:13px}
+tbody tr:nth-child(even){background:#FFF8DB}
+.locked{background:linear-gradient(135deg,#FFF8DB,#FFF3C4);border:2px solid #D9A800;padding:12px;border-radius:10px}
 .warn{background:#fff3cd;border:2px solid #e67e22;padding:10px;border-radius:10px}
-.markInput{width:70px;text-align:center;padding:10px 4px;font-size:16px;font-weight:800;border:2px solid #2a5d8a;border-radius:8px;background:#f8fbff;color:#1a5276}
-.asRow{background:#fffbe6;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #f1c40f}
+.markInput{width:70px;text-align:center;padding:10px 4px;font-size:16px;font-weight:800;border:2px solid #0A2540;border-radius:8px;background:#FFF8DB;color:#0A2540}
+.asRow{background:#FFF8DB;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #D9A800}
 #saveMsg,#asMsg,#publishMsg{font-weight:bold;min-height:18px;display:block;margin-top:8px}
 .anBanner{background:linear-gradient(135deg,#f8d7da,#f5b7b1);border:2px solid #c0392b;padding:14px;border-radius:12px;margin-bottom:12px}
-.anBannerGeneral{background:linear-gradient(135deg,#eaf2f8,#d6eaf8);border:2px solid #2a5d8a;padding:14px;border-radius:12px;margin-bottom:12px}
+.anBannerGeneral{background:linear-gradient(135deg,#EEF3F8,#FFF8DB);border:2px solid #D9A800;padding:14px;border-radius:12px;margin-bottom:12px}
 .lockBox{background:#f8d7da;border:2px solid #c0392b;padding:20px;border-radius:10px;text-align:center}
-.unlockBox{background:#d5f5e3;border:2px solid #27ae60;padding:12px;border-radius:10px;margin-bottom:12px}
+.unlockBox{background:#FFF8DB;border:2px solid #D9A800;padding:12px;border-radius:10px;margin-bottom:12px}
 .rcLogo{width:45px;height:45px;object-fit:contain;border:1px solid #000;border-radius:6px;background:#fff}
 .rcLogoEmoji{width:45px;height:45px;display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid #000;border-radius:6px;background:#fff}
 .rcTop{display:flex;justify-content:space-between;gap:10px}
@@ -69,7 +70,7 @@ tbody tr:nth-child(even){background:#f8fbff}
 .rcTable td{border:1px solid #000!important}
 .sig{margin-top:20px;display:flex;justify-content:space-between;gap:15px;font-size:13px}
 .sig div{border-top:1px solid #000;padding-top:4px;flex:1;text-align:center}
-.debugBox{background:#fffbe6;border:2px dashed #e67e22;padding:10px;border-radius:10px;font-size:12px;margin-top:10px;white-space:pre-wrap;word-break:break-word}
+.debugBox{background:#FFF8DB;border:2px dashed #D9A800;padding:10px;border-radius:10px;font-size:12px;margin-top:10px;white-space:pre-wrap;word-break:break-word}
 @media(max-width:650px){.wrap{padding:8px}.card{padding:12px}.markInput{width:52px!important}button{padding:11px 12px}}
 </style>
 <body>
@@ -87,10 +88,10 @@ tbody tr:nth-child(even){background:#f8fbff}
 <div id="app" style="display:none">
 <div class="wrap">
   <div id="teacherAnBox" style="display:none"></div>
-  <div class="card" style="border-top-color:#27ae60">
-    <h2 style="margin:0;color:#1a5276">👩‍🏫 TEACHER - <span id="teacherName"></span></h2>
-    <p id="teacherInfo" style="font-weight:bold;color:#2a5d8a"></p>
-    <p id="ctInfo" style="font-weight:bold;color:#1a5276"></p>
+  <div class="card" style="border-top-color:#D9A800">
+    <h2 style="margin:0;color:#0A2540">👩‍🏫 TEACHER - <span id="teacherName"></span></h2>
+    <p id="teacherInfo" style="font-weight:bold;color:#12365E"></p>
+    <p id="ctInfo" style="font-weight:bold;color:#0A2540"></p>
     <div class="locked"><b>My Allocations:</b><div id="mySubjects"></div></div>
     <!--<div class="debugBox" id="debugBox"></div>--><br>
     <button class="green" onclick="location.href='index.html'">🏠 Home</button>
@@ -111,7 +112,7 @@ tbody tr:nth-child(even){background:#f8fbff}
   <p id="saveMsg"></p><p id="publishMsg"></p>
   <div id="markArea"></div>
 </div>
-<div class="card" style="border-top-color:#f39c12"><h3>📝 Upload Assignment to Learners</h3>
+<div class="card" style="border-top-color:#D9A800"><h3>📝 Upload Assignment to Learners</h3>
    <label>Term:</label><select id="asTerm"></select>
    <label>Class:</label><select id="asClass" onchange="loadAssignmentSubjects()"></select>
    <label>Subject:</label><select id="asSubject"></select><br>
@@ -123,19 +124,19 @@ tbody tr:nth-child(even){background:#f8fbff}
    <span id="asMsg"></span>
    <h4>My Assignments</h4><div id="myAssignments"></div>
 </div>
-<div class="card" style="border-top-color:#8e44ad">
+<div class="card" style="border-top-color:#12365E">
   <h3>📋 My Saved Marks</h3>
   <p style="font-size:12px">Shows <b>ONLY</b> the Term + Exam + Class + Stream + Subject you selected above in Enter Marks.</p>
   <button onclick="renderMyMarks()">View My Marks</button>
   <div id="myMarksArea"></div>
 </div>
-<div class="card" style="border-top-color:#27ae60">
+<div class="card" style="border-top-color:#D9A800">
   <h3>📄 Report Cards — Class Teacher Only</h3>
   <p style="font-size:12px">You can only see report cards for <b>YOUR class</b> and only when Admin clicks <b>Release</b> for that Term + Class + Stream + Exam.</p>
   <label>Term:</label><select id="repTerm" onchange="checkReleaseGate()"></select>
   <label>Exam:</label><select id="repExam" onchange="checkReleaseGate()"></select><br>
-  <label>My Class:</label><input id="repClass" readonly style="background:#eef2f5">
-  <label>Stream:</label><input id="repStream" readonly style="background:#eef2f5"><br>
+  <label>My Class:</label><input id="repClass" readonly style="background:#EEF3F8">
+  <label>Stream:</label><input id="repStream" readonly style="background:#EEF3F8"><br>
   <label>Learner:</label><select id="repLearner"></select>
   <div id="releaseGateArea"></div>
   <div id="reportButtons" style="display:none">
