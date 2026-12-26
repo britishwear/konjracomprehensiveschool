@@ -23,34 +23,37 @@ const db = firebase.firestore();
 </head>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial;padding:12px;max-width:1000px;margin:auto;background:#f2f2f2}
-.topHeader{background:linear-gradient(135deg,#1a5276,#2a5d8a 60%,#3498db);color:#fff;padding:18px 20px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.2);position:sticky;top:0;z-index:10}
+body{font-family:Arial;padding:12px;max-width:1000px;margin:auto;background:#F4F6F8;color:#0A2540}
+.topHeader{background:linear-gradient(135deg,#071A2E,#0A2540 60%,#12365E);color:#fff;padding:18px 20px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.25);position:sticky;top:0;z-index:10;border-bottom:4px solid #D9A800;border-radius:0 0 14px 14px}
 .topHeader h1{margin:0;font-size:22px;letter-spacing:.5px}
-.topHeader p{margin:4px 0 0;font-size:13px;opacity:.9}
-input,select{padding:10px;margin:0;width:100%;border:1px solid #ccc;border-radius:6px;font-size:14px}
-button{padding:10px 14px;margin:3px;cursor:pointer;background:#2a5d8a;color:#fff;border:none;border-radius:6px;font-size:14px}
-button.green{background:#27ae60}
+.topHeader p{margin:4px 0 0;font-size:13px;color:#FFCC00;font-weight:bold}
+input,select{padding:10px;margin:0;width:100%;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}
+input:focus,select:focus{outline:2px solid #D9A800;border-color:#0A2540}
+button{padding:10px 14px;margin:3px;cursor:pointer;background:#0A2540;color:#fff;border:none;border-radius:8px;font-size:14px;font-weight:bold}
+button.green{background:#D9A800;color:#071A2E}
 button.red{background:#c0392b}
 button.orange{background:#e67e22}
 button.small{padding:5px 9px;font-size:12px}
 button:disabled{opacity:.6;cursor:not-allowed}
-.card{background:#fff;padding:16px;border-radius:10px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.loginBox{max-width:420px;margin:60px auto;background:#fff;padding:25px;border-radius:10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.card{background:#fff;padding:16px;border-radius:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);border-top:3px solid #D9A800}
+.card h3{color:#0A2540}
+.loginBox{max-width:420px;margin:60px auto;background:#fff;padding:25px;border-radius:16px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.15);border-top:5px solid #D9A800}
+.loginBox h2{color:#0A2540}
 .loginBox input{width:100%;margin:8px 0}
-.loginBox label{font-size:13px;font-weight:bold;color:#333;display:block;text-align:left;margin:10px 0 2px}
+.loginBox label{font-size:13px;font-weight:bold;color:#0A2540;display:block;text-align:left;margin:10px 0 2px}
 table{width:100%;border-collapse:collapse;background:#fff;margin-top:10px;font-size:13px}
-td,th{border:1px solid #ddd;padding:7px;text-align:center;}
+td,th{border:1px solid #ddd;padding:7px;text-align:center}
 td.left{text-align:left}
-th{background:#2a5d8a;color:#fff}
+th{background:#0A2540;color:#FFCC00}
 .hint{font-size:12px;color:#666;text-align:left}
 .topBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.topBar h2{width:100%;margin:0 0 4px}
+.topBar h2{width:100%;margin:0 0 4px;color:#0A2540}
 .topBar p{width:100%;margin:0 0 8px}
 .rcLogo{width:45px;height:45px;object-fit:contain;border:1px solid #000;border-radius:6px;background:#fff}
 .rcLogoEmoji{width:45px;height:45px;display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid #000;border-radius:6px;background:#fff}
 .rcTop{display:flex;justify-content:space-between;gap:10px}
-.rcSchool{flex:1;text-align:center;}
-.rcSchool h1{margin:0;font-size:22px;text-transform:uppercase;}
+.rcSchool{flex:1;text-align:center}
+.rcSchool h1{margin:0;font-size:22px;text-transform:uppercase}
 .rcPhoto{width:85px;height:105px;object-fit:cover;border:2px solid #000}
 .rcPhotoEmpty{width:85px;height:105px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;border:2px solid #000;background:#f2f2f2}
 .rcTitle{border:2px solid #000;text-align:center;font-weight:bold;font-size:16px;text-transform:uppercase;padding:6px;margin:10px 0}
@@ -59,25 +62,21 @@ th{background:#2a5d8a;color:#fff}
 .rcTable td{border:1px solid #000!important}
 .sig{margin-top:20px;display:flex;justify-content:space-between;gap:15px;font-size:13px}
 .sig div{border-top:1px solid #000;padding-top:4px;flex:1;text-align:center}
-.asRow{background:#fff3cd;padding:10px;margin:8px 0;border-radius:5px;border:1px solid #ffc107}
-#syncStatus, #syncStatus2 { display:none !important; }
+.asRow{background:#FFF8DB;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #D9A800}
+body.single-stream .stream-col{display:none!important}
 @media print{body{background:#fff;padding:0}.noPrint{display:none!important}.card{box-shadow:none;border:none;padding:0;margin:0}.reportPage{page-break-after:always}@page{margin:10mm}}
 </style>
 <body>
 <div class="topHeader"><h1>🏫 KONJRA COMPREHENSIVE SCHOOL</h1><p>Parent Dashboard • Report Cards • Assignments • Announcements</p></div>
-<!-- ===== LOGIN ===== -->
 <div id="loginPage">
   <div class="loginBox">
     <h2 style="margin-top:0">👨‍👩‍👧 PARENT LOGIN</h2>
     <p style="font-size:13px;color:#444">Login with <b>Parent Username</b> + <b>Adm No</b> as Password.<br>Parent Username is in Admission → Parent Login.</p>
-
     <label>Parent Username *</label>
     <input id="parentUser" placeholder="e.g. 0712345678@konjraschool" autocomplete="username">
     <div class="hint">Can also be: Adm No (e.g. 001) or Phone only (e.g. 0712345678)</div>
-
     <label>Password (Adm No) *</label>
     <input id="parentPass" type="password" placeholder="e.g. 001 - Adm No of your child" onkeydown="if(event.key==='Enter')doParentLogin()" autocomplete="current-password">
-
     <button style="width:100%;margin-top:12px" onclick="doParentLogin()">LOGIN</button>
     <p id="loginMsg" style="color:red"></p>
     <p style="font-size:12px;color:#555" id="debugInfo"></p>
@@ -87,21 +86,18 @@ th{background:#2a5d8a;color:#fff}
     <div class="card" style="text-align:left;margin-top:10px;box-shadow:none;border:1px solid #eee"><h3 style="margin:0">📅 Term Dates</h3><p id="datesLogin" style="font-size:13px"></p></div>
   </div>
 </div>
-
-<!-- ===== APP ===== -->
 <div id="app" style="display:none">
   <div class="card noPrint topBar">
     <h2>👨‍👩‍👧 PARENT - <span id="childName"></span></h2>
-    <p id="childInfo" style="font-weight:bold;color:#2a5d8a"></p>
+    <p id="childInfo" style="font-weight:bold;color:#12365E"></p>
     <button class="green" onclick="location.href='index.html'">🏠 Home</button>
     <button class="orange" onclick="manualSync()">🔄 Refresh</button>
     <button class="red" onclick="doLogout()">Logout</button>
   </div>
-
   <div class="card noPrint">
     <h3 style="margin-top:0">📄 Report Card</h3>
     <label style="font-size:13px;font-weight:bold">Term:</label>
-    <select id="repTerm" onchange="renderReport()" style="max-width:300px"></select>
+    <select id="repTerm" onchange="renderReport();renderMarks()" style="max-width:300px"></select>
     <div style="margin-top:10px">
       <button class="green" onclick="renderReport()">View Report Card</button>
       <button onclick="window.print()">🖨️ Print</button>
@@ -109,110 +105,61 @@ th{background:#2a5d8a;color:#fff}
     </div>
   </div>
   <div id="reportArea"></div>
-
   <div class="card"><h3>📅 Term Dates</h3><p id="datesArea" style="font-size:14px"></p></div>
   <div class="card"><h3>📝 Assignments for My Child</h3><div id="assignArea"></div></div>
   <div class="card"><h3>📊 My Child's Marks (Published Only)</h3><div id="marksArea"></div></div>
 </div>
-
 <script>
-let learners=[],allMarks=[],terms=[],exams=[],teachers=[],published=[],settings={},active={},assignments=[],currentChild=null;
+let learners=[],allMarks=[],terms=[],exams=[],teachers=[],published=[],settings={},active={},assignments=[],announcements=[],currentChild=null;
+function getStreamMode(){return settings.streamMode||"single";}
+function getSingleStreamName(){return(settings.singleStreamName||"GRADE").trim()||"GRADE";}
+function isSingleStream(){return getStreamMode()==="single";}
+function applyStreamMode(){document.body.classList.toggle("single-stream",isSingleStream());}
 function getGrade(m){m=Number(m);if(m>=90)return "EE1";if(m>=75)return "EE2";if(m>=58)return "ME1";if(m>=41)return "ME2";if(m>=31)return "AE1";if(m>=21)return "AE2";if(m>=11)return "BE1";return "BE2";}
 function getGroup(a){if(a>=90)return "EXCEEDING EXPECTATION";if(a>=58)return "MEETING EXPECTATION";if(a>=21)return "APPROACHING EXPECTATION";return "BELOW EXPECTATION";}
 function getPoints(g){return {"EE1":8,"EE2":7,"ME1":6,"ME2":5,"AE1":4,"AE2":3,"BE1":2,"BE2":1}[g]||1;}
 function showPointsFor(c){let v=settings.points||"789";if(v==="none")return false;if(v==="all")return true;return ["Grade 7","Grade 8","Grade 9"].includes(c);}
-function subjectsForClass(cls){if(cls==="PP1"||cls==="PP2")return ["Mathematics Activities","Reading Activities","Kiswahili Activities","Environmental Activities","Creative Activities","English Activities","Psychomotor"];if(cls==="Grade 7"||cls==="Grade 8"||cls==="Grade 9")return ["Mathematics","English","Kiswahili","Integrated Science","Pre-Technical Studies","Social Studies","CRE","Agriculture","Creative Arts & Sports"];return ["Mathematics","English","Kiswahili","Science & Technology","Social Studies","CRE","Creative Arts"];}
+function subjectsForClass(cls){if(cls==="PP1"||cls==="PP2")return ["Mathematics Activities","Reading Activities","Kiswahili Activities","Environmental Activities","Creative Activities","English Activities","Psychomotor"];if(cls==="Grade 7"||cls==="Grade 8"||cls==="Grade 9")return ["Mathematics","English","Kiswahili","Integrated Science","Pre-Technical Studies","Social Studies","CRE","Agriculture","Creative Arts & Sports"];if(cls==="Grade 4"||cls==="Grade 5"||cls==="Grade 6")return ["Mathematics","English","Kiswahili","Science & Technology","Social Studies","CRE","Creative Arts","Agriculture"];return ["Mathematics","English","Kiswahili","Science & Technology","Social Studies","CRE","Creative Arts"];}
 function getSubjectTeacherName(subj,cls){let t=teachers.find(x=>(x.subjects||[]).includes(subj)&&(!x.className||x.className===cls));return t?(t.name||t.username):"";}
-function getClassTeacher(cls){let t=teachers.find(x=>x.className===cls);return t?(t.name||t.username||""):"";}
+function getClassTeacher(cls,stream){let t=teachers.find(x=>x.className===cls&&(isSingleStream()||!stream||!x.stream||x.stream===stream))||teachers.find(x=>x.className===cls);return t?(t.name||t.username||""):"";}
 function formatDateNice(d){if(!d)return "-";try{let dt=new Date(d+"T00:00:00");if(isNaN(dt))return d;return dt.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});}catch(e){return d;}}
-function setSync(t){ console.log(t); }
 function updateDatesDisplay(){let txt="<b>Closing Date: "+formatDateNice(settings.closingDate)+" &nbsp;|&nbsp; Next Term Opening Date: "+formatDateNice(settings.openingDate)+"</b>";let el=document.getElementById("datesArea");if(el)el.innerHTML=txt;let el2=document.getElementById("datesLogin");if(el2)el2.innerHTML=txt;}
 async function loadAll(){
-  try{
-    let snap=await db.collection("schoolData").doc("main").get();
-    if(snap.exists){
-      let d=snap.data();
-      learners=d.learners||[]; allMarks=d.allMarks||[]; terms=d.terms||[]; exams=d.exams||[]; teachers=d.teachers||[]; published=d.published||[]; settings=d.settings||{}; active=d.active||{}; assignments=d.assignments||[];
-    }
-  }catch(e){ console.log("Firestore Load Failed (hidden):", e.message); }
-  if(!terms.length)terms=["Term 1 2026"]; if(!exams.length)exams=[{term:terms[0],name:"Opener Exam"},{term:terms[0],name:"Midterm Exam"},{term:terms[0],name:"Endterm Exam"}]; if(!active.term)active={year:"2026",term:terms[0],exam:"Endterm Exam"};
-  if(!settings.schoolName)settings={schoolName:"Konjra Pre Primary School",address:"",motto:"",headTeacher:"",points:"789",streamRank:"yes",classRank:"yes",showLogoReport:"yes",closingDate:"",openingDate:"",ctEE:"Excellent work. Keep it up!",ctME:"Good work. You can do better.",ctAE:"Fair effort. Work harder.",ctBE:"Needs more effort and support.",htEE:"Excellent. Keep shining!",htME:"Good. Aim higher.",htAE:"Fair. Put more effort.",htBE:"Needs serious improvement."};
-  if(settings.showLogoReport===undefined)settings.showLogoReport="yes"; if(settings.closingDate===undefined)settings.closingDate=""; if(settings.openingDate===undefined)settings.openingDate="";
-  updateDatesDisplay();
+  try{let snap=await db.collection("schoolData").doc("main").get();if(snap.exists){let d=snap.data();learners=d.learners||[];allMarks=d.allMarks||[];terms=d.terms||[];exams=d.exams||[];teachers=d.teachers||[];published=d.published||[];settings=d.settings||{};active=d.active||{};assignments=d.assignments||[];announcements=d.announcements||[];}}catch(e){console.log("Firestore Load Failed (hidden):",e.message);}
+  if(!terms.length)terms=["Term 1 2026"];if(!exams.length)exams=[{term:terms[0],name:"Opener Exam"},{term:terms[0],name:"Midterm Exam"},{term:terms[0],name:"Endterm Exam"}];if(!active.term)active={year:"2026",term:terms[0],exam:"Endterm Exam"};
+  if(!settings.schoolName)settings={schoolName:"Konjra Comprehensive School",address:"",motto:"",headTeacher:"",points:"789",streamRank:"yes",classRank:"yes",showLogoReport:"yes",closingDate:"",openingDate:"",ctEE:"Excellent work. Keep it up!",ctME:"Good work. You can do better.",ctAE:"Fair effort. Work harder.",ctBE:"Needs more effort and support.",htEE:"Excellent. Keep shining!",htME:"Good. Aim higher.",htAE:"Fair. Put more effort.",htBE:"Needs serious improvement.",streamMode:"single",singleStreamName:"GRADE"};
+  applyStreamMode();updateDatesDisplay();
 }
-async function manualSync(){await loadAll();if(currentChild)openApp(currentChild);console.log("Synced from Firestore");}
+async function manualSync(){await loadAll();if(currentChild)openApp(currentChild);}
 function downloadPDF(id,fn){let el=document.getElementById(id);if(!el||!el.innerHTML.trim()){alert("View document first, then Download");return;}html2pdf().set({margin:5,filename:fn+".pdf",image:{type:'jpeg',quality:.98},html2canvas:{scale:2},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy']}}).from(el).save();}
-function normPhone(p){if(!p) return "";let d=String(p).replace(/\D/g,"");if(d.length>9) d=d.slice(-9);return d;}
-function cleanPhone(p){ p=String(p||"").replace(/[\s\-()]/g,""); if(p.startsWith("+")) p=p.slice(1); if(p.startsWith("254")&&p.length===12) p="0"+p.slice(3); return p; }
-function makeUsernameFromPhone(phone){ phone=cleanPhone(phone); if(!phone) return ""; return phone+"@konjraschool"; }
-function stripLeadingZeros(s){ return String(s||"").trim().replace(/^0+/,"") || "0"; }
-
-/* NEW LOGIN: Username = phone@konjraschool OR Adm OR phone, Password = Adm */
+function normPhone(p){if(!p)return "";let d=String(p).replace(/\D/g,"");if(d.length>9)d=d.slice(-9);return d;}
+function cleanPhone(p){p=String(p||"").replace(/[\s\-()]/g,"");if(p.startsWith("+"))p=p.slice(1);if(p.startsWith("254")&&p.length===12)p="0"+p.slice(3);return p;}
+function makeUsernameFromPhone(phone){phone=cleanPhone(phone);if(!phone)return "";return phone+"@konjraschool";}
+function stripLeadingZeros(s){return String(s||"").trim().replace(/^0+/,"")||"0";}
 async function doParentLogin(){
   await loadAll();
-  let userRaw=document.getElementById("parentUser").value.trim();
-  let passRaw=document.getElementById("parentPass").value.trim();
-  document.getElementById("loginMsg").textContent="";
-  document.getElementById("debugInfo").textContent="";
+  let userRaw=document.getElementById("parentUser").value.trim(),passRaw=document.getElementById("parentPass").value.trim();
+  document.getElementById("loginMsg").textContent="";document.getElementById("debugInfo").textContent="";
   if(!userRaw){document.getElementById("loginMsg").textContent="Enter Parent Username";return;}
   if(!passRaw){document.getElementById("loginMsg").textContent="Enter Password (Adm No)";return;}
-
-  let userLower=userRaw.toLowerCase();
-  let passNorm=stripLeadingZeros(passRaw);
-
-  // Find learner by Password = Adm No FIRST (password is always Adm)
-  // Then check if Username matches that learner
-  let candidates=learners.filter(x=>stripLeadingZeros(x.admNo)===passNorm);
-  let l=null;
-
-  if(candidates.length===1){
-    // Only one child with that Adm - check username belongs to that child
-    let c=candidates[0];
-    let pUser=(c.parentUsername||"").toLowerCase();
-    let pPhoneNorm=normPhone(c.parentPhone||c.phone||"");
-    let userPhoneNorm=normPhone(userRaw);
-    let isAdmLogin = stripLeadingZeros(userRaw)===passNorm; // Old: 001 / 001
-    let isParentUserLogin = pUser && pUser===userLower;
-    let isPhoneLogin = userPhoneNorm && pPhoneNorm && userPhoneNorm===pPhoneNorm;
-    let isGeneratedUserLogin = pUser===makeUsernameFromPhone(c.parentPhone||c.phone||"").toLowerCase();
-    if(isAdmLogin || isParentUserLogin || isPhoneLogin || isGeneratedUserLogin) l=c;
-  } else if(candidates.length>1){
-    // Same Adm? Should not happen, but match by username among them
-    l=candidates.find(x=>{
-      let pUser=(x.parentUsername||"").toLowerCase();
-      let pPhoneNorm=normPhone(x.parentPhone||x.phone||"");
-      return pUser===userLower || (normPhone(userRaw) && normPhone(userRaw)===pPhoneNorm);
-    }) || null;
-  } else {
-    // No learner with Adm = password - try Username = phone@... alone
-    // e.g. parent typed Adm in username by mistake, or Adm has leading zeros mismatch
-    l=learners.find(x=>{
-      let pUser=(x.parentUsername||"").toLowerCase();
-      let pPhoneNorm=normPhone(x.parentPhone||x.phone||"");
-      let genUser=makeUsernameFromPhone(x.parentPhone||x.phone||"").toLowerCase();
-      return pUser===userLower || genUser===userLower || (normPhone(userRaw) && normPhone(userRaw)===pPhoneNorm && pPhoneNorm!=="");
-    }) || null;
-    // If found by username, password must still be Adm
-    if(l && stripLeadingZeros(l.admNo)!==passNorm) l=null;
-  }
-
-  if(!l){
-    document.getElementById("loginMsg").textContent="❌ Wrong Username or Password. Username = Parent Phone@konjraschool (e.g. 071...@konjraschool), Password = Adm No (e.g. 001). Learners in system: "+learners.length;
-    document.getElementById("debugInfo").textContent="Ask Admin to check Admission → that learner → Parent Login. Old login Username = Adm, Password = Adm still works.";
-    return;
-  }
+  let userLower=userRaw.toLowerCase(),passNorm=stripLeadingZeros(passRaw);
+  let candidates=learners.filter(x=>stripLeadingZeros(x.admNo)===passNorm),l=null;
+  if(candidates.length===1){let c=candidates[0];let pUser=(c.parentUsername||"").toLowerCase(),pPhoneNorm=normPhone(c.parentPhone||c.phone||""),userPhoneNorm=normPhone(userRaw);if(stripLeadingZeros(userRaw)===passNorm||(pUser&&pUser===userLower)||(userPhoneNorm&&pPhoneNorm&&userPhoneNorm===pPhoneNorm)||pUser===makeUsernameFromPhone(c.parentPhone||c.phone||"").toLowerCase())l=c;}
+  else if(candidates.length>1){l=candidates.find(x=>{let pUser=(x.parentUsername||"").toLowerCase(),pPhoneNorm=normPhone(x.parentPhone||x.phone||"");return pUser===userLower||(normPhone(userRaw)&&normPhone(userRaw)===pPhoneNorm);})||null;}
+  else{l=learners.find(x=>{let pUser=(x.parentUsername||"").toLowerCase(),pPhoneNorm=normPhone(x.parentPhone||x.phone||""),genUser=makeUsernameFromPhone(x.parentPhone||x.phone||"").toLowerCase();return pUser===userLower||genUser===userLower||(normPhone(userRaw)&&normPhone(userRaw)===pPhoneNorm&&pPhoneNorm!=="");})||null;if(l&&stripLeadingZeros(l.admNo)!==passNorm)l=null;}
+  if(!l){document.getElementById("loginMsg").textContent="❌ Wrong Username or Password. Username = Parent Phone@konjraschool (e.g. 071...@konjraschool), Password = Adm No (e.g. 001). Learners in system: "+learners.length;document.getElementById("debugInfo").textContent="Ask Admin to check Admission → that learner → Parent Login. Old login Username = Adm, Password = Adm still works.";return;}
   localStorage.setItem("loggedIn","parent");localStorage.setItem("loggedInChild",l.admNo);localStorage.setItem("loggedInAt",Date.now());openApp(l);
 }
-async function openApp(l){document.getElementById("loginPage").style.display="none";document.getElementById("app").style.display="block";await loadAll();if(!l){let adm=localStorage.getItem("loggedInChild")||"";l=learners.find(x=>String(x.admNo)===String(adm));}if(!l){doLogout();return;}currentChild=l;document.getElementById("childName").textContent=l.name;document.getElementById("childInfo").textContent=l.className+" "+(l.stream||"")+" | Adm: "+l.admNo+" | "+(settings.schoolName||"");let s=document.getElementById("repTerm");s.innerHTML="";terms.forEach(t=>{let o=document.createElement("option");o.value=t;o.textContent=t;if(t===active.term)o.selected=true;s.appendChild(o);});updateDatesDisplay();renderReport();renderAssignments();renderMarks();}
+async function openApp(l){document.getElementById("loginPage").style.display="none";document.getElementById("app").style.display="block";await loadAll();if(!l){let adm=localStorage.getItem("loggedInChild")||"";l=learners.find(x=>String(x.admNo)===String(adm));}if(!l){doLogout();return;}currentChild=l;document.getElementById("childName").textContent=l.name;document.getElementById("childInfo").textContent=l.className+(isSingleStream()?"":" "+(l.stream||""))+" | Adm: "+l.admNo+" | "+(settings.schoolName||"");let s=document.getElementById("repTerm");s.innerHTML="";terms.forEach(t=>{let o=document.createElement("option");o.value=t;o.textContent=t;if(t===active.term)o.selected=true;s.appendChild(o);});updateDatesDisplay();renderReport();renderAssignments();renderMarks();}
 function doLogout(){localStorage.removeItem("loggedIn");localStorage.removeItem("loggedInChild");localStorage.removeItem("loggedInAt");location.href="index.html";}
 function getLogoHtml(cls){let logo=settings.schoolLogo||localStorage.getItem("schoolLogo");if(logo)return '<img src="'+logo+'" class="'+cls+'">';return '<div class="'+cls.replace("Logo","LogoEmoji")+'">🏫</div>';}
 function getReportLogoHtml(){if(settings.showLogoReport==="no")return '<div class="rcLogoEmoji">🏫</div>';return getLogoHtml("rcLogo");}
-function getLearnerTermTotal(admNo,term,cls){let termExams=exams.filter(e=>e.term===term).map(e=>e.name);if(!termExams.length)termExams=[active.exam];let subjects=subjectsForClass(cls);let total=0;subjects.forEach(s=>{let sum=0,cnt=0;termExams.forEach(ex=>{let m=allMarks.find(x=>x.admNo===admNo&&x.subject===s&&x.term===term&&x.exam===ex);if(m){sum+=Number(m.marks);cnt++;}});total+=(cnt?sum/cnt:0);});return total;}
-function getReportPositions(admNo,term,cls,stream){let classLearners=learners.filter(l=>l.className===cls);let classTotals=classLearners.map(l=>({admNo:l.admNo,total:getLearnerTermTotal(l.admNo,term,cls)})).sort((a,b)=>b.total-a.total);let classPos=classTotals.findIndex(x=>String(x.admNo)===String(admNo))+1;let streamLearners=classLearners.filter(l=>(l.stream||"")===stream);let streamTotals=streamLearners.map(l=>({admNo:l.admNo,total:getLearnerTermTotal(l.admNo,term,cls)})).sort((a,b)=>b.total-a.total);let streamPos=streamTotals.findIndex(x=>String(x.admNo)===String(admNo))+1;return {classPos:classPos||0,classTotal:classLearners.length,streamPos:streamPos||0,streamTotal:streamLearners.length};}
-function buildOneReport(admNo,term){let l=learners.find(x=>String(x.admNo)===String(admNo));if(!l)return "";let cls=l.className;let termExams=exams.filter(e=>e.term===term).map(e=>e.name);if(!termExams.length)termExams=[active.exam];let subjects=subjectsForClass(cls);let totalSubjects=subjects.length;let totalForGroup=0,totalPoints=0,rowsHtml="";subjects.forEach(s=>{let cells=[],sum=0,cnt=0;termExams.forEach(ex=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===s&&x.term===term&&x.exam===ex);if(m){let g=getGrade(m.marks);cells.push(m.marks+" "+g);sum+=Number(m.marks);cnt++;}else cells.push("-");});let hiddenAvg=cnt?sum/cnt:0;let grade=cnt?getGrade(hiddenAvg):"-";totalForGroup+=hiddenAvg;if(cnt&&showPointsFor(cls))totalPoints+=getPoints(grade);rowsHtml+="<tr><td class='left'>"+s+"</td>"+cells.map(c=>"<td>"+c+"</td>").join("")+"<td><b>"+grade+"</b></td><td class='left'>"+getSubjectTeacherName(s,cls)+"</td></tr>";});let termAvg=totalSubjects?totalForGroup/totalSubjects:0;let group=getGroup(termAvg);let overallGrade=getGrade(termAvg);let ct="",ht="";if(termAvg>=90){ct=settings.ctEE;ht=settings.htEE;}else if(termAvg>=58){ct=settings.ctME;ht=settings.htME;}else if(termAvg>=21){ct=settings.ctAE;ht=settings.htAE;}else{ct=settings.ctBE;ht=settings.htBE;}let photo=l.photo?'<img src="'+l.photo+'" class="rcPhoto">':'<div class="rcPhotoEmpty">'+(l.name||"?").charAt(0)+'</div>';let pos=getReportPositions(l.admNo,term,cls,l.stream||"");let showClassPos=(settings.classRank!=="no");let showStreamPos=(settings.streamRank!=="no");return '<div class="card reportPage"><div class="rcTop"><div>'+getReportLogoHtml()+'</div><div class="rcSchool"><h1>'+settings.schoolName+'</h1><p>'+(settings.address||"")+' | '+(settings.motto||"")+'</p></div>'+photo+'</div><div class="rcTitle">Report Card - '+term+'</div><table class="rcInfo"><tr><td><b>Name:</b> '+l.name+'</td><td><b>Adm No:</b> '+l.admNo+'</td></tr><tr><td><b>Class:</b> '+cls+' '+(l.stream||"")+'</td><td><b>Gender:</b> '+(l.gender||"-")+'</td></tr></table><table class="rcTable"><thead><tr><th>Subject</th>'+termExams.map(e=>"<th>"+e+"</th>").join("")+'<th>Grade</th><th>Teacher</th></tr></thead><tbody>'+rowsHtml+'</tbody></table><p><b>Subjects: '+totalSubjects+' &nbsp; Total: '+Math.round(totalForGroup)+' / '+(totalSubjects*100)+' &nbsp; Average: '+termAvg.toFixed(1)+'% &nbsp; Overall Grade: '+overallGrade+' &nbsp; Group: '+group+'</b> '+(showPointsFor(cls)?'<b>Total Points: '+totalPoints+'</b>':"")+'</p><p><b>Class Position: '+(showClassPos?pos.classPos+" / "+pos.classTotal:"-")+' &nbsp; | &nbsp; Stream Position: '+(showStreamPos?pos.streamPos+" / "+pos.streamTotal:"-")+'</b></p><p><b>Class Teacher Comment:</b> '+ct+'</p><p><b>Headteacher Comment:</b> '+ht+'</p><p style="border:1px solid #000;padding:8px;background:#f9f9f9;"><b>Closing Date: '+(settings.closingDate?formatDateNice(settings.closingDate):"-")+' &nbsp; | &nbsp; Next Term Opening Date: '+(settings.openingDate?formatDateNice(settings.openingDate):"-")+'</b></p><div class="sig"><div>Class Teacher: '+getClassTeacher(cls)+'</div><div>Headteacher: '+(settings.headTeacher||"")+'</div><div>Parent Signature</div></div></div>';}
-function renderReport(){if(!currentChild)return;let term=document.getElementById("repTerm").value;document.getElementById("reportArea").innerHTML=buildOneReport(currentChild.admNo,term);}
-function renderAssignments(){if(!currentChild)return;let list=assignments.filter(a=>a.className===currentChild.className);let h="";list.forEach(a=>{h+='<div class="asRow"><b>'+a.title+'</b> — '+a.subject+' — Term: '+(a.term||"-")+' — Teacher: '+a.teacherName+' — '+a.date+'<br>'+(a.text?'<p style="white-space:pre-wrap;margin:5px 0">'+a.text+'</p>':"")+(a.fileData?'<a href="'+a.fileData+'" download="'+a.fileName+'"><button class="green small">📄 Download '+a.fileName+'</button></a>':"")+'</div>';});document.getElementById("assignArea").innerHTML=h||"<p>No assignments for "+currentChild.className+" yet.</p>";}
-function renderMarks(){if(!currentChild)return;let term=document.getElementById("repTerm").value;let mine=allMarks.filter(m=>String(m.admNo)===String(currentChild.admNo)&&m.term===term);let h='<table><thead><tr><th>Exam</th><th>Subject</th><th>Mark</th><th>Grade</th><th>Status</th></tr></thead><tbody>'+mine.map(m=>{let key=[m.year||active.year,m.term,m.exam,m.className,m.subject,m.teacher||""].join("|");let isPub=published.includes(key);return "<tr><td>"+m.exam+"</td><td class='left'>"+m.subject+"</td><td>"+(isPub?m.marks:"—")+"</td><td>"+(isPub?getGrade(m.marks):"—")+"</td><td>"+(isPub?"✅ Published":"📝 Not yet Published")+"</td></tr>";}).join("")+'</tbody></table>';document.getElementById("marksArea").innerHTML=mine.length?h:"<p>No marks for this term yet.</p>";}
+function getLearnerTermTotal(admNo,term,cls){let termExams=exams.filter(e=>e.term===term).map(e=>e.name);if(!termExams.length)termExams=[active.exam];let total=0;subjectsForClass(cls).forEach(s=>{let sum=0,cnt=0;termExams.forEach(ex=>{let m=allMarks.find(x=>x.admNo===admNo&&x.subject===s&&x.term===term&&x.exam===ex);if(m){sum+=Number(m.marks);cnt++;}});total+=(cnt?sum/cnt:0);});return total;}
+function getReportPositions(admNo,term,cls,stream){let classLearners=learners.filter(l=>l.className===cls);let classTotals=classLearners.map(l=>({admNo:l.admNo,total:getLearnerTermTotal(l.admNo,term,cls)})).sort((a,b)=>b.total-a.total);let classPos=classTotals.findIndex(x=>String(x.admNo)===String(admNo))+1;let streamLearners=isSingleStream()?classLearners:classLearners.filter(l=>(l.stream||"")===stream);let streamTotals=streamLearners.map(l=>({admNo:l.admNo,total:getLearnerTermTotal(l.admNo,term,cls)})).sort((a,b)=>b.total-a.total);let streamPos=streamTotals.findIndex(x=>String(x.admNo)===String(admNo))+1;return{classPos:classPos||0,classTotal:classLearners.length,streamPos:streamPos||0,streamTotal:streamLearners.length};}
+function buildOneReport(admNo,term){let l=learners.find(x=>String(x.admNo)===String(admNo));if(!l)return "";let cls=l.className;let termExams=exams.filter(e=>e.term===term).map(e=>e.name);if(!termExams.length)termExams=[active.exam];let subjects=subjectsForClass(cls),totalForGroup=0,totalPoints=0,rowsHtml="";subjects.forEach(s=>{let cells=[],sum=0,cnt=0;termExams.forEach(ex=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===s&&x.term===term&&x.exam===ex);if(m){cells.push(m.marks+" "+getGrade(m.marks));sum+=Number(m.marks);cnt++;}else cells.push("-");});let avg=cnt?sum/cnt:0,grade=cnt?getGrade(avg):"-";totalForGroup+=avg;if(cnt&&showPointsFor(cls))totalPoints+=getPoints(grade);rowsHtml+="<tr><td class='left'>"+s+"</td>"+cells.map(c=>"<td>"+c+"</td>").join("")+"<td><b>"+grade+"</b></td><td class='left'>"+getSubjectTeacherName(s,cls)+"</td></tr>";});let termAvg=subjects.length?totalForGroup/subjects.length:0,group=getGroup(termAvg),ct="",ht="";if(termAvg>=90){ct=settings.ctEE;ht=settings.htEE;}else if(termAvg>=58){ct=settings.ctME;ht=settings.htME;}else if(termAvg>=21){ct=settings.ctAE;ht=settings.htAE;}else{ct=settings.ctBE;ht=settings.htBE;}let photo=l.photo?'<img src="'+l.photo+'" class="rcPhoto">':'<div class="rcPhotoEmpty">'+(l.name||"?").charAt(0)+'</div>';let pos=getReportPositions(l.admNo,term,cls,l.stream||"");return '<div class="card reportPage"><div class="rcTop"><div>'+getReportLogoHtml()+'</div><div class="rcSchool"><h1>'+settings.schoolName+'</h1><p>'+(settings.address||"")+' | '+(settings.motto||"")+'</p></div>'+photo+'</div><div class="rcTitle">Report Card - '+term+'</div><table class="rcInfo"><tr><td><b>Name:</b> '+l.name+'</td><td><b>Adm No:</b> '+l.admNo+'</td></tr><tr><td><b>Class:</b> '+cls+(isSingleStream()?"":" "+(l.stream||""))+'</td><td><b>Gender:</b> '+(l.gender||"-")+'</td></tr></table><table class="rcTable"><thead><tr><th>Subject</th>'+termExams.map(e=>"<th>"+e+"</th>").join("")+'<th>Grade</th><th>Teacher</th></tr></thead><tbody>'+rowsHtml+'</tbody></table><p><b>Subjects: '+subjects.length+' &nbsp; Total: '+Math.round(totalForGroup)+' / '+(subjects.length*100)+' &nbsp; Average: '+termAvg.toFixed(1)+'% &nbsp; Overall Grade: '+getGrade(termAvg)+' &nbsp; Group: '+group+'</b> '+(showPointsFor(cls)?'<b>Total Points: '+totalPoints+'</b>':"")+'</p><p><b>Class Position: '+(settings.classRank!=="no"?pos.classPos+" / "+pos.classTotal:"-")+(isSingleStream()?"":' &nbsp; | &nbsp; Stream Position: '+(settings.streamRank!=="no"?pos.streamPos+" / "+pos.streamTotal:"-"))+'</b></p><p><b>Class Teacher Comment:</b> '+ct+'</p><p><b>Headteacher Comment:</b> '+ht+'</p><p style="border:1px solid #000;padding:8px;background:#FFF8DB;"><b>Closing Date: '+(settings.closingDate?formatDateNice(settings.closingDate):"-")+' &nbsp; | &nbsp; Next Term Opening Date: '+(settings.openingDate?formatDateNice(settings.openingDate):"-")+'</b></p><div class="sig"><div>Class Teacher: '+getClassTeacher(cls,l.stream||"")+'</div><div>Headteacher: '+(settings.headTeacher||"")+'</div><div>Parent Signature</div></div></div>';}
+function renderReport(){if(!currentChild)return;applyStreamMode();document.getElementById("reportArea").innerHTML=buildOneReport(currentChild.admNo,document.getElementById("repTerm").value);}
+function renderAssignments(){if(!currentChild)return;let list=assignments.filter(a=>a.className===currentChild.className);document.getElementById("assignArea").innerHTML=list.map(a=>'<div class="asRow"><b>'+a.title+'</b> — '+a.subject+' — Term: '+(a.term||"-")+' — Teacher: '+a.teacherName+' — '+a.date+'<br>'+(a.text?'<p style="white-space:pre-wrap;margin:5px 0">'+a.text+'</p>':"")+(a.fileData?'<a href="'+a.fileData+'" download="'+a.fileName+'"><button class="green small">📄 Download '+a.fileName+'</button></a>':"")+'</div>').join("")||"<p>No assignments for "+currentChild.className+" yet.</p>";}
+function renderMarks(){if(!currentChild)return;let term=document.getElementById("repTerm").value;let mine=allMarks.filter(m=>String(m.admNo)===String(currentChild.admNo)&&m.term===term);document.getElementById("marksArea").innerHTML=mine.length?'<table><thead><tr><th>Exam</th><th>Subject</th><th>Mark</th><th>Grade</th><th>Status</th></tr></thead><tbody>'+mine.map(m=>{let key=[m.year||active.year,m.term,m.exam,m.className,m.subject,m.teacher||""].join("|");let isPub=published.includes(key);return "<tr><td>"+m.exam+"</td><td class='left'>"+m.subject+"</td><td>"+(isPub?m.marks:"—")+"</td><td>"+(isPub?getGrade(m.marks):"—")+"</td><td>"+(isPub?"✅ Published":"📝 Not yet Published")+"</td></tr>";}).join("")+'</tbody></table>':"<p>No marks for this term yet.</p>";}
 window.onload=async function(){await loadAll();if(localStorage.getItem("loggedIn")==="parent"){openApp(null);}};
 </script>
 </body>

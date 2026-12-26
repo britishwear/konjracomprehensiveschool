@@ -23,7 +23,7 @@ const db = firebase.firestore();
 <style>
 *{box-sizing:border-box}
 body{font-family:Arial;padding:12px;max-width:1150px;margin:auto;background:#f2f2f2;}
-input,select{padding:10px;margin:0;width:100%;border:1px solid #ccc;border-radius:6px;font-size:14px}
+input,select,textarea{padding:10px;margin:0;width:100%;border:1px solid #ccc;border-radius:6px;font-size:14px}
 button{padding:10px 14px;margin:3px;cursor:pointer;background:#2a5d8a;color:#fff;border:none;border-radius:6px;font-size:14px}
 button.green{background:#27ae60}
 button.red{background:#c0392b}
@@ -51,6 +51,7 @@ label{font-size:13px;font-weight:bold;color:#333;display:block;margin-bottom:4px
 .topBar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .topBar h2{width:100%;margin:0 0 8px}
 input[readonly]{background:#eee;color:#333}
+body.single-stream .stream-col{display:none!important}
 @media(max-width:650px){ .formGrid{grid-template-columns:1fr} }
 </style>
 <body>
@@ -68,7 +69,6 @@ input[readonly]{background:#eee;color:#333}
 
 <div class="card">
   <h3 id="formTitle" style="margin-top:0">➕ Admit New Learner</h3>
-
   <div class="section">
     <h4>1. Learner Details</h4>
     <div class="formGrid">
@@ -76,10 +76,9 @@ input[readonly]{background:#eee;color:#333}
       <div class="field"><label>Full Name *</label><input id="lName" placeholder="FULL NAME" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()"></div>
       <div class="field"><label>Gender</label><select id="lGender"><option>Boy</option><option>Girl</option><option>Male</option><option>Female</option></select></div>
       <div class="field"><label>Class</label><select id="lClass" onchange="onClassChange()"><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select></div>
-      <div class="field"><label>Stream</label><select id="lStream"></select><div class="hint" id="streamInfo"></div></div>
+      <div class="field stream-col"><label>Stream</label><select id="lStream"></select><div class="hint" id="streamInfo"></div></div>
     </div>
   </div>
-
   <div class="section">
     <h4>2. Parent / Guardian Details</h4>
     <div class="formGrid">
@@ -88,14 +87,12 @@ input[readonly]{background:#eee;color:#333}
       <div class="field full"><label>Parent Username (Automatic — for Parent Dashboard Login)</label><input id="lParentUser" placeholder="0712345678@konjraschool" readonly><div class="hint">Auto: Parent Phone + @konjraschool &nbsp;|&nbsp; Password = Adm No (e.g. 001)</div></div>
     </div>
   </div>
-
   <div class="section">
     <h4>3. Passport Photo</h4>
     <input type="file" id="lPhoto" accept="image/*" onchange="previewPhoto(event)">
     <img id="photoPreview" class="photoPreviewBig">
     <div class="hint">Photo will show in this table AND in Report Card top-right</div>
   </div>
-
   <div style="margin-top:14px">
     <button class="green" id="saveBtn" onclick="saveLearner()">💾 Save Learner</button>
     <button onclick="resetForm()">↺ Clear / New Admission</button>
@@ -104,60 +101,76 @@ input[readonly]{background:#eee;color:#333}
   <input type="hidden" id="editAdm" value="">
 </div>
 
+<div class="card">
+  <h3 style="margin-top:0">⚡ BULK ENROLL</h3>
+  <p class="hint"><b>Format: Adm, Name, Class, Stream, Gender, Parent Phone</b><br>Example: 285, STEPHANY RICHARD, 2, GRADE, BOY, 0712345678<br>Class <b>2</b> will auto-become <b>Grade 2</b>. PP1 / PP2 stay same. In Single Stream, Stream is ignored and saved as GRADE.</p>
+  <div class="field"><label>Paste Learners Here</label><textarea id="bulkLearners" rows="10" placeholder="285, STEPHANY RICHARD, 2, GRADE, BOY, 0712345678"></textarea></div>
+  <button class="orange" onclick="bulkPreviewLearners()">👁️ Preview First</button>
+  <button class="green" onclick="bulkAddLearners()">➕ ADD ALL - BULK</button>
+  <p id="bulkMsg" style="font-weight:bold"></p>
+  <div id="bulkPreviewArea"></div>
+  <hr>
+  <h4>👀 Learners Without Phone</h4>
+  <button onclick="renderMissingPhones()">Show Missing Phones</button>
+  <div id="missingPhonesArea"></div>
+</div>
+
 <div class="card"><h3>📋 All Learners (<span id="lCount">0</span>) — Next Adm: <span id="nextAdmTop">-</span></h3>
 <label>Filter Class:</label><select id="filterClass" onchange="renderLearners()"><option value="All">All Classes</option><option>PP1</option><option>PP2</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option></select>
-<label>Filter Stream:</label><select id="filterStream" onchange="renderLearners()"><option value="All">All Streams</option></select>
+<div class="stream-col"><label>Filter Stream:</label><select id="filterStream" onchange="renderLearners()"><option value="All">All Streams</option></select></div>
 <input id="searchL" placeholder="Search name / adm no / parent phone" oninput="renderLearners()" style="width:220px"><button onclick="renderLearners()">Search</button>
 <div id="learnerList"></div></div></div>
 
 <script>
-let learners=[],classConfig={};
-let fullData={learners:[],allMarks:[],terms:[],exams:[],years:[],teachers:[],published:[],settings:{},active:{},classConfig:{},assignments:[]};
-function setSync(t){ console.log(t); }
+let learners=[],classConfig={},settings={};
+let fullData={learners:[],allMarks:[],terms:[],exams:[],years:[],teachers:[],published:[],settings:{},active:{},classConfig:{},assignments:[],announcements:[],reportReleases:[]};
+function getStreamMode(){return settings.streamMode||"single";}
+function getSingleStreamName(){return(settings.singleStreamName||"GRADE").trim()||"GRADE";}
+function isSingleStream(){return getStreamMode()==="single";}
+function applyStreamMode(){document.body.classList.toggle("single-stream",isSingleStream());}
 async function loadAll(){
   try{
     let snap=await db.collection("schoolData").doc("main").get();
     if(snap.exists){
       let d=snap.data();
-      fullData={learners:d.learners||[],allMarks:d.allMarks||[],terms:d.terms||[],exams:d.exams||[],years:d.years||[],teachers:d.teachers||[],published:d.published||[],settings:d.settings||{},active:d.active||{},classConfig:d.classConfig||{},assignments:d.assignments||[]};
-      learners=fullData.learners; classConfig=fullData.classConfig;
+      fullData={learners:d.learners||[],allMarks:d.allMarks||[],terms:d.terms||[],exams:d.exams||[],years:d.years||[],teachers:d.teachers||[],published:d.published||[],settings:d.settings||{},active:d.active||{},classConfig:d.classConfig||{},assignments:d.assignments||[],announcements:d.announcements||[],reportReleases:d.reportReleases||[]};
+      learners=fullData.learners; classConfig=fullData.classConfig; settings=fullData.settings||{};
       learners.forEach(l=>{ if(!l.parentUsername && (l.parentPhone||l.phone)) l.parentUsername=makeUsernameFromPhone(l.parentPhone||l.phone); });
     } else {
       let old=localStorage.getItem("learners");
       if(old){ learners=JSON.parse(old||"[]"); classConfig=JSON.parse(localStorage.getItem("classConfig")||"{}"); fullData.learners=learners; fullData.classConfig=classConfig; await saveAll(); }
     }
   }catch(e){ console.log("Firestore Load Failed (hidden):", e.message); }
+  applyStreamMode();
 }
 async function saveAll(){
   try{
-    fullData.learners=learners; fullData.classConfig=classConfig;
+    fullData.learners=learners; fullData.classConfig=classConfig; fullData.settings=settings;
     await db.collection("schoolData").doc("main").set(fullData);
     console.log("Saved to Firestore");
   }catch(e){ console.log("Save Failed (hidden):", e.message); throw e; }
 }
-async function manualSync(){ await loadAll(); onClassChange(); updateNextAdm(); renderLearners(); console.log("Synced from Firestore"); }
+async function manualSync(){ await loadAll(); onClassChange(); updateNextAdm(); renderLearners(); }
 function doAdminLogin(){let p=document.getElementById("adminPass").value;let saved=localStorage.getItem("adminPass")||"admin123";if(p!==saved){document.getElementById("loginMsg").textContent="Wrong password";return;}localStorage.setItem("loggedIn","admin");localStorage.setItem("loggedInAt",Date.now());openApp();}
 async function openApp(){document.getElementById("loginPage").style.display="none";document.getElementById("app").style.display="block";await loadAll();onClassChange();updateNextAdm();renderLearners();}
 function doLogout(){localStorage.removeItem("loggedIn");localStorage.removeItem("loggedInAt");location.href="index.html";}
-function getStreamsForClass(cls){let c=classConfig[cls];if(c&&c.streams&&c.streams.length)return c.streams;if(c&&typeof c.streams==="string")return c.streams.split(",").map(s=>s.trim()).filter(Boolean);return ["A","B"];}
-function onClassChange(){let cls=document.getElementById("lClass").value;let streams=getStreamsForClass(cls);let s=document.getElementById("lStream");s.innerHTML="";streams.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;s.appendChild(o);});document.getElementById("streamInfo").textContent="Streams set by Admin for "+cls+": "+streams.join(", ");let fs=document.getElementById("filterStream");if(fs){let prev=fs.value;fs.innerHTML='<option value="All">All Streams</option>';streams.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;fs.appendChild(o);});if(prev)fs.value=prev;}}
+function getStreamsForClass(cls){if(isSingleStream())return[getSingleStreamName()];let c=classConfig[cls];if(c&&c.streams&&c.streams.length)return c.streams;if(c&&typeof c.streams==="string")return c.streams.split(",").map(s=>s.trim()).filter(Boolean);return [getSingleStreamName()];}
+function onClassChange(){applyStreamMode();let cls=document.getElementById("lClass").value;let streams=getStreamsForClass(cls);let s=document.getElementById("lStream");s.innerHTML="";streams.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;s.appendChild(o);});document.getElementById("streamInfo").textContent="Streams set by Admin for "+cls+": "+streams.join(", ");let fs=document.getElementById("filterStream");if(fs){let prev=fs.value;fs.innerHTML='<option value="All">All Streams</option>';streams.forEach(v=>{let o=document.createElement("option");o.value=v;o.textContent=v;fs.appendChild(o);});if(prev)fs.value=prev;}}
 function getNextAdm(){let max=0;learners.forEach(l=>{let n=parseInt(l.admNo);if(!isNaN(n)&&n>max)max=n;});return String(max+1).padStart(3,"0");}
 function updateNextAdm(){let nxt=getNextAdm();document.getElementById("nextAdmTop").textContent=nxt;document.getElementById("nextAdmInfo").textContent="Next Adm: "+nxt;if(!document.getElementById("editAdm").value){document.getElementById("lAdm").value=nxt;}}
-function cleanPhone(p){ p=(p||"").replace(/[\s\-()]/g,""); if(p.startsWith("+")) p=p.slice(1); if(p.startsWith("254")&&p.length===12) p="0"+p.slice(3); return p; }
+function cleanPhone(p){ p=(p||"").replace(/[^0-9]/g,""); if(p.startsWith("254")&&p.length===12) p="0"+p.slice(3); if(p.length===9&&p.startsWith("7")) p="0"+p; return p; }
 function makeUsernameFromPhone(phone){ phone=cleanPhone(phone); if(!phone) return ""; return phone+"@konjraschool"; }
 function onParentPhoneChange(){ document.getElementById("lParentUser").value=makeUsernameFromPhone(document.getElementById("lPhone").value); }
 function previewPhoto(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=e=>{let img=new Image();img.onload=()=>{let canvas=document.createElement("canvas");let w=300,h=360;canvas.width=w;canvas.height=h;let ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);let ratio=Math.max(w/img.width,h/img.height);let nw=img.width*ratio,nh=img.height*ratio;ctx.drawImage(img,(w-nw)/2,(h-nh)/2,nw,nh);let compressed=canvas.toDataURL("image/jpeg",0.7);let p=document.getElementById("photoPreview");p.src=compressed;p.style.display="block";p.dataset.photo=compressed;};img.src=e.target.result;};r.readAsDataURL(f);}
 async function saveLearner(){
-  let btn=document.getElementById("saveBtn");
-  let msg=document.getElementById("saveMsg");
-  btn.textContent="Saving..."; btn.disabled=true;
-  msg.textContent="Saving..."; msg.style.color="orange";
+  let btn=document.getElementById("saveBtn");let msg=document.getElementById("saveMsg");
+  btn.textContent="Saving..."; btn.disabled=true;msg.textContent="Saving..."; msg.style.color="orange";
   try{
     let adm=document.getElementById("lAdm").value.trim(); if(!adm) adm=getNextAdm();
     let name=document.getElementById("lName").value.trim().toUpperCase();
     let gender=document.getElementById("lGender").value;
     let cls=document.getElementById("lClass").value;
-    let stream=document.getElementById("lStream").value;
+    let stream=isSingleStream()?getSingleStreamName():document.getElementById("lStream").value;
     let parent=document.getElementById("lParent").value.trim().toUpperCase();
     let phone=cleanPhone(document.getElementById("lPhone").value.trim());
     let parentUser=document.getElementById("lParentUser").value.trim() || makeUsernameFromPhone(phone);
@@ -173,7 +186,7 @@ async function saveLearner(){
     }else{
       if(learners.find(l=>String(l.admNo)===String(adm))) throw new Error("Adm No "+adm+" already exists!");
       learners.push({admNo:adm,name:name,gender:gender,className:cls,stream:stream,parentName:parent,parentPhone:phone,phone:phone,parentUsername:parentUser,photo:photo});
-      msg.textContent=" ✅ Saved "+name+" in "+cls+" "+stream+" — Parent Login: "+parentUser+" / "+adm;
+      msg.textContent=" ✅ Saved "+name+" in "+cls+(isSingleStream()?"":" "+stream)+" — Parent Login: "+parentUser+" / "+adm;
     }
     await Promise.all([saveAll(), delay]);
     msg.style.color="green"; btn.textContent="Saved ✅";
@@ -185,17 +198,22 @@ async function saveLearner(){
 function resetForm(){document.getElementById("lAdm").value="";document.getElementById("lName").value="";document.getElementById("lParent").value="";document.getElementById("lPhone").value="";document.getElementById("lParentUser").value="";document.getElementById("lPhoto").value="";let p=document.getElementById("photoPreview");p.style.display="none";p.dataset.photo="";p.src="";document.getElementById("editAdm").value="";document.getElementById("formTitle").textContent="➕ Admit New Learner";document.getElementById("saveBtn").textContent="💾 Save Learner";updateNextAdm();}
 function editLearner(adm){let l=learners.find(x=>String(x.admNo)===String(adm));if(!l)return;document.getElementById("lAdm").value=l.admNo;document.getElementById("lName").value=(l.name||"").toUpperCase();document.getElementById("lGender").value=l.gender||"Boy";document.getElementById("lClass").value=l.className;onClassChange();document.getElementById("lStream").value=l.stream||"";document.getElementById("lParent").value=(l.parentName||"").toUpperCase();document.getElementById("lPhone").value=l.parentPhone||l.phone||"";document.getElementById("lParentUser").value=l.parentUsername||makeUsernameFromPhone(l.parentPhone||l.phone||"");let p=document.getElementById("photoPreview");if(l.photo){p.src=l.photo;p.style.display="block";p.dataset.photo=l.photo;}else{p.style.display="none";p.dataset.photo="";}document.getElementById("editAdm").value=l.admNo;document.getElementById("formTitle").textContent="✏️ Edit Learner - "+l.name;document.getElementById("saveBtn").textContent="✅ Update Learner";window.scrollTo(0,0);}
 async function deleteLearner(adm){if(!confirm("Delete learner Adm "+adm+"? This will NOT delete marks."))return;learners=learners.filter(l=>String(l.admNo)!==String(adm));await saveAll();updateNextAdm();renderLearners();}
+function fixClassName(c){c=String(c||"").trim();if(/^pp\d$/i.test(c))return c.toUpperCase();if(/^\d+$/.test(c))return "Grade "+c;if(/^grade\s*\d+$/i.test(c))return "Grade "+c.replace(/\D/g,"");return c;}
+function bulkParseLearners(text){let out=[];String(text||"").split("\n").forEach(line=>{line=line.trim();if(!line)return;if(line.toLowerCase().startsWith("adm"))return;let parts=line.split(/[\t,;]+/).map(p=>p.trim());if(parts.length<2)return;let adm=parts[0],name=(parts[1]||"").toUpperCase();let className=fixClassName(parts[2]||"");let stream=isSingleStream()?getSingleStreamName():(parts[3]||getSingleStreamName());let g=(parts[4]||"").toUpperCase();let gender=g.startsWith("B")||g==="M"||g.startsWith("MALE")?"Boy":g.startsWith("G")||g==="F"||g.startsWith("FEMALE")?"Girl":parts[4]||"";let phone=cleanPhone(parts[5]||"");out.push({admNo:String(adm),name:name,className:className,stream:stream,gender:gender,parentName:"",parentPhone:phone,phone:phone,parentUsername:makeUsernameFromPhone(phone),photo:""});});return out;}
+function bulkPreviewLearners(){let list=bulkParseLearners(document.getElementById("bulkLearners").value);document.getElementById("bulkMsg").textContent="Preview: "+list.length+" learners";document.getElementById("bulkPreviewArea").innerHTML="<table><thead><tr><th>Adm</th><th>Name</th><th>Class</th>"+(isSingleStream()?'':'<th>Stream</th>')+"<th>Gender</th><th>Phone</th></tr></thead><tbody>"+list.map(r=>"<tr><td>"+r.admNo+"</td><td class='left'>"+r.name+"</td><td>"+r.className+"</td>"+(isSingleStream()?'':"<td>"+r.stream+"</td>")+"<td>"+r.gender+"</td><td>"+(r.phone||"— NO PHONE")+"</td></tr>").join("")+"</tbody></table>";}
+async function bulkAddLearners(){let list=bulkParseLearners(document.getElementById("bulkLearners").value);if(!list.length){alert("Paste learners first");return;}if(!confirm("Add "+list.length+" learners?"))return;let added=0,skipped=0;list.forEach(r=>{if(learners.find(s=>String(s.admNo)===String(r.admNo))){skipped++;return;}learners.push(r);added++;});await saveAll();updateNextAdm();renderLearners();document.getElementById("bulkMsg").textContent="✅ Added: "+added+" | Skipped duplicates: "+skipped;document.getElementById("bulkLearners").value="";document.getElementById("bulkPreviewArea").innerHTML="";alert("Bulk Done ✅ Added "+added);}
+function renderMissingPhones(){let area=document.getElementById("missingPhonesArea");let missing=learners.filter(l=>!(l.parentPhone||l.phone));area.innerHTML=missing.length?"<p><b>"+missing.length+" without phone</b></p><table><thead><tr><th>Adm</th><th>Name</th><th>Class</th></tr></thead><tbody>"+missing.map(l=>"<tr><td>"+l.admNo+"</td><td class='left'>"+l.name+"</td><td>"+l.className+"</td></tr>").join("")+"</tbody></table>":"<p>✅ All learners have a phone.</p>";}
 function renderLearners(){
+  applyStreamMode();
   let fc=document.getElementById("filterClass").value;let fs=document.getElementById("filterStream").value;
   let src=(document.getElementById("searchL").value||"").toLowerCase();
-  let list=learners.filter(l=>(fc==="All"||l.className===fc)&&(fs==="All"||(l.stream||"")===fs)&&(!src||(l.name||"").toLowerCase().includes(src)||String(l.admNo).includes(src)||String(l.parentPhone||"").includes(src)||String(l.parentUsername||"").toLowerCase().includes(src)));
+  let list=learners.filter(l=>(fc==="All"||l.className===fc)&&(isSingleStream()||fs==="All"||(l.stream||"")===fs)&&(!src||(l.name||"").toLowerCase().includes(src)||String(l.admNo).includes(src)||String(l.parentPhone||"").includes(src)||String(l.parentUsername||"").toLowerCase().includes(src)));
   document.getElementById("lCount").textContent=learners.length;
-  let h='<table><thead><tr><th>Photo</th><th>Adm</th><th>Name</th><th>Class</th><th>Stream</th><th>Gender</th><th>Parent Phone</th><th>Parent Login</th><th>Action</th></tr></thead><tbody>';
+  let h='<table><thead><tr><th>Photo</th><th>Adm</th><th>Name</th><th>Class</th>'+(isSingleStream()?'':'<th>Stream</th>')+'<th>Gender</th><th>Parent Phone</th><th>Parent Login</th><th>Action</th></tr></thead><tbody>';
   list.forEach(l=>{
     let photoCell=l.photo?'<img src="'+l.photo+'" class="photo">':'<div class="photoEmpty">'+(l.name||"?").charAt(0)+'</div>';
     let pUser=l.parentUsername||makeUsernameFromPhone(l.parentPhone||l.phone||"")||l.admNo;
-    let pPass=l.admNo;
-    h+='<tr><td>'+photoCell+'</td><td>'+l.admNo+'</td><td class="left"><b>'+l.name+'</b></td><td>'+l.className+'</td><td>'+(l.stream||"-")+'</td><td>'+(l.gender||"-")+'</td><td>'+(l.parentPhone||l.phone||"-")+'</td><td style="font-size:11px;text-align:left">User: '+pUser+'<br>Pass: '+pPass+'</td><td><button class="orange small" onclick="editLearner(\''+l.admNo+'\')">Edit</button><button class="red small" onclick="deleteLearner(\''+l.admNo+'\')">Delete</button></td></tr>';
+    h+='<tr><td>'+photoCell+'</td><td>'+l.admNo+'</td><td class="left"><b>'+l.name+'</b></td><td>'+l.className+'</td>'+(isSingleStream()?'':'<td>'+(l.stream||"-")+'</td>')+'<td>'+(l.gender||"-")+'</td><td>'+(l.parentPhone||l.phone||"-")+'</td><td style="font-size:11px;text-align:left">User: '+pUser+'<br>Pass: '+l.admNo+'</td><td><button class="orange small" onclick="editLearner(\''+l.admNo+'\')">Edit</button><button class="red small" onclick="deleteLearner(\''+l.admNo+'\')">Delete</button></td></tr>';
   });
   h+='</tbody></table>';if(!list.length)h='<p>No learners found.</p>';
   document.getElementById("learnerList").innerHTML=h;
