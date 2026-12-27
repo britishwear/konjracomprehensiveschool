@@ -68,30 +68,55 @@ function onStreamModeChange(){let m=document.getElementById("setStreamMode").val
 function updateStatus(){document.getElementById("currentStatus").textContent="Active: "+active.year+" | "+active.term+" | "+active.exam+" | Stream: "+(isSingleStream()?"Single ("+getSingleStreamName()+")":"Multi")+" | Learners: "+learners.length;}
 function fillSettings(){document.getElementById("setSchool").value=settings.schoolName||"";document.getElementById("setAddress").value=settings.address||"";document.getElementById("setMotto").value=settings.motto||"";document.getElementById("setHeadTeacher").value=settings.headTeacher||"";document.getElementById("setPoints").value=settings.points||"789";document.getElementById("setStreamRank").value=settings.streamRank||"yes";document.getElementById("setClassRank").value=settings.classRank||"yes";document.getElementById("setShowLogoReport").value=settings.showLogoReport||"yes";document.getElementById("setClosingDate").value=settings.closingDate||"";document.getElementById("setOpeningDate").value=settings.openingDate||"";let sm=document.getElementById("setStreamMode");if(sm)sm.value=getStreamMode();let sn=document.getElementById("setSingleStreamName");if(sn){sn.value=getSingleStreamName();sn.disabled=!isSingleStream();}["ctEE","ctME","ctAE","ctBE","htEE","htME","htAE","htBE"].forEach(k=>{let e=document.getElementById(k);if(e)e.value=settings[k]||"";});let logo=settings.schoolLogo||localStorage.getItem("schoolLogo");if(logo){let p=document.getElementById("logoPreview");p.src=logo;p.style.display="block";}document.getElementById("activePreview").textContent="Active: "+active.year+" | "+active.term+" | "+active.exam;}
 function getLogoHtml(){let logo=settings.schoolLogo||localStorage.getItem("schoolLogo");if(logo)return'<img src="'+logo+'" style="width:50px;height:50px;object-fit:contain;border:1px solid #000;border-radius:6px">';return'<div style="width:50px;height:50px;display:flex;align-items:center;justify-content:center;font-size:28px;border:1px solid #000;border-radius:6px;background:#fff">🏫</div>';}
-function getSubjectTeacherName(subj,cls,stream){
-    try{
-    subj=String(subj||"").trim();
-    cls=String(cls||"").trim();
-    stream=String(stream||"").trim();
-    //newest teacher wins -search from LAST TO FIRST
-    for(let i=teachers.length-1;i>=0;i--){
-        let t=teachers[i];
-        let a=t.allocations||[];
-        for(let x of a){
-            let c=String(x.className||x.class||"").trim();
-            let s=String(x.subject||"").trim();
-            let st=String(x.stream||"").trim();
-            if(s===subj && c===cls && (!st || st===stream )) return t.name||t.username||"";
-        }
-    }
-    // Fallback -od subjects list, newest first
-    for(let i=teachers.length-1; i>=0;i--){
-        let t=teachers[i];
-        if(t.subjects && t.subjects.includes(subj) && (!t.className || t.className===cls)) return t.name||t.username||"";
+function getSubjectTeacherName(subj, cls, stream){
+  subj = String(subj||"").trim();
+  cls = String(cls||"").trim();
+  stream = String(stream||"").trim();
+  const getAllocs=(t) =>{
+    if(typeof normalizeAllocations==="function") return normallizeAllocations(t);
+    return t.allocations || [];
+  };
 
-    }
-}catch(e){}
-    return "";
+
+
+  // 1. Multi stream: Exact allocation: Class + Stream + Subject (best)
+  if(stream){
+
+  
+  for(let t of teachers){
+    if(getAllocs(t).some(a=>
+      String(a.subject||"").trim()===subj &&
+      String(a.className||a.class||"").trim() === cls &&
+      String(a.stream||"").trim()===stream
+    )) return t.name || t.username || "";
+  }
+}
+  //single stream or fall back: class+subject (no stream in allocation)
+  for(let t of teachers){
+    if(getAllocs(t).some(a=>
+
+      
+      String(a.subject||"").trim() === subj &&
+      String(a.className||a.class||"").trim() === cls &&
+      !String(a.stream||"").trim()
+  
+      
+    )) return t.name || t.username || "";
+  }
+
+  // 3. Allocation: Class + Subject (any stream)
+  for(let t of teachers){
+    if(getAllocs(t).some(a=>
+     String(a.subject||"").trim() === subj &&
+      String(a.className||a.class||"").trim() === cls
+   
+      
+    )) return t.name || t.username || "";
+  }
+
+  // 4. Fallback: old Subjects list
+  let t = teachers.find(x => (x.subjects || []).includes(subj) && (!x.className || x.className === cls));
+  return t ? (t.name || t.username) : "";
 }
 function removeDuplicateAllocations(newT){
     let myAlloc=newT.allocations||[];

@@ -155,7 +155,56 @@ function getPoints(g){return{"EE1":8,"EE2":7,"ME1":6,"ME2":5,"AE1":4,"AE2":3,"BE
 function showPointsFor(c){let v=settings.points||"789";if(v==="none")return false;if(v==="all")return true;return["Grade 7","Grade 8","Grade 9"].includes(c);}
 function subjectsForClass(cls){if(cls==="PP1"||cls==="PP2")return["Mathematics Activities","Reading Activities","Kiswahili Activities","Environmental Activities","Creative Activities","English Activities","Psychomotor"];if(cls==="Grade 7"||cls==="Grade 8"||cls==="Grade 9")return["Mathematics","English","Kiswahili","Integrated Science","Pre-Technical Studies","Social Studies","CRE","Agriculture","Creative Arts & Sports"];if(cls==="Grade 4"||cls==="Grade 5"||cls==="Grade 6")return["Mathematics","English","Kiswahili","Science & Technology","Social Studies","CRE","Creative Arts","Agriculture"];return["Mathematics","English","Kiswahili","Science & Technology","Social Studies","CRE","Creative Arts"];}
 function formatDateNice(d){if(!d)return"";try{let dt=new Date(d+"T00:00:00");if(isNaN(dt))return d;return dt.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});}catch(e){return d;}}
-function getSubjectTeacherName(subj,cls){let t=teachers.find(x=>normalizeAllocations(x).some(a=>a.subject===subj&&a.className===cls))||teachers.find(x=>(x.subjects||[]).includes(subj)&&(!x.className||x.className===cls));return t?(t.name||t.username):"";}
+function getSubjectTeacherName(subj, cls, stream){
+  subj = String(subj||"").trim();
+  cls = String(cls||"").trim();
+  stream = String(stream||"").trim();
+  const getAllocs=(t) =>{
+    if(typeof normalizeAllocations==="function") return normallizeAllocations(t);
+    return t.allocations || [];
+  };
+
+
+
+  // 1. Multi stream: Exact allocation: Class + Stream + Subject (best)
+  if(stream){
+
+  
+  for(let t of teachers){
+    if(getAllocs(t).some(a=>
+      String(a.subject||"").trim()===subj &&
+      String(a.className||a.class||"").trim() === cls &&
+      String(a.stream||"").trim()===stream
+    )) return t.name || t.username || "";
+  }
+}
+  //single stream or fall back: class+subject (no stream in allocation)
+  for(let t of teachers){
+    if(getAllocs(t).some(a=>
+
+      
+      String(a.subject||"").trim() === subj &&
+      String(a.className||a.class||"").trim() === cls &&
+      !String(a.stream||"").trim()
+  
+      
+    )) return t.name || t.username || "";
+  }
+
+  // 3. Allocation: Class + Subject (any stream)
+  for(let t of teachers){
+    if(getAllocs(t).some(a=>
+     String(a.subject||"").trim() === subj &&
+      String(a.className||a.class||"").trim() === cls
+   
+      
+    )) return t.name || t.username || "";
+  }
+
+  // 4. Fallback: old Subjects list
+  let t = teachers.find(x => (x.subjects || []).includes(subj) && (!x.className || x.className === cls));
+  return t ? (t.name || t.username) : "";
+}
 function getClassTeacher(cls,stream){for(let x of teachers){let info=getClassTeacherInfo(x);if(info.cls===cls&&(isSingleStream()||!stream||!info.stream||info.stream===stream))return x.name||x.username||"";}let t=teachers.find(x=>x.className===cls);return t?(t.name||t.username||""):"";}
 function getLearnerTermTotal(admNo,term,cls){let termExams=exams.filter(e=>e.term===term).map(e=>e.name);if(!termExams.length)termExams=[active.exam];let total=0;subjectsForClass(cls).forEach(s=>{let sum=0,cnt=0;termExams.forEach(ex=>{let m=allMarks.find(x=>x.admNo===admNo&&x.subject===s&&x.term===term&&x.exam===ex);if(m){sum+=Number(m.marks);cnt++;}});total+=(cnt?sum/cnt:0);});return total;}
 function getReportPositions(admNo,term,cls,stream){let cl=learners.filter(l=>l.className===cls);let ct=cl.map(l=>({admNo:l.admNo,total:getLearnerTermTotal(l.admNo,term,cls)})).sort((a,b)=>b.total-a.total);let cp=ct.findIndex(x=>String(x.admNo)===String(admNo))+1;let sl=isSingleStream()?cl:cl.filter(l=>(l.stream||"")===stream);let st=sl.map(l=>({admNo:l.admNo,total:getLearnerTermTotal(l.admNo,term,cls)})).sort((a,b)=>b.total-a.total);let sp=st.findIndex(x=>String(x.admNo)===String(admNo))+1;return{classPos:cp||0,classTotal:cl.length,streamPos:sp||0,streamTotal:sl.length};}
@@ -165,7 +214,7 @@ function fillReportSelects(){let t=document.getElementById("repTerm");if(t){t.in
 function loadRepLearners(){let s=document.getElementById("repLearner");if(!s)return;s.innerHTML="";learners.filter(l=>l.className===myClassTeacherClass&&learnerInStream(l,myClassTeacherStream)).forEach(l=>{let o=document.createElement("option");o.value=l.admNo;o.textContent=l.name+" ("+l.admNo+")";s.appendChild(o);});}
 function canSeeReportCard(term,cls,stream,exam){if(!currentTeacher||String(myClassTeacherClass||"")!==String(cls||""))return false;return(reportReleases||[]).some(r=>r.term===term&&r.className===cls&&r.exam===exam&&(isSingleStream()||!r.stream||!stream||r.stream===stream));}
 function checkReleaseGate(){if(!currentTeacher)return;applyStreamMode();let term=document.getElementById("repTerm").value,exam=document.getElementById("repExam").value,cls=myClassTeacherClass||"",stream=myClassTeacherStream||"";document.getElementById("repClass").value=cls;document.getElementById("repStream").value=stream;let gate=document.getElementById("releaseGateArea"),btns=document.getElementById("reportButtons"),area=document.getElementById("reportArea");let where=cls+(isSingleStream()?"":" "+stream);if(!cls){gate.innerHTML='<div class="lockBox"><h3>🔒 You Are Not Assigned As Class Teacher</h3></div>';btns.style.display="none";area.innerHTML="";return;}if(canSeeReportCard(term,cls,stream,exam)){gate.innerHTML='<div class="unlockBox">✅ <b>RELEASED By Admin</b> — '+where+' | '+term+' | '+exam+'</div>';btns.style.display="block";loadRepLearners();}else{gate.innerHTML='<div class="lockBox"><h3>🔒 Report Cards Not Released By Admin Yet</h3><p>Class: <b>'+where+'</b> | Term: <b>'+term+'</b> | Exam: <b>'+exam+'</b></p></div>';btns.style.display="none";area.innerHTML="";}}
-function buildOneReport(admNo,term){let cls=myClassTeacherClass,stream=myClassTeacherStream,exam=document.getElementById("repExam").value;if(!canSeeReportCard(term,cls,stream,exam))return'<div class="lockBox"><h3>🔒 Not Released By Admin</h3></div>';let l=learners.find(x=>String(x.admNo)===String(admNo));if(!l)return"";let termExams=exams.filter(e=>e.term===term).map(e=>e.name);if(!termExams.length)termExams=[active.exam];let subjects=subjectsForClass(cls),totalForGroup=0,totalPoints=0,rowsHtml="";subjects.forEach(s=>{let cells=[],sum=0,cnt=0;termExams.forEach(ex=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===s&&x.term===term&&x.exam===ex);if(m){cells.push(m.marks+" "+getGrade(m.marks));sum+=Number(m.marks);cnt++;}else cells.push("-");});let avg=cnt?sum/cnt:0,grade=cnt?getGrade(avg):"-";totalForGroup+=avg;if(cnt&&showPointsFor(cls))totalPoints+=getPoints(grade);rowsHtml+="<tr><td class='left'>"+s+"</td>"+cells.map(c=>"<td>"+c+"</td>").join("")+"<td><b>"+grade+"</b></td><td class='left'>"+getSubjectTeacherName(s,cls)+"</td></tr>";});let termAvg=subjects.length?totalForGroup/subjects.length:0,group=getGroup(termAvg),ct="",ht="";if(termAvg>=90){ct=settings.ctEE;ht=settings.htEE;}else if(termAvg>=58){ct=settings.ctME;ht=settings.htME;}else if(termAvg>=21){ct=settings.ctAE;ht=settings.htAE;}else{ct=settings.ctBE;ht=settings.htBE;}let photo=l.photo?'<img src="'+l.photo+'" class="rcPhoto">':'<div class="rcPhotoEmpty">'+(l.name||"?").charAt(0)+'</div>';let pos=getReportPositions(l.admNo,term,cls,l.stream||"");return'<div class="card reportPage"><div class="rcTop"><div>'+getReportLogoHtml()+'</div><div class="rcSchool"><h1>'+settings.schoolName+'</h1><p>'+(settings.address||"")+' | '+(settings.motto||"")+'</p></div>'+photo+'</div><div class="rcTitle">Report Card - '+term+'</div><table class="rcInfo"><tr><td><b>Name:</b> '+l.name+'</td><td><b>Adm No:</b> '+l.admNo+'</td></tr><tr><td><b>Class:</b> '+cls+(isSingleStream()?"":" "+(l.stream||""))+'</td><td><b>Gender:</b> '+(l.gender||"-")+'</td></tr></table><table class="rcTable"><thead><tr><th>Subject</th>'+termExams.map(e=>"<th>"+e+"</th>").join("")+'<th>Grade</th><th>Teacher</th></tr></thead><tbody>'+rowsHtml+'</tbody></table><p><b>Subjects: '+subjects.length+' &nbsp; Total: '+Math.round(totalForGroup)+' / '+(subjects.length*100)+' &nbsp; Average: '+termAvg.toFixed(1)+'% &nbsp; Overall Grade: '+getGrade(termAvg)+' &nbsp; Group: '+group+'</b> '+(showPointsFor(cls)?'<b>Total Points: '+totalPoints+'</b>':"")+'</p><p><b>Class Position: '+(settings.classRank!=="no"?pos.classPos+" / "+pos.classTotal:"-")+(isSingleStream()?"":' &nbsp; | &nbsp; Stream Position: '+(settings.streamRank!=="no"?pos.streamPos+" / "+pos.streamTotal:"-"))+'</b></p><p><b>Class Teacher Comment:</b> '+ct+'</p><p><b>Headteacher Comment:</b> '+ht+'</p><p style="border:1px solid #000;padding:8px;background:#f9f9f9;"><b>Closing Date: '+(settings.closingDate?formatDateNice(settings.closingDate):"-")+' &nbsp; | &nbsp; Next Term Opening Date: '+(settings.openingDate?formatDateNice(settings.openingDate):"-")+'</b></p><div class="sig"><div>Class Teacher: '+getClassTeacher(cls,stream)+'</div><div>Headteacher: '+(settings.headTeacher||"")+'</div><div>Parent Signature</div></div></div>';}
+function buildOneReport(admNo,term){let cls=myClassTeacherClass,stream=myClassTeacherStream,exam=document.getElementById("repExam").value;if(!canSeeReportCard(term,cls,stream,exam))return'<div class="lockBox"><h3>🔒 Not Released By Admin</h3></div>';let l=learners.find(x=>String(x.admNo)===String(admNo));if(!l)return"";let termExams=exams.filter(e=>e.term===term).map(e=>e.name);if(!termExams.length)termExams=[active.exam];let subjects=subjectsForClass(cls),totalForGroup=0,totalPoints=0,rowsHtml="";subjects.forEach(s=>{let cells=[],sum=0,cnt=0;termExams.forEach(ex=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===s&&x.term===term&&x.exam===ex);if(m){cells.push(m.marks+" "+getGrade(m.marks));sum+=Number(m.marks);cnt++;}else cells.push("-");});let avg=cnt?sum/cnt:0,grade=cnt?getGrade(avg):"-";totalForGroup+=avg;if(cnt&&showPointsFor(cls))totalPoints+=getPoints(grade);rowsHtml+="<tr><td class='left'>"+s+"</td>"+cells.map(c=>"<td>"+c+"</td>").join("")+"<td><b>"+grade+"</b></td><td class='left'>"+getSubjectTeacherName(s,cls,l.stream || "")+"</td></tr>";});let termAvg=subjects.length?totalForGroup/subjects.length:0,group=getGroup(termAvg),ct="",ht="";if(termAvg>=90){ct=settings.ctEE;ht=settings.htEE;}else if(termAvg>=58){ct=settings.ctME;ht=settings.htME;}else if(termAvg>=21){ct=settings.ctAE;ht=settings.htAE;}else{ct=settings.ctBE;ht=settings.htBE;}let photo=l.photo?'<img src="'+l.photo+'" class="rcPhoto">':'<div class="rcPhotoEmpty">'+(l.name||"?").charAt(0)+'</div>';let pos=getReportPositions(l.admNo,term,cls,l.stream||"");return'<div class="card reportPage"><div class="rcTop"><div>'+getReportLogoHtml()+'</div><div class="rcSchool"><h1>'+settings.schoolName+'</h1><p>'+(settings.address||"")+' | '+(settings.motto||"")+'</p></div>'+photo+'</div><div class="rcTitle">Report Card - '+term+'</div><table class="rcInfo"><tr><td><b>Name:</b> '+l.name+'</td><td><b>Adm No:</b> '+l.admNo+'</td></tr><tr><td><b>Class:</b> '+cls+(isSingleStream()?"":" "+(l.stream||""))+'</td><td><b>Gender:</b> '+(l.gender||"-")+'</td></tr></table><table class="rcTable"><thead><tr><th>Subject</th>'+termExams.map(e=>"<th>"+e+"</th>").join("")+'<th>Grade</th><th>Teacher</th></tr></thead><tbody>'+rowsHtml+'</tbody></table><p><b>Subjects: '+subjects.length+' &nbsp; Total: '+Math.round(totalForGroup)+' / '+(subjects.length*100)+' &nbsp; Average: '+termAvg.toFixed(1)+'% &nbsp; Overall Grade: '+getGrade(termAvg)+' &nbsp; Group: '+group+'</b> '+(showPointsFor(cls)?'<b>Total Points: '+totalPoints+'</b>':"")+'</p><p><b>Class Position: '+(settings.classRank!=="no"?pos.classPos+" / "+pos.classTotal:"-")+(isSingleStream()?"":' &nbsp; | &nbsp; Stream Position: '+(settings.streamRank!=="no"?pos.streamPos+" / "+pos.streamTotal:"-"))+'</b></p><p><b>Class Teacher Comment:</b> '+ct+'</p><p><b>Headteacher Comment:</b> '+ht+'</p><p style="border:1px solid #000;padding:8px;background:#f9f9f9;"><b>Closing Date: '+(settings.closingDate?formatDateNice(settings.closingDate):"-")+' &nbsp; | &nbsp; Next Term Opening Date: '+(settings.openingDate?formatDateNice(settings.openingDate):"-")+'</b></p><div class="sig"><div>Class Teacher: '+getClassTeacher(cls,stream)+'</div><div>Headteacher: '+(settings.headTeacher||"")+'</div><div>Parent Signature</div></div></div>';}
 function renderOneReport(){let term=document.getElementById("repTerm").value,adm=document.getElementById("repLearner").value,exam=document.getElementById("repExam").value;if(!canSeeReportCard(term,myClassTeacherClass,myClassTeacherStream,exam)){checkReleaseGate();return;}document.getElementById("reportArea").innerHTML=buildOneReport(adm,term);}
 function renderAllReports(){let term=document.getElementById("repTerm").value,exam=document.getElementById("repExam").value;if(!canSeeReportCard(term,myClassTeacherClass,myClassTeacherStream,exam)){checkReleaseGate();return;}document.getElementById("reportArea").innerHTML=learners.filter(l=>l.className===myClassTeacherClass&&learnerInStream(l,myClassTeacherStream)).map(l=>buildOneReport(l.admNo,term)).join("");}
 window.onload=async function(){await loadAll();if(localStorage.getItem("loggedIn")==="teacher"){openApp(null);}};
