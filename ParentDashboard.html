@@ -8,15 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyA2URPljnzn6nRZOz1aAcbbQp2vohBuED0",
-  authDomain: "examsystem-fb6c6.firebaseapp.com",
-  projectId: "examsystem-fb6c6",
-  storageBucket: "examsystem-fb6c6.firebasestorage.app",
-  messagingSenderId: "573152131480",
-  appId: "1:573152131480:web:cdf7e9351a16ffae5f53ed",
-  measurementId: "G-02X25ZTB0F"
-};
+const firebaseConfig = {/* PASTE YOUR FIREBASE CONFIG HERE */};
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 </script>
@@ -67,7 +59,7 @@ body.single-stream .stream-col{display:none!important}
 @media print{body{background:#fff;padding:0}.noPrint{display:none!important}.card{box-shadow:none;border:none;padding:0;margin:0}.reportPage{page-break-after:always}@page{margin:10mm}}
 </style>
 <body>
-<div class="topHeader"><h1>🏫 KONJRA COMPREHENSIVE SCHOOL</h1><p>Parent Dashboard • Report Cards • Assignments • Announcements</p></div>
+<div class="topHeader"><h1>🏫 KONJRA COMPREHENSIVE SCHOOL</h1><p>Parent Dashboard</p></div>
 <div id="loginPage">
   <div class="loginBox">
     <h2 style="margin-top:0">👨‍👩‍👧 PARENT LOGIN</h2>
@@ -96,8 +88,9 @@ body.single-stream .stream-col{display:none!important}
   </div>
   <div class="card noPrint">
     <h3 style="margin-top:0">📄 Report Card</h3>
+    <p id="activeBanner" style="background:#FFF8DB;border:2px solid #D9A800;padding:10px;border-radius:10px;font-weight:bold">🔒 Loading Active Exam from Admin...</p>
     <label style="font-size:13px;font-weight:bold">Term:</label>
-    <select id="repTerm" onchange="renderReport();renderMarks()" style="max-width:300px"></select>
+    <select id="repTerm" disabled style="max-width:300px;background:#EEF3F8"></select>
     <div style="margin-top:10px">
       <button class="green" onclick="renderReport()">View Report Card</button>
       <button onclick="window.print()">🖨️ Print</button>
@@ -121,52 +114,11 @@ function getPoints(g){return {"EE1":8,"EE2":7,"ME1":6,"ME2":5,"AE1":4,"AE2":3,"B
 function showPointsFor(c){let v=settings.points||"789";if(v==="none")return false;if(v==="all")return true;return ["Grade 7","Grade 8","Grade 9"].includes(c);}
 function subjectsForClass(cls){if(cls==="PP1"||cls==="PP2")return ["Mathematics Activities","Reading Activities","Kiswahili Activities","Environmental Activities","Creative Activities","English Activities","Psychomotor"];if(cls==="Grade 7"||cls==="Grade 8"||cls==="Grade 9")return ["Mathematics","English","Kiswahili","Integrated Science","Pre-Technical Studies","Social Studies","CRE","Agriculture","Creative Arts & Sports"];if(cls==="Grade 4"||cls==="Grade 5"||cls==="Grade 6")return ["Mathematics","English","Kiswahili","Science & Technology","Social Studies","CRE","Creative Arts","Agriculture"];return ["Mathematics","English","Kiswahili","Science & Technology","Social Studies","CRE","Creative Arts"];}
 function getSubjectTeacherName(subj, cls, stream ){
-  subj = String(subj||"").trim();
-  cls = String(cls||"").trim();
-  stream = String(stream||"").trim();
-  const getAllocs=(t) =>{
-    if(typeof normalizeAllocations==="function") return normallizeAllocations(t);
-    return t.allocations || [];
-  };
-
-
-
-  // 1. Multi stream: Exact allocation: Class + Stream + Subject (best)
-  if(stream){
-
-  
-  for(let t of teachers){
-    if(getAllocs(t).some(a=>
-      String(a.subject||"").trim()===subj &&
-      String(a.className||a.class||"").trim() === cls &&
-      String(a.stream||"").trim()===stream
-    )) return t.name || t.username || "";
-  }
-}
-  //single stream or fall back: class+subject (no stream in allocation)
-  for(let t of teachers){
-    if(getAllocs(t).some(a=>
-
-      
-      String(a.subject||"").trim() === subj &&
-      String(a.className||a.class||"").trim() === cls &&
-      !String(a.stream||"").trim()
-  
-      
-    )) return t.name || t.username || "";
-  }
-
-  // 3. Allocation: Class + Subject (any stream)
-  for(let t of teachers){
-    if(getAllocs(t).some(a=>
-     String(a.subject||"").trim() === subj &&
-      String(a.className||a.class||"").trim() === cls
-   
-      
-    )) return t.name || t.username || "";
-  }
-
-  // 4. Fallback: old Subjects list
+  subj = String(subj||"").trim(); cls = String(cls||"").trim(); stream = String(stream||"").trim();
+  const getAllocs=(t) =>{ return t.allocations || []; };
+  if(stream){ for(let t of teachers){ if(getAllocs(t).some(a=>String(a.subject||"").trim()===subj && String(a.className||a.class||"").trim() === cls && String(a.stream||"").trim()===stream)) return t.name || t.username || ""; } }
+  for(let t of teachers){ if(getAllocs(t).some(a=>String(a.subject||"").trim() === subj && String(a.className||a.class||"").trim() === cls && !String(a.stream||"").trim())) return t.name || t.username || ""; }
+  for(let t of teachers){ if(getAllocs(t).some(a=>String(a.subject||"").trim() === subj && String(a.className||a.class||"").trim() === cls)) return t.name || t.username || ""; }
   let t = teachers.find(x => (x.subjects || []).includes(subj) && (!x.className || x.className === cls));
   return t ? (t.name || t.username) : "";
 }
@@ -175,7 +127,7 @@ function formatDateNice(d){if(!d)return "-";try{let dt=new Date(d+"T00:00:00");i
 function updateDatesDisplay(){let txt="<b>Closing Date: "+formatDateNice(settings.closingDate)+" &nbsp;|&nbsp; Next Term Opening Date: "+formatDateNice(settings.openingDate)+"</b>";let el=document.getElementById("datesArea");if(el)el.innerHTML=txt;let el2=document.getElementById("datesLogin");if(el2)el2.innerHTML=txt;}
 async function loadAll(){
   try{let snap=await db.collection("schoolData").doc("main").get();if(snap.exists){let d=snap.data();learners=d.learners||[];allMarks=d.allMarks||[];terms=d.terms||[];exams=d.exams||[];teachers=d.teachers||[];published=d.published||[];settings=d.settings||{};active=d.active||{};assignments=d.assignments||[];announcements=d.announcements||[];}}catch(e){console.log("Firestore Load Failed (hidden):",e.message);}
-  if(!terms.length)terms=["Term 1 2026"];if(!exams.length)exams=[{term:terms[0],name:"Opener Exam"},{term:terms[0],name:"Midterm Exam"},{term:terms[0],name:"Endterm Exam"}];if(!active.term)active={year:"2026",term:terms[0],exam:"Endterm Exam"};
+  if(!terms.length)terms=["TERM 1","TERM 2","TERM 3"];if(!exams.length)exams=[{year:active.year||"2026",term:terms[0],name:"Opener Exam"},{year:active.year||"2026",term:terms[0],name:"Midterm Exam"},{year:active.year||"2026",term:terms[0],name:"Endterm Exam"}];if(!active.term)active={year:"2026",term:terms[0],exam:"Endterm Exam"};
   if(!settings.schoolName)settings={schoolName:"Konjra Comprehensive School",address:"",motto:"",headTeacher:"",points:"789",streamRank:"yes",classRank:"yes",showLogoReport:"yes",closingDate:"",openingDate:"",ctEE:"Excellent work. Keep it up!",ctME:"Good work. You can do better.",ctAE:"Fair effort. Work harder.",ctBE:"Needs more effort and support.",htEE:"Excellent. Keep shining!",htME:"Good. Aim higher.",htAE:"Fair. Put more effort.",htBE:"Needs serious improvement.",streamMode:"single",singleStreamName:"GRADE"};
   applyStreamMode();updateDatesDisplay();
 }
@@ -199,16 +151,16 @@ async function doParentLogin(){
   if(!l){document.getElementById("loginMsg").textContent="❌ Wrong Username or Password. Username = Parent Phone@konjraschool (e.g. 071...@konjraschool), Password = Adm No (e.g. 001). Learners in system: "+learners.length;document.getElementById("debugInfo").textContent="Ask Admin to check Admission → that learner → Parent Login. Old login Username = Adm, Password = Adm still works.";return;}
   localStorage.setItem("loggedIn","parent");localStorage.setItem("loggedInChild",l.admNo);localStorage.setItem("loggedInAt",Date.now());openApp(l);
 }
-async function openApp(l){document.getElementById("loginPage").style.display="none";document.getElementById("app").style.display="block";await loadAll();if(!l){let adm=localStorage.getItem("loggedInChild")||"";l=learners.find(x=>String(x.admNo)===String(adm));}if(!l){doLogout();return;}currentChild=l;document.getElementById("childName").textContent=l.name;document.getElementById("childInfo").textContent=l.className+(isSingleStream()?"":" "+(l.stream||""))+" | Adm: "+l.admNo+" | "+(settings.schoolName||"");let s=document.getElementById("repTerm");s.innerHTML="";terms.forEach(t=>{let o=document.createElement("option");o.value=t;o.textContent=t;if(t===active.term)o.selected=true;s.appendChild(o);});updateDatesDisplay();renderReport();renderAssignments();renderMarks();}
+async function openApp(l){document.getElementById("loginPage").style.display="none";document.getElementById("app").style.display="block";await loadAll();if(!l){let adm=localStorage.getItem("loggedInChild")||"";l=learners.find(x=>String(x.admNo)===String(adm));}if(!l){doLogout();return;}currentChild=l;document.getElementById("childName").textContent=l.name;document.getElementById("childInfo").textContent=l.className+(isSingleStream()?"":" "+(l.stream||""))+" | Adm: "+l.admNo+" | "+(settings.schoolName||"");let s=document.getElementById("repTerm");s.innerHTML="<option>"+active.term+"</option>";s.value=active.term;let banner=document.getElementById("activeBanner");if(banner)banner.textContent="🔒 ACTIVE FROM ADMIN: "+active.year+" | "+active.term+" | "+active.exam;updateDatesDisplay();renderReport();renderAssignments();renderMarks();}
 function doLogout(){localStorage.removeItem("loggedIn");localStorage.removeItem("loggedInChild");localStorage.removeItem("loggedInAt");location.href="index.html";}
 function getLogoHtml(cls){let logo=settings.schoolLogo||localStorage.getItem("schoolLogo");if(logo)return '<img src="'+logo+'" class="'+cls+'">';return '<div class="'+cls.replace("Logo","LogoEmoji")+'">🏫</div>';}
 function getReportLogoHtml(){if(settings.showLogoReport==="no")return '<div class="rcLogoEmoji">🏫</div>';return getLogoHtml("rcLogo");}
-function getLearnerTermTotal(admNo,term,cls){let termExams=exams.filter(e=>e.term===term).map(e=>e.name);if(!termExams.length)termExams=[active.exam];let total=0;subjectsForClass(cls).forEach(s=>{let sum=0,cnt=0;termExams.forEach(ex=>{let m=allMarks.find(x=>x.admNo===admNo&&x.subject===s&&x.term===term&&x.exam===ex);if(m){sum+=Number(m.marks);cnt++;}});total+=(cnt?sum/cnt:0);});return total;}
+function getLearnerTermTotal(admNo,term,cls){let termExams=exams.filter(e=>e.term===term&&(e.year||active.year)===active.year&&!e.archived).map(e=>e.name);if(!termExams.length)termExams=[active.exam];let total=0;subjectsForClass(cls).forEach(s=>{let sum=0,cnt=0;termExams.forEach(ex=>{let m=allMarks.find(x=>x.admNo===admNo&&x.subject===s&&x.term===term&&x.exam===ex&&(x.year||active.year)===active.year);if(m){sum+=Number(m.marks);cnt++;}});total+=(cnt?sum/cnt:0);});return total;}
 function getReportPositions(admNo,term,cls,stream){let classLearners=learners.filter(l=>l.className===cls);let classTotals=classLearners.map(l=>({admNo:l.admNo,total:getLearnerTermTotal(l.admNo,term,cls)})).sort((a,b)=>b.total-a.total);let classPos=classTotals.findIndex(x=>String(x.admNo)===String(admNo))+1;let streamLearners=isSingleStream()?classLearners:classLearners.filter(l=>(l.stream||"")===stream);let streamTotals=streamLearners.map(l=>({admNo:l.admNo,total:getLearnerTermTotal(l.admNo,term,cls)})).sort((a,b)=>b.total-a.total);let streamPos=streamTotals.findIndex(x=>String(x.admNo)===String(admNo))+1;return{classPos:classPos||0,classTotal:classLearners.length,streamPos:streamPos||0,streamTotal:streamLearners.length};}
-function buildOneReport(admNo,term){let l=learners.find(x=>String(x.admNo)===String(admNo));if(!l)return "";let cls=l.className;let termExams=exams.filter(e=>e.term===term).map(e=>e.name);if(!termExams.length)termExams=[active.exam];let subjects=subjectsForClass(cls),totalForGroup=0,totalPoints=0,rowsHtml="";subjects.forEach(s=>{let cells=[],sum=0,cnt=0;termExams.forEach(ex=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===s&&x.term===term&&x.exam===ex);if(m){cells.push(m.marks+" "+getGrade(m.marks));sum+=Number(m.marks);cnt++;}else cells.push("-");});let avg=cnt?sum/cnt:0,grade=cnt?getGrade(avg):"-";totalForGroup+=avg;if(cnt&&showPointsFor(cls))totalPoints+=getPoints(grade);rowsHtml+="<tr><td class='left'>"+s+"</td>"+cells.map(c=>"<td>"+c+"</td>").join("")+"<td><b>"+grade+"</b></td><td class='left'>"+getSubjectTeacherName(s,cls,l.stream || "")+"</td></tr>";});let termAvg=subjects.length?totalForGroup/subjects.length:0,group=getGroup(termAvg),ct="",ht="";if(termAvg>=90){ct=settings.ctEE;ht=settings.htEE;}else if(termAvg>=58){ct=settings.ctME;ht=settings.htME;}else if(termAvg>=21){ct=settings.ctAE;ht=settings.htAE;}else{ct=settings.ctBE;ht=settings.htBE;}let photo=l.photo?'<img src="'+l.photo+'" class="rcPhoto">':'<div class="rcPhotoEmpty">'+(l.name||"?").charAt(0)+'</div>';let pos=getReportPositions(l.admNo,term,cls,l.stream||"");return '<div class="card reportPage"><div class="rcTop"><div>'+getReportLogoHtml()+'</div><div class="rcSchool"><h1>'+settings.schoolName+'</h1><p>'+(settings.address||"")+' | '+(settings.motto||"")+'</p></div>'+photo+'</div><div class="rcTitle">Report Card - '+term+'</div><table class="rcInfo"><tr><td><b>Name:</b> '+l.name+'</td><td><b>Adm No:</b> '+l.admNo+'</td></tr><tr><td><b>Class:</b> '+cls+(isSingleStream()?"":" "+(l.stream||""))+'</td><td><b>Gender:</b> '+(l.gender||"-")+'</td></tr></table><table class="rcTable"><thead><tr><th>Subject</th>'+termExams.map(e=>"<th>"+e+"</th>").join("")+'<th>Grade</th><th>Teacher</th></tr></thead><tbody>'+rowsHtml+'</tbody></table><p><b>Subjects: '+subjects.length+' &nbsp; Total: '+Math.round(totalForGroup)+' / '+(subjects.length*100)+' &nbsp; Average: '+termAvg.toFixed(1)+'% &nbsp; Overall Grade: '+getGrade(termAvg)+' &nbsp; Group: '+group+'</b> '+(showPointsFor(cls)?'<b>Total Points: '+totalPoints+'</b>':"")+'</p><p><b>Class Position: '+(settings.classRank!=="no"?pos.classPos+" / "+pos.classTotal:"-")+(isSingleStream()?"":' &nbsp; | &nbsp; Stream Position: '+(settings.streamRank!=="no"?pos.streamPos+" / "+pos.streamTotal:"-"))+'</b></p><p><b>Class Teacher Comment:</b> '+ct+'</p><p><b>Headteacher Comment:</b> '+ht+'</p><p style="border:1px solid #000;padding:8px;background:#FFF8DB;"><b>Closing Date: '+(settings.closingDate?formatDateNice(settings.closingDate):"-")+' &nbsp; | &nbsp; Next Term Opening Date: '+(settings.openingDate?formatDateNice(settings.openingDate):"-")+'</b></p><div class="sig"><div>Class Teacher: '+getClassTeacher(cls,l.stream||"")+'</div><div>Headteacher: '+(settings.headTeacher||"")+'</div><div>Parent Signature</div></div></div>';}
-function renderReport(){if(!currentChild)return;applyStreamMode();document.getElementById("reportArea").innerHTML=buildOneReport(currentChild.admNo,document.getElementById("repTerm").value);}
+function buildOneReport(admNo,term){term=active.term;let l=learners.find(x=>String(x.admNo)===String(admNo));if(!l)return "";let cls=l.className;let termExams=exams.filter(e=>e.term===term&&(e.year||active.year)===active.year&&!e.archived).map(e=>e.name);if(!termExams.length)termExams=[active.exam];let subjects=subjectsForClass(cls),totalForGroup=0,totalPoints=0,rowsHtml="";subjects.forEach(s=>{let cells=[],sum=0,cnt=0;termExams.forEach(ex=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===s&&x.term===term&&x.exam===ex&&(x.year||active.year)===active.year);if(m){cells.push(m.marks+" "+getGrade(m.marks));sum+=Number(m.marks);cnt++;}else cells.push("-");});let avg=cnt?sum/cnt:0,grade=cnt?getGrade(avg):"-";totalForGroup+=avg;if(cnt&&showPointsFor(cls))totalPoints+=getPoints(grade);rowsHtml+="<tr><td class='left'>"+s+"</td>"+cells.map(c=>"<td>"+c+"</td>").join("")+"<td><b>"+grade+"</b></td><td class='left'>"+getSubjectTeacherName(s,cls,l.stream || "")+"</td></tr>";});let termAvg=subjects.length?totalForGroup/subjects.length:0,group=getGroup(termAvg),ct="",ht="";if(termAvg>=90){ct=settings.ctEE;ht=settings.htEE;}else if(termAvg>=58){ct=settings.ctME;ht=settings.htME;}else if(termAvg>=21){ct=settings.ctAE;ht=settings.htAE;}else{ct=settings.ctBE;ht=settings.htBE;}let photo=l.photo?'<img src="'+l.photo+'" class="rcPhoto">':'<div class="rcPhotoEmpty">'+(l.name||"?").charAt(0)+'</div>';let pos=getReportPositions(l.admNo,term,cls,l.stream||"");return '<div class="card reportPage"><div class="rcTop"><div>'+getReportLogoHtml()+'</div><div class="rcSchool"><h1>'+settings.schoolName+'</h1><p>'+(settings.address||"")+' | '+(settings.motto||"")+'</p></div>'+photo+'</div><div class="rcTitle">Report Card - '+active.year+' '+term+'</div><table class="rcInfo"><tr><td><b>Name:</b> '+l.name+'</td><td><b>Adm No:</b> '+l.admNo+'</td></tr><tr><td><b>Class:</b> '+cls+(isSingleStream()?"":" "+(l.stream||""))+'</td><td><b>Gender:</b> '+(l.gender||"-")+'</td></tr></table><table class="rcTable"><thead><tr><th>Subject</th>'+termExams.map(e=>"<th>"+e+"</th>").join("")+'<th>Grade</th><th>Teacher</th></tr></thead><tbody>'+rowsHtml+'</tbody></table><p><b>Subjects: '+subjects.length+' &nbsp; Total: '+Math.round(totalForGroup)+' / '+(subjects.length*100)+' &nbsp; Average: '+termAvg.toFixed(1)+'% &nbsp; Overall Grade: '+getGrade(termAvg)+' &nbsp; Group: '+group+'</b> '+(showPointsFor(cls)?'<b>Total Points: '+totalPoints+'</b>':"")+'</p><p><b>Class Position: '+(settings.classRank!=="no"?pos.classPos+" / "+pos.classTotal:"-")+(isSingleStream()?"":' &nbsp; | &nbsp; Stream Position: '+(settings.streamRank!=="no"?pos.streamPos+" / "+pos.streamTotal:"-"))+'</b></p><p><b>Class Teacher Comment:</b> '+ct+'</p><p><b>Headteacher Comment:</b> '+ht+'</p><p style="border:1px solid #000;padding:8px;background:#FFF8DB;"><b>Closing Date: '+(settings.closingDate?formatDateNice(settings.closingDate):"-")+' &nbsp; | &nbsp; Next Term Opening Date: '+(settings.openingDate?formatDateNice(settings.openingDate):"-")+'</b></p><div class="sig"><div>Class Teacher: '+getClassTeacher(cls,l.stream||"")+'</div><div>Headteacher: '+(settings.headTeacher||"")+'</div><div>Parent Signature</div></div></div>';}
+function renderReport(){if(!currentChild)return;applyStreamMode();document.getElementById("reportArea").innerHTML=buildOneReport(currentChild.admNo,active.term);}
 function renderAssignments(){if(!currentChild)return;let list=assignments.filter(a=>a.className===currentChild.className);document.getElementById("assignArea").innerHTML=list.map(a=>'<div class="asRow"><b>'+a.title+'</b> — '+a.subject+' — Term: '+(a.term||"-")+' — Teacher: '+a.teacherName+' — '+a.date+'<br>'+(a.text?'<p style="white-space:pre-wrap;margin:5px 0">'+a.text+'</p>':"")+(a.fileData?'<a href="'+a.fileData+'" download="'+a.fileName+'"><button class="green small">📄 Download '+a.fileName+'</button></a>':"")+'</div>').join("")||"<p>No assignments for "+currentChild.className+" yet.</p>";}
-function renderMarks(){if(!currentChild)return;let term=document.getElementById("repTerm").value;let mine=allMarks.filter(m=>String(m.admNo)===String(currentChild.admNo)&&m.term===term);document.getElementById("marksArea").innerHTML=mine.length?'<table><thead><tr><th>Exam</th><th>Subject</th><th>Mark</th><th>Grade</th><th>Status</th></tr></thead><tbody>'+mine.map(m=>{let key=[m.year||active.year,m.term,m.exam,m.className,m.subject,m.teacher||""].join("|");let isPub=published.includes(key);return "<tr><td>"+m.exam+"</td><td class='left'>"+m.subject+"</td><td>"+(isPub?m.marks:"—")+"</td><td>"+(isPub?getGrade(m.marks):"—")+"</td><td>"+(isPub?"✅ Published":"📝 Not yet Published")+"</td></tr>";}).join("")+'</tbody></table>':"<p>No marks for this term yet.</p>";}
+function renderMarks(){if(!currentChild)return;let term=active.term;let mine=allMarks.filter(m=>String(m.admNo)===String(currentChild.admNo)&&m.term===term&&(m.year||active.year)===active.year);document.getElementById("marksArea").innerHTML=mine.length?'<table><thead><tr><th>Exam</th><th>Subject</th><th>Mark</th><th>Grade</th><th>Status</th></tr></thead><tbody>'+mine.map(m=>{let key=[m.year||active.year,m.term,m.exam,m.className,m.subject,m.teacher||""].join("|");let isPub=published.includes(key);return "<tr><td>"+m.exam+"</td><td class='left'>"+m.subject+"</td><td>"+(isPub?m.marks:"—")+"</td><td>"+(isPub?getGrade(m.marks):"—")+"</td><td>"+(isPub?"✅ Published":"📝 Not yet Published")+"</td></tr>";}).join("")+'</tbody></table>':"<p>No marks for this term yet.</p>";}
 window.onload=async function(){await loadAll();if(localStorage.getItem("loggedIn")==="parent"){openApp(null);}};
 </script>
 </body>
