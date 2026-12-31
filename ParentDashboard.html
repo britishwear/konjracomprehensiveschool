@@ -66,6 +66,20 @@ th{background:#0A2540;color:#FFCC00}
 body.single-stream .stream-col{display:none!important}
 #reportArea .card{width:100%!important;max-width:794px!important;margin:0 auto!important;padding:10px!important;box-sizing:border-box!important}
 @media print{body{background:#fff;padding:0}.noPrint{display:none!important}.card{box-shadow:none;border:none;padding:0;margin:0}.reportPage{page-break-after:always}@page{margin:10mm}}
+/* ===== KJSEA PAST PAPERS ===== */
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{margin-bottom:12px}
+.field label{font-weight:bold;font-size:13px;display:block;margin-bottom:4px}
+.kjsea-item{border:1px solid #ddd;padding:12px;margin:8px 0;border-radius:10px;background:#fff}
+.kjsea-item b{color:#0A2540}
+.kjsea-item small{color:#666}
+.kjsea-viewer{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.85);z-index:9999;padding:10px;box-sizing:border-box}
+.kjsea-viewer-box{background:#fff;border-radius:12px;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.kjsea-viewer-head{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#0A2540;color:#fff}
+.kjsea-viewer-body{flex:1;overflow:auto;background:#eee}
+.kjsea-viewer-body iframe{width:100%;height:100%;border:none}
+.kjsea-viewer-body img{width:100%;height:auto;display:block}
+@media(max-width:650px){.formGrid{grid-template-columns:1fr}}
 </style>
 <body>
 <div class="topHeader"><h1>🏫 KONJRA COMPREHENSIVE SCHOOL</h1><p>PARENT DASHBOARD</p></div>
@@ -109,7 +123,20 @@ body.single-stream .stream-col{display:none!important}
   <div id="reportArea"></div>
   <div class="card"><h3>📅 Term Dates</h3><p id="datesArea" style="font-size:14px"></p></div>
   <div class="card"><h3>📝 Assignments for My Child</h3><div id="assignArea"></div></div>
-  <div class="card"><h3>📊 My Child's Marks (Published Only)</h3><div id="marksArea"></div></div>
+  <div class="card noPrint"><h3>📚 KJSEA Past Papers</h3>
+    <p class="hint">Download past papers to revise at home.</p>
+    <div class="formGrid">
+      <div class="field"><label>Filter by Subject</label><select id="filterKjseaSubject" onchange="renderParentKJSEA()"><option value="">All Subjects</option><option>English</option><option>Kiswahili</option><option>Mathematics</option><option>Integrated Science</option><option>Social Studies</option><option>CRE</option><option>Pre-Technical Studies</option><option>Agriculture</option><option>Creative Arts & Sports</option></select></div>
+      <div class="field"><label>Filter by Year</label><select id="filterKjseaYear" onchange="renderParentKJSEA()"><option value="">All Years</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option></select></div>
+    </div>
+    <div id="parentKjseaList"></div>
+  </div>
+</div>
+<div id="kjseaViewer" class="kjsea-viewer" style="display:none">
+  <div class="kjsea-viewer-box">
+    <div class="kjsea-viewer-head"><b id="kjseaViewerTitle">Paper</b><button class="red" onclick="closeKJSEAViewer()" style="margin:0">✕ Close</button></div>
+    <div id="kjseaViewerBody" class="kjsea-viewer-body"></div>
+  </div>
 </div>
 <script>
 let learners=[],allMarks=[],terms=[],exams=[],teachers=[],published=[],settings={},active={},assignments=[],announcements=[],currentChild=null;
@@ -160,7 +187,7 @@ async function doParentLogin(){
   if(!l){document.getElementById("loginMsg").textContent="❌ Wrong Username or Password. Username = Parent Phone@konjraschool (e.g. 071...@konjraschool), Password = Adm No (e.g. 001). Learners in system: "+learners.length;document.getElementById("debugInfo").textContent="Ask Admin to check Admission → that learner → Parent Login. Old login Username = Adm, Password = Adm still works.";return;}
   localStorage.setItem("loggedIn","parent");localStorage.setItem("loggedInChild",l.admNo);localStorage.setItem("loggedInAt",Date.now());openApp(l);
 }
-async function openApp(l){document.getElementById("loginPage").style.display="none";document.getElementById("app").style.display="block";await loadAll();if(!l){let adm=localStorage.getItem("loggedInChild")||"";l=learners.find(x=>String(x.admNo)===String(adm));}if(!l){doLogout();return;}currentChild=l;document.getElementById("childName").textContent=l.name;document.getElementById("childInfo").textContent=l.className+(isSingleStream()?"":" "+(l.stream||""))+" | Adm: "+l.admNo+" | "+(settings.schoolName||"");let s=document.getElementById("repTerm");s.innerHTML="<option>"+active.term+"</option>";s.value=active.term;let banner=document.getElementById("activeBanner");if(banner)banner.textContent="🔒 ACTIVE FROM ADMIN: "+active.year+" | "+active.term+" | "+active.exam;updateDatesDisplay();renderReport();renderAssignments();renderMarks();}
+async function openApp(l){document.getElementById("loginPage").style.display="none";document.getElementById("app").style.display="block";await loadAll();if(!l){let adm=localStorage.getItem("loggedInChild")||"";l=learners.find(x=>String(x.admNo)===String(adm));}if(!l){doLogout();return;}currentChild=l;document.getElementById("childName").textContent=l.name;document.getElementById("childInfo").textContent=l.className+(isSingleStream()?"":" "+(l.stream||""))+" | Adm: "+l.admNo+" | "+(settings.schoolName||"");let s=document.getElementById("repTerm");s.innerHTML="<option>"+active.term+"</option>";s.value=active.term;let banner=document.getElementById("activeBanner");if(banner)banner.textContent="🔒 ACTIVE FROM ADMIN: "+active.year+" | "+active.term+" | "+active.exam;updateDatesDisplay();renderReport();renderAssignments();renderParentKJSEA();}
 function doLogout(){localStorage.removeItem("loggedIn");localStorage.removeItem("loggedInChild");localStorage.removeItem("loggedInAt");location.href="index.html";}
 function getLogoHtml(cls){let logo=settings.schoolLogo||localStorage.getItem("schoolLogo");if(logo)return '<img src="'+logo+'" class="'+cls+'">';return '<div class="'+cls.replace("Logo","LogoEmoji")+'">🏫</div>';}
 function getReportLogoHtml(){if(settings.showLogoReport==="no")return '<div class="rcLogoEmoji">🏫</div>';return getLogoHtml("rcLogo");}
@@ -169,9 +196,70 @@ function getReportPositions(admNo,term,cls,stream){let classLearners=learners.fi
 function buildOneReport(admNo,term){term=active.term;let l=learners.find(x=>String(x.admNo)===String(admNo));if(!l)return "";let cls=l.className;let termExams=exams.filter(e=>e.term===term&&(e.year||active.year)===active.year&&!e.archived).map(e=>e.name);if(!termExams.length)termExams=[active.exam];let subjects=subjectsForClass(cls),totalForGroup=0,totalPoints=0,rowsHtml="";subjects.forEach(s=>{let cells=[],sum=0,cnt=0;termExams.forEach(ex=>{let m=allMarks.find(x=>x.admNo===l.admNo&&x.subject===s&&x.term===term&&x.exam===ex&&(x.year||active.year)===active.year);if(m){cells.push(m.marks+" "+getGrade(m.marks));sum+=Number(m.marks);cnt++;}else cells.push("-");});let avg=cnt?sum/cnt:0,grade=cnt?getGrade(avg):"-";totalForGroup+=avg;if(cnt&&showPointsFor(cls))totalPoints+=getPoints(grade);rowsHtml+="<tr><td class='left'>"+s+"</td>"+cells.map(c=>"<td>"+c+"</td>").join("")+"<td><b>"+grade+"</b></td><td class='left'>"+getSubjectTeacherName(s,cls,l.stream || "")+"</td></tr>";});let termAvg=subjects.length?totalForGroup/subjects.length:0,group=getGroup(termAvg),ct="",ht="";if(termAvg>=90){ct=settings.ctEE;ht=settings.htEE;}else if(termAvg>=58){ct=settings.ctME;ht=settings.htME;}else if(termAvg>=21){ct=settings.ctAE;ht=settings.htAE;}else{ct=settings.ctBE;ht=settings.htBE;}let photo=l.photo?'<img src="'+l.photo+'" class="rcPhoto">':'<div class="rcPhotoEmpty">'+(l.name||"?").charAt(0)+'</div>';let pos=getReportPositions(l.admNo,term,cls,l.stream||"");return '<div class="card reportPage"><div class="rcTop"><div>'+getReportLogoHtml()+'</div><div class="rcSchool"><h1>'+settings.schoolName+'</h1><p>'+(settings.address||"")+' | '+(settings.motto||"")+'</p></div>'+photo+'</div><div class="rcTitle">Report Card - '+active.year+' '+term+'</div><table class="rcInfo"><tr><td><b>Name:</b> '+l.name+'</td><td><b>Adm No:</b> '+l.admNo+'</td></tr><tr><td><b>Class:</b> '+cls+(isSingleStream()?"":" "+(l.stream||""))+'</td><td><b>Gender:</b> '+(l.gender||"-")+'</td></tr></table><table class="rcTable"><thead><tr><th>Subject</th>'+termExams.map(e=>"<th>"+e+"</th>").join("")+'<th>Grade</th><th>Teacher</th></tr></thead><tbody>'+rowsHtml+'</tbody></table><p><b>Subjects: '+subjects.length+' &nbsp; Total: '+Math.round(totalForGroup)+' / '+(subjects.length*100)+' &nbsp; Average: '+termAvg.toFixed(1)+'% &nbsp; Overall Grade: '+getGrade(termAvg)+' &nbsp; Group: '+group+'</b> '+(showPointsFor(cls)?'<b>Total Points: '+totalPoints+'</b>':"")+'</p><p><b>Class Position: '+(settings.classRank!=="no"?pos.classPos+" / "+pos.classTotal:"-")+(isSingleStream()?"":' &nbsp; | &nbsp; Stream Position: '+(settings.streamRank!=="no"?pos.streamPos+" / "+pos.streamTotal:"-"))+'</b></p><p><b>Class Teacher Comment:</b> '+ct+'</p><p><b>Headteacher Comment:</b> '+ht+'</p><p style="border:1px solid #000;padding:8px;background:#FFF8DB;"><b>Closing Date: '+(settings.closingDate?formatDateNice(settings.closingDate):"-")+' &nbsp; | &nbsp; Next Term Opening Date: '+(settings.openingDate?formatDateNice(settings.openingDate):"-")+'</b></p><div class="sig"><div>Class Teacher: '+getClassTeacher(cls,l.stream||"")+'</div><div>Headteacher: '+(settings.headTeacher||"")+'</div><div>Parent Signature</div></div></div>';}
 function renderReport(){if(!currentChild)return;applyStreamMode();document.getElementById("reportArea").innerHTML=buildOneReport(currentChild.admNo,active.term);}
 function printReport(){let el=document.getElementById('reportArea');if(!el||!el.innerHTML.trim()){alert("View document first");return;}let w=window.open('','_blank');if(!w){alert("Allow popups, then click Print again");return;}let css="@page{size:A4 portrait;margin:3mm}*{box-sizing:border-box}body{font-family:Arial;margin:0;padding:0;color:#000}table{width:100%;border-collapse:collapse;table-layout:fixed}td,th{border:1px solid #000;padding:5px;text-align:center;font-size:12px;color:#000;background:#fff}td.left{text-align:left}h1{font-size:20px;margin:0;text-align:center}h2{font-size:16px;margin:0}h3{font-size:13px;margin:2px}.card{width:100%;margin:0;padding:8px;box-shadow:none;border:none}.reportPage{page-break-after:always;break-after:page}";let LT="<";let GT=">";let html=LT+"!DOCTYPE html"+GT+LT+"html"+GT+LT+"head"+GT+LT+"title"+GT+"Report-Card"+LT+"/title"+GT+LT+"style"+GT+css+LT+"/style"+GT+LT+"/head"+GT+LT+"body"+GT+el.innerHTML+LT+"/body"+GT+LT+"/html"+GT;w.document.write(html);w.document.close();w.focus();setTimeout(()=>{w.print();},400);}
-
 function renderAssignments(){if(!currentChild)return;let list=assignments.filter(a=>a.className===currentChild.className);document.getElementById("assignArea").innerHTML=list.map(a=>'<div class="asRow"><b>'+a.title+'</b> — '+a.subject+' — Term: '+(a.term||"-")+' — Teacher: '+a.teacherName+' — '+a.date+'<br>'+(a.text?'<p style="white-space:pre-wrap;margin:5px 0">'+a.text+'</p>':"")+(a.fileData?'<a href="'+a.fileData+'" download="'+a.fileName+'"><button class="green small">📄 Download '+a.fileName+'</button></a>':"")+'</div>').join("")||"<p>No assignments for "+currentChild.className+" yet.</p>";}
-function renderMarks(){if(!currentChild)return;let term=active.term;let mine=allMarks.filter(m=>String(m.admNo)===String(currentChild.admNo)&&m.term===term&&(m.year||active.year)===active.year);document.getElementById("marksArea").innerHTML=mine.length?'<table><thead><tr><th>Exam</th><th>Subject</th><th>Mark</th><th>Grade</th><th>Status</th></tr></thead><tbody>'+mine.map(m=>{let key=[m.year||active.year,m.term,m.exam,m.className,m.subject,m.teacher||""].join("|");let isPub=published.includes(key);return "<tr><td>"+m.exam+"</td><td class='left'>"+m.subject+"</td><td>"+(isPub?m.marks:"—")+"</td><td>"+(isPub?getGrade(m.marks):"—")+"</td><td>"+(isPub?"✅ Published":"📝 Not yet Published")+"</td></tr>";}).join("")+'</tbody></table>':"<p>No marks for this term yet.</p>";}
+// ===== KJSEA PAST PAPERS - PARENT - CLEAN =====
+let parentKjseaCache = [];
+function dataURLtoBlobParent(dataURL){
+  const parts = dataURL.split(',');
+  const mime = parts[0].match(/:(.*?);/)[1];
+  const bstr = atob(parts[1]);
+  let n = bstr.length;
+  const u8 = new Uint8Array(n);
+  while(n--){ u8[n] = bstr.charCodeAt(n); }
+  return new Blob([u8], {type: mime});
+}
+function viewParentKJSEA(id){
+  const p = parentKjseaCache.find(x=>x.id===id);
+  if(!p || !p.url) return alert('No file found');
+  const viewer = document.getElementById('kjseaViewer');
+  const body = document.getElementById('kjseaViewerBody');
+  document.getElementById('kjseaViewerTitle').innerText = p.title || 'Paper';
+  let src = p.url;
+  if(!src.startsWith('http')){
+    try{ src = URL.createObjectURL(dataURLtoBlobParent(src)); }catch(e){ return alert('Cannot open: ' + e.message); }
+  }
+  const isImage = p.name && /\.(png|jpg|jpeg|gif|webp)$/i.test(p.name);
+  if(isImage){
+    body.innerHTML = '<img src="' + src + '">';
+  }else{
+    body.innerHTML = '<iframe src="' + src + '"></iframe><p style="text-align:center;padding:10px">If PDF does not show, click Download instead.</p>';
+  }
+  viewer.style.display = 'block';
+}
+function closeKJSEAViewer(){
+  document.getElementById('kjseaViewer').style.display = 'none';
+  document.getElementById('kjseaViewerBody').innerHTML = '';
+}
+function downloadParentKJSEA(id){
+  const p = parentKjseaCache.find(x=>x.id===id);
+  if(!p || !p.url) return alert('No file found');
+  if(p.url.startsWith('http')){
+    const a = document.createElement('a'); a.href = p.url; a.target='_blank'; a.download = p.name || 'paper'; a.click(); return;
+  }
+  try{
+    const blobUrl = URL.createObjectURL(dataURLtoBlobParent(p.url));
+    const a = document.createElement('a'); a.href = blobUrl; a.download = p.name || 'paper';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=> URL.revokeObjectURL(blobUrl), 5000);
+  }catch(e){ alert('Cannot download: ' + e.message); }
+}
+async function renderParentKJSEA(){
+  const el = document.getElementById('parentKjseaList');
+  if(!el) return;
+  el.innerHTML = 'Loading papers...';
+  try{
+    const snap = await db.collection('kjseaPapers').orderBy('created','desc').get();
+    let list = [];
+    snap.forEach(d=>{ const p = d.data(); p.id = d.id; list.push(p); });
+    const subj = document.getElementById('filterKjseaSubject').value;
+    const yr = document.getElementById('filterKjseaYear').value;
+    if(subj) list = list.filter(p=>p.subject===subj);
+    if(yr) list = list.filter(p=>String(p.year)===String(yr));
+    parentKjseaCache = list;
+    if(!list.length){ el.innerHTML = '<p>No past papers for this subject yet.</p>'; return; }
+    el.innerHTML = list.map(p=>'<div class="kjsea-item"><b>'+p.title+'</b><br><small>'+p.subject+' | '+p.year+' | '+(p.name||'')+'</small><br><br><button class="green small" onclick="downloadParentKJSEA(\''+p.id+'\')">Download</button> <button class="small" onclick="viewParentKJSEA(\''+p.id+'\')">View</button></div>').join('');
+  }catch(e){ el.innerHTML = '<p>Could not load papers: ' + e.message + '</p>'; }
+}
 window.onload=async function(){await loadAll();if(localStorage.getItem("loggedIn")==="parent"){openApp(null);}};
 </script>
 </body>
